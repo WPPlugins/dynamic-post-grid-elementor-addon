@@ -1,0 +1,1856 @@
+<?php
+namespace DEPG;
+
+use Elementor\Widget_Base;
+use Elementor\Controls_Manager;
+use Elementor\Group_Control_Typography;
+use Elementor\Group_Control_Box_Shadow;
+use Elementor\Group_Control_Image_Size;
+use Elementor\Core\Kits\Documents\Tabs\Global_Colors;
+use Elementor\Core\Kits\Documents\Tabs\Global_Typography;
+
+if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
+
+/**
+ * @since 1.1.0
+ */
+class Post_Grid_Widget extends Widget_Base {
+
+	/**
+	 * Retrieves the name of the blog posts.
+	 *
+	 * @return string The name of the blog posts.
+	 */
+	public function get_name() {
+		return 'depg-blog-posts';
+	}
+
+	public function get_title() {
+		return __( 'Post Grid', 'dynamic-post-grid' );
+	}
+
+	public function get_icon() {
+		return 'eicon-post-list';
+	}
+
+	public function get_categories() {
+		return [ 'dwl-items' ];
+	}
+
+	/**
+	 * Checks for preview mode.
+	 *
+	 * @return boolean
+	 */
+	public function isPreview() {
+		return \Elementor\Plugin::$instance->preview->is_preview_mode() || \Elementor\Plugin::$instance->editor->is_edit_mode();
+	}
+
+	public function get_style_depends() {
+
+		if($this->isPreview()){
+			return [];
+		}
+
+		return [ 'depg-slick-style', 'depg-slick-theme', 'depg-fontawesome', 'depg-grid', 'depg-main' ];
+
+	}
+
+	public function get_script_depends() {
+
+		if($this->isPreview()){
+			return [];
+		}
+
+		return [ 'depg-slick', 'depg-main' ];
+	}
+
+	/**
+	 * Retrieves all taxonomy terms for a given taxonomy.
+	 *
+	 * @param string $taxonomy The taxonomy to retrieve terms for. Defaults to 'category'.
+	 * @return array An associative array of term IDs as keys and term names as values.
+	 */
+	private function get_all_taxonomy( $taxonomy = 'category' ) {
+
+		$options = array();
+
+		if ( ! empty( $taxonomy ) ) {
+			// Get categories for post type.
+			$terms = get_terms(
+				array(
+					'taxonomy'   => $taxonomy,
+					'hide_empty' => false,
+				)
+			);
+			if ( ! empty( $terms ) ) {
+				foreach ( $terms as $term ) {
+					if ( isset( $term ) ) {
+						if ( isset( $term->term_id ) && isset( $term->name ) ) {
+							$options[ $term->term_id ] = $term->name;
+						}
+					}
+				}
+			}
+		}
+
+		return $options;
+	}
+
+	protected function register_controls() {
+
+		$this->dpga_content_layout_options();
+		$this->dpga_content_options();
+		$this->dpga_content_query_options();
+		$this->dpga_pagination_options();
+
+		$this->dpga_style_layout_options();
+		$this->dpga_style_box_options();
+		$this->dpga_style_image_options();
+
+		$this->dpga_style_title_options();
+		$this->dpga_style_meta_options();
+		$this->dpga_style_content_options();
+		$this->dpga_style_readmore_options();
+
+	}
+
+	/**
+	 * Content Layout Options.
+	 */
+	private function dpga_content_layout_options() {
+
+		$this->start_controls_section(
+			'section_layout',
+			[
+				'label' => esc_html__( 'Layout', 'dynamic-post-grid' ),
+			]
+		);
+
+		$this->add_control(
+			'layout_type',
+			[
+				'label' => __( 'Layout Type', 'dynamic-post-grid' ),
+				'type' => Controls_Manager::SELECT,
+				'default' => 'grid',
+				'options' => [
+					'grid' => esc_html__( 'Grid', 'dynamic-post-grid' ),
+					'list' => esc_html__( 'List', 'dynamic-post-grid' ),
+					'slider' => esc_html__( 'Slider', 'dynamic-post-grid' ),
+				],
+			]
+		);
+
+		$this->add_control(
+			'grid_style',
+			[
+				'label' => __( 'Grid Style', 'dynamic-post-grid' ),
+				'type' => Controls_Manager::SELECT,
+				'default' => '1',
+				'options' => [
+					'1' => esc_html__( 'Layout 1', 'dynamic-post-grid' ),
+					'2' => esc_html__( 'Layout 2', 'dynamic-post-grid' ),
+					'3' => esc_html__( 'Layout 3', 'dynamic-post-grid' )
+				],
+				'condition' => [
+					'layout_type' => 'grid',
+				],
+			]
+		);
+
+		$this->add_control(
+			'list_style',
+			[
+				'label' => __( 'List Style', 'dynamic-post-grid' ),
+				'type' => Controls_Manager::SELECT,
+				'default' => '1',
+				'options' => [
+					'1' => esc_html__( 'Layout 1', 'dynamic-post-grid' ),
+					'2' => esc_html__( 'Layout 2', 'dynamic-post-grid' ),
+				],
+				'condition' => [
+					'layout_type' => 'list',
+				],
+			]
+		);
+
+		$this->add_control(
+			'slider_style',
+			[
+				'label' => __( 'Slider Style', 'dynamic-post-grid' ),
+				'type' => Controls_Manager::SELECT,
+				'default' => '1',
+				'options' => [
+					'1' => esc_html__( 'Layout 1', 'dynamic-post-grid' ),
+					'2' => esc_html__( 'Layout 2', 'dynamic-post-grid' ),
+				],
+				'condition' => [
+					'layout_type' => 'slider',
+				],
+			]
+		);
+
+		$this->add_responsive_control(
+			'columns',
+			[
+				'label' => __( 'Columns', 'dynamic-post-grid' ),
+				'type' => Controls_Manager::SELECT,
+				'default' => '3',
+				'tablet_default' => '2',
+				'mobile_default' => '1',
+				'options' => [
+					'1' => '1',
+					'2' => '2',
+					'3' => '3',
+					'4' => '4',
+				],
+				'condition' => [
+					'layout_type' => ['grid', 'slider'],
+				],
+			]
+		);
+
+		$this->add_control(
+			'autoplay_speed',
+			[
+				'label' => esc_html__( 'Autoplay Speed', 'dynamic-post-grid' ),
+				'type' => \Elementor\Controls_Manager::NUMBER,
+				'default' => esc_html__( '4000', 'dynamic-post-grid' ),
+				'placeholder' => esc_html__( 'Type your Autoplay Speed Number', 'dynamic-post-grid' ),
+				'condition' => [
+					'layout_type' => 'slider',
+				],
+			]
+		);
+
+		$this->add_control(
+			'enable_autoplay',
+			[
+				'label' => esc_html__( 'Enable Autoplay', 'dynamic-post-grid' ),
+				'type' => \Elementor\Controls_Manager::SWITCHER,
+				'label_on' => esc_html__( 'ON', 'dynamic-post-grid' ),
+				'label_off' => esc_html__( 'OFF', 'dynamic-post-grid' ),
+				'return_value' => 'yes',
+				'default' => 'yes',
+				'condition' => [
+					'layout_type' => 'slider',
+				],
+			]
+		);
+
+		$this->add_control(
+			'show_arrow',
+			[
+				'label' => esc_html__( 'Show Arrow', 'dynamic-post-grid' ),
+				'type' => \Elementor\Controls_Manager::SWITCHER,
+				'label_on' => esc_html__( 'Show', 'dynamic-post-grid' ),
+				'label_off' => esc_html__( 'Hide', 'dynamic-post-grid' ),
+				'return_value' => 'yes',
+				'default' => 'yes',
+				'condition' => [
+					'layout_type' => 'slider',
+				],
+			]
+		);
+
+		$this->add_control(
+			'show_slider_dots',
+			[
+				'label' => esc_html__( 'Show Dot navigation', 'dynamic-post-grid' ),
+				'type' => \Elementor\Controls_Manager::SWITCHER,
+				'label_on' => esc_html__( 'Show', 'dynamic-post-grid' ),
+				'label_off' => esc_html__( 'Hide', 'dynamic-post-grid' ),
+				'return_value' => 'yes',
+				'default' => 'yes',
+				'condition' => [
+					'layout_type' => 'slider',
+				],
+			]
+		);
+
+		$this->end_controls_section();
+
+		
+	}
+	
+	/**
+	 * Content Layout Options.
+	 */
+	private function dpga_content_options()
+	{
+		$this->start_controls_section(
+			'section_content',
+			[
+				'label' => esc_html__( 'Content', 'dynamic-post-grid' ),
+			]
+		);
+
+		$this->add_control(
+			'show_image',
+			[
+				'label' => __( 'Image', 'dynamic-post-grid' ),
+				'type' => Controls_Manager::SWITCHER,
+				'label_on' => __( 'Show', 'dynamic-post-grid' ),
+				'label_off' => __( 'Hide', 'dynamic-post-grid' ),
+				'default' => 'yes',
+				'separator' => 'before',
+			]
+		);
+
+		$this->add_group_control(
+			Group_Control_Image_Size::get_type(),
+			[
+				'name' => 'post_thumbnail',
+				'exclude' => [ 'custom' ], 
+				'default' => 'full',
+				'prefix_class' => 'post-thumbnail-size-',
+				'condition' => [
+					'show_image' => 'yes',
+				],
+			]
+		);
+
+		$this->add_control(
+			'show_title',
+			[
+				'label' => __( 'Title', 'dynamic-post-grid' ),
+				'type' => Controls_Manager::SWITCHER,
+				'label_on' => __( 'Show', 'dynamic-post-grid' ),
+				'label_off' => __( 'Hide', 'dynamic-post-grid' ),
+				'default' => 'yes',
+				'separator' => 'before',
+			]
+		);
+
+		$this->add_control(
+			'title_tag',
+			[
+				'label' => __( 'Title HTML Tag', 'dynamic-post-grid' ),
+				'type' => Controls_Manager::SELECT,
+				'options' => [
+					'h1' => 'H1',
+					'h2' => 'H2',
+					'h3' => 'H3',
+					'h4' => 'H4',
+					'h5' => 'H5',
+					'h6' => 'H6',
+					'div' => 'div',
+					'span' => 'span',
+					'p' => 'p',
+				],
+				'default' => 'h3',
+				'condition' => [
+					'show_title' => 'yes',
+				],
+			]
+		);
+
+		$this->add_control(
+			'meta_data',
+			[
+				'label' => __( 'Meta Data', 'dynamic-post-grid' ),
+				'label_block' => true,
+				'type' => Controls_Manager::SELECT2,
+				'default' => [ 'author', 'date' ],
+				'multiple' => true,
+				'options' => [
+					'author' => __( 'Author', 'dynamic-post-grid' ),
+					'date' => __( 'Date', 'dynamic-post-grid' ),
+					'categories' => __( 'Categories', 'dynamic-post-grid' ),
+					'tags' => __( 'Tags', 'dynamic-post-grid' ),
+					'comments' => __( 'Comments', 'dynamic-post-grid' ),
+				],
+				'separator' => 'before',
+			]
+		);
+
+		$this->add_control(
+			'meta_separator',
+			[
+				'label' => __( 'Separator Between', 'dynamic-post-grid' ),
+				'type' => Controls_Manager::TEXT,
+				'default' => '/',
+				'selectors' => [
+					'{{WRAPPER}} .post-grid-meta span + span:before' => 'content: "{{VALUE}}"',
+				],
+				// 'condition' => [
+				// 	'meta_data!' => [],
+				// ],
+			]
+		);
+
+		$this->add_control(
+			'show_excerpt',
+			[
+				'label' => __( 'Excerpt', 'dynamic-post-grid' ),
+				'type' => Controls_Manager::SWITCHER,
+				'label_on' => __( 'Show', 'dynamic-post-grid' ),
+				'label_off' => __( 'Hide', 'dynamic-post-grid' ),
+				'default' => 'yes',
+				'separator' => 'before',
+			]
+		);
+
+		$this->add_control(
+			'excerpt_length',
+			[
+				'label' => __( 'Excerpt Length', 'dynamic-post-grid' ),
+				'type' => Controls_Manager::NUMBER,
+				/** This filter is documented in wp-includes/formatting.php */
+				'default' => apply_filters( 'excerpt_length', 25 ),
+				'condition' => [
+					'show_excerpt' => 'yes',
+				],
+			]
+		);
+
+		// $this->add_control(
+		// 	'excerpt_append',
+		// 	[
+		// 		'label' => __( 'Excerpt Append', 'dynamic-post-grid' ),
+		// 		'type' => Controls_Manager::TEXT,
+		// 		'default' => '&hellip;',
+		// 		'condition' => [
+		// 			'show_excerpt' => 'yes',
+		// 		],
+		// 	]
+		// );
+
+		$this->add_control(
+			'show_read_more',
+			[
+				'label' => __( 'Read More', 'dynamic-post-grid' ),
+				'type' => Controls_Manager::SWITCHER,
+				'label_on' => __( 'Show', 'dynamic-post-grid' ),
+				'label_off' => __( 'Hide', 'dynamic-post-grid' ),
+				'default' => 'yes',
+				'separator' => 'before',
+			]
+		);
+
+		$this->add_control(
+			'read_more_text',
+			[
+				'label' => __( 'Read More Text', 'dynamic-post-grid' ),
+				'type' => Controls_Manager::TEXT,
+				'default' => __( 'Read More »', 'dynamic-post-grid' ),
+				'condition' => [
+					'show_read_more' => 'yes',
+				],
+			]
+		);
+
+		$this->add_control(
+			'content_align',
+			[
+				'label' => __( 'Alignment', 'dynamic-post-grid' ),
+				'type' => Controls_Manager::CHOOSE,
+				'options' => [
+					'left' => [
+						'title' => __( 'Left', 'dynamic-post-grid' ),
+						'icon' => 'eicon-text-align-left',
+					],
+					'center' => [
+						'title' => __( 'Center', 'dynamic-post-grid' ),
+						'icon' => 'eicon-text-align-center',
+					],
+					'right' => [
+						'title' => __( 'Right', 'dynamic-post-grid' ),
+						'icon' => 'eicon-text-align-right',
+					],
+				],
+				'default' => 'left',
+				'selectors' => [
+					'{{WRAPPER}} .post-grid-inner' => 'text-align: {{VALUE}};',
+				],
+				'separator' => 'before',
+			]
+		);
+		
+		$this->end_controls_section();
+	}
+	private function dpga_pagination_options()
+	{
+		$this->start_controls_section(
+			'section_pagination',
+			[
+				'label' => esc_html__( 'Pagination', 'dynamic-post-grid' ),
+				'condition' => [
+					'layout_type' => ['grid', 'list'],
+				],
+			]
+		);
+
+		$this->add_control(
+			'pagination_type',
+			[
+				'label' => __( 'Pagination Type', 'dynamic-post-grid' ),
+				'type' => Controls_Manager::SELECT,
+				'default' => 'none',
+				'options' => [
+					'none' => esc_html__( 'None', 'dynamic-post-grid' ),
+					'numbers' => esc_html__( 'Numbers', 'dynamic-post-grid' ),
+				],
+			],
+			
+		);	
+
+		$this->add_control(
+			'margin',
+			[
+				'label' => esc_html__( 'Margin', 'dynamic-post-grid' ),
+				'type' => \Elementor\Controls_Manager::DIMENSIONS,
+				'size_units' => [ 'px', '%', 'em', 'rem', 'custom' ],
+				'default' => [
+					'top' => 2,
+					'right' => 0,
+					'bottom' => 2,
+					'left' => 0,
+					'unit' => 'em',
+					'isLinked' => false,
+				],
+				'selectors' => [
+					'{{WRAPPER}} .depg-pagination-wrap' => 'margin: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+				],
+			]
+		);
+
+		$this->add_control(
+			'text_align',
+			[
+				'label' => esc_html__( 'Alignment', 'dynamic-post-grid' ),
+				'type' => \Elementor\Controls_Manager::CHOOSE,
+				'options' => [
+					'left' => [
+						'title' => esc_html__( 'Left', 'dynamic-post-grid' ),
+						'icon' => 'eicon-text-align-left',
+					],
+					'center' => [
+						'title' => esc_html__( 'Center', 'dynamic-post-grid' ),
+						'icon' => 'eicon-text-align-center',
+					],
+					'right' => [
+						'title' => esc_html__( 'Right', 'dynamic-post-grid' ),
+						'icon' => 'eicon-text-align-right',
+					],
+				],
+				'default' => 'center',
+				'toggle' => true,
+				'selectors' => [
+					'{{WRAPPER}} .depg-pagination-wrap' => 'text-align: {{VALUE}};',
+				],
+			]
+		);
+
+		$this->add_control(
+			'text_color',
+			[
+				'label' => esc_html__( 'Text Color', 'dynamic-post-grid' ),
+				'type' => \Elementor\Controls_Manager::COLOR,
+				'selectors' => [
+					'{{WRAPPER}} .depg-pagination-wrap .page-numbers' => 'color: {{VALUE}}',
+				],
+			]
+		);
+
+
+		$this->end_controls_section();
+
+		
+	}
+	/**
+	 * Content Query Options.
+	 */
+	private function dpga_content_query_options() {
+
+		$this->start_controls_section(
+			'section_query',
+			[
+				'label' => __( 'Query', 'dynamic-post-grid' ),
+				'tab' => Controls_Manager::TAB_CONTENT,
+			]
+		);
+
+		$this->add_control(
+			'post_type',
+			[
+				'label'       => esc_html__( 'Post Source', 'dynamic-post-grid' ),
+				'type'        => Controls_Manager::SELECT,
+				'options'     => Helper::get_post_types(),
+				'default'     => 'post',
+				'description' => '',
+			]
+		);
+
+
+		//Common Filter
+		$this->add_control(
+			'common_filters_heading',
+			[
+				'label'     => esc_html__( 'Common Filters:', 'dynamic-post-grid' ),
+				'type'      => Controls_Manager::HEADING,
+				'separator' => 'before',
+				'classes'   => '',
+			]
+		);
+
+		$this->add_control(
+			'include',
+			[
+				'label'       => esc_html__( 'Include only', 'dynamic-post-grid' ),
+				'type'        => Controls_Manager::TEXT,
+				'description' => esc_html__( 'Enter the post IDs separated by comma for include', 'dynamic-post-grid' ),
+				'placeholder' => 'Eg. 10, 15, 17',
+			]
+		);
+
+		$this->add_control(
+			'per_page',
+			[
+				'label'       => esc_html__( 'Limit', 'dynamic-post-grid' ),
+				'type'        => Controls_Manager::NUMBER,
+				'description' => esc_html__( 'The number of posts to show. Enter -1 to show all found posts.', 'dynamic-post-grid' ),
+			]
+		);
+
+		// $this->add_control(
+		// 	'offset',
+		// 	[
+		// 		'label'       => esc_html__( 'Offset', 'dynamic-post-grid' ),
+		// 		'type'        => Controls_Manager::NUMBER,
+		// 		'description' => esc_html__( 'Number of posts to skip. The offset parameter is ignored when post limit => -1 is used.', 'dynamic-post-grid' ),
+		// 	]
+		// );
+
+
+		// Advance Filter
+
+		$this->add_control(
+			'advanced_filters_heading',
+			[
+				'label'     => esc_html__( 'Advanced Filters:', 'dynamic-post-grid' ),
+				'type'      => Controls_Manager::HEADING,
+				'separator' => 'before',
+				'classes'   => 'tpg-control-type-heading',
+			]
+		);
+
+		$this->add_control(
+			'relation',
+			[
+				'label'   => esc_html__( 'Taxonomies Relation', 'dynamic-post-grid' ),
+				'type'    => Controls_Manager::SELECT,
+				'default' => 'OR',
+				'options' => [
+					'OR'  => __( 'OR', 'dynamic-post-grid' ),
+					'AND' => __( 'AND', 'dynamic-post-grid' ),
+				],
+			]
+		);
+
+		$this->add_control(
+			'author',
+			[
+				'label'       => esc_html__( 'By Author', 'dynamic-post-grid' ),
+				'type'        => Controls_Manager::SELECT2,
+				'multiple'    => true,
+				'label_block' => true,
+				'options'     => Helper::get_users(),
+			]
+		);
+
+		$this->add_control(
+			'post_keyword',
+			[
+				'label'       => esc_html__( 'By Keyword', 'dynamic-post-grid' ),
+				'type'        => \Elementor\Controls_Manager::TEXT,
+				'label_block' => true,
+				'placeholder' => esc_html__( 'Search by keyword', 'dynamic-post-grid' ),
+				'description' => esc_html__( 'Search by post title or content keyword', 'dynamic-post-grid' ),
+			]
+		);
+
+		$this->add_control(
+			'date_range',
+			[
+				'label'          => esc_html__( 'Date Range (Start to End)', 'dynamic-post-grid' ),
+				'type'           => Controls_Manager::DATE_TIME,
+				'placeholder'    => 'Choose date...',
+				'description'    => esc_html__( 'NB: Enter DEL button for delete date range', 'dynamic-post-grid' ),
+				'picker_options' => [
+					'enableTime' => false,
+					'mode'       => 'range',
+					'dateFormat' => 'M j, Y',
+				],
+			]
+		);
+
+		$this->add_control(
+			'status',
+			[
+				'label'   => esc_html__( 'Post Status', 'dynamic-post-grid' ),
+				'type'    => Controls_Manager::SELECT,
+				'options' => Helper::getPostStatus(),
+				'default' => 'publish',
+			]
+		);
+
+
+		// $this->add_control(
+		// 	'ignore_sticky_posts',
+		// 	[
+		// 		'label'        => esc_html__( 'Ignore sticky posts at the top', 'dynamic-post-grid' ) . Helper::getProLabel(),
+		// 		'type'         => Controls_Manager::SWITCHER,
+		// 		'label_on'     => esc_html__( 'Yes', 'dynamic-post-grid' ),
+		// 		'label_off'    => esc_html__( 'No', 'dynamic-post-grid' ),
+		// 		'return_value' => 'yes',
+		// 		'default'      => 'no',
+		// 		'disabled'     => true,
+		// 		'classes'        => Helper::hasPro() ? 'true' : 'dynamic-post-grid-hide',
+		// 	]
+		// );
+
+
+		$this->add_control(
+			'no_posts_found_text',
+			[
+				'label'       => esc_html__( 'No post found Text', 'dynamic-post-grid' ),
+				'type'        => \Elementor\Controls_Manager::TEXT,
+				'default'     => esc_html__( 'No posts found.', 'dynamic-post-grid' ),
+				'placeholder' => esc_html__( 'Enter No post found', 'dynamic-post-grid' ),
+				'separator'   => 'before',
+			]
+		);
+
+
+
+		// Post categories
+		$this->add_control(
+			'post_categories',
+			[
+				'label'       => __( 'Categories', 'dynamic-post-grid' ),
+				'label_block' => true,
+				'type'        => Controls_Manager::SELECT2,
+				'multiple'    => true,
+				'options'     => $this->get_all_taxonomy(),
+
+			]
+		);
+
+		// Post Tags
+		$this->add_control(
+			'post_tags',
+			[
+				'label'       => __( 'Tags', 'dynamic-post-grid' ),
+				'label_block' => true,
+				'type'        => Controls_Manager::SELECT2,
+				'multiple'    => true,
+				'options'     => $this->get_all_taxonomy( 'post_tag' ),
+
+			]
+		);
+
+		$this->add_control(
+			'advanced',
+			[
+				'label' => __( 'Advanced', 'dynamic-post-grid' ),
+				'type' => Controls_Manager::HEADING,
+			]
+		);
+
+		$this->add_control(
+			'orderby',
+			[
+				'label' => __( 'Order By', 'dynamic-post-grid' ),
+				'type' => Controls_Manager::SELECT,
+				'default' => 'date',
+				'options' 	  => Helper::getOrderBy(),
+			]
+		);
+
+		$this->add_control(
+			'order',
+			[
+				'label' => __( 'Order', 'dynamic-post-grid' ),
+				'type' => Controls_Manager::SELECT,
+				'default' => 'desc',
+				'options' => [
+					'asc' => __( 'ASC', 'dynamic-post-grid' ),
+					'desc' => __( 'DESC', 'dynamic-post-grid' ),
+				],
+			]
+		);
+
+		$this->end_controls_section();
+
+	}
+
+	/**
+	 * Style Layout Options.
+	 */
+	private function dpga_style_layout_options() {
+
+		// Layout.
+		$this->start_controls_section(
+			'section_layout_style',
+			[
+				'label' => __( 'Layout', 'dynamic-post-grid' ),
+				'tab'   => Controls_Manager::TAB_STYLE,
+				'condition' => [
+					'layout_type!' => 'slider',
+				],
+			]
+		);
+
+		// Columns margin.
+		$this->add_control(
+			'grid_style_columns_margin',
+			[
+				'label'     => __( 'Columns gap', 'dynamic-post-grid' ),
+				'type'      => Controls_Manager::SLIDER,
+				'default'   => [
+					'size' => 0,
+				],
+				'range'     => [
+					'px' => [
+						'min' => 0,
+						'max' => 100,
+					],
+				],
+				'selectors' => [
+					'{{WRAPPER}} .depg-grid-container .dpg-row' => 'grid-column-gap: {{SIZE}}{{UNIT}}',
+					'{{WRAPPER}} .depg-list-container .dpg-row' => 'grid-column-gap: {{SIZE}}{{UNIT}}',
+				],
+				'condition' => [
+					'layout_type!' => 'slider',
+				],
+			]
+		);
+
+		// Row margin.
+		$this->add_control(
+			'grid_style_rows_margin',
+			[
+				'label'     => __( 'Rows gap', 'dynamic-post-grid' ),
+				'type'      => Controls_Manager::SLIDER,
+				'default'   => [
+					'size' => 0,
+				],
+				'range'     => [
+					'px' => [
+						'min' => 0,
+						'max' => 100,
+					],
+				],
+				'selectors' => [
+					'{{WRAPPER}} .depg-grid-container .dpg-row' => 'grid-row-gap: {{SIZE}}{{UNIT}}',
+					'{{WRAPPER}} .depg-list-container .dpg-row' => 'grid-column-gap: {{SIZE}}{{UNIT}}',
+				],
+				'condition' => [
+					'layout_type!' => 'slider',
+				],
+			]
+		);
+
+		$this->end_controls_section();
+
+	}
+
+	/**
+	 * Style Box Options.
+	 */
+	private function dpga_style_box_options() {
+
+		// Box.
+		$this->start_controls_section(
+			'section_box',
+			[
+				'label' => __( 'Box', 'dynamic-post-grid' ),
+				'tab' => Controls_Manager::TAB_STYLE,
+			]
+		);
+
+		// Image border radius.
+		$this->add_control(
+			'grid_box_border_width',
+			[
+				'label'      => __( 'Border Widget', 'dynamic-post-grid' ),
+				'type'       => Controls_Manager::DIMENSIONS,
+				'size_units' => [ 'px', '%' ],
+				'selectors'  => [
+					'{{WRAPPER}} .depg-grid-container .post-grid-inner' => 'border-style: solid; border-width: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}}',
+					'{{WRAPPER}} .depg-list-container .post-grid-inner' => 'border-style: solid; border-width: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}}',
+					'{{WRAPPER}} .depg-slider-container .post-grid-inner' => 'border-style: solid; border-width: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}}',
+				],
+			]
+		);
+
+		// Border Radius.
+		$this->add_control(
+			'grid_style_border_radius',
+			[
+				'label'     => __( 'Border Radius', 'dynamic-post-grid' ),
+				'type'      => Controls_Manager::SLIDER,
+				'default'   => [
+					'size' => 0,
+				],
+				'range'     => [
+					'px' => [
+						'min' => 0,
+						'max' => 200,
+					],
+				],
+				'selectors' => [
+					'{{WRAPPER}} .depg-grid-container .post-grid-inner' => 'border-radius: {{SIZE}}{{UNIT}}',
+					'{{WRAPPER}} .depg-list-container .post-grid-inner' => 'border-radius: {{SIZE}}{{UNIT}}',
+					'{{WRAPPER}} .depg-slider-container .post-grid-inner' => 'border-radius: {{SIZE}}{{UNIT}}',
+				],
+			]
+		);
+
+		// Box internal padding.
+		$this->add_responsive_control(
+			'grid_items_style_padding',
+			[
+				'label'      => __( 'Padding', 'dynamic-post-grid' ),
+				'type'       => Controls_Manager::DIMENSIONS,
+				'size_units' => [ 'px', '%' ],
+				'selectors'  => [
+					'{{WRAPPER}} .depg-grid-container .post-grid-inner' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}}',
+					'{{WRAPPER}} .depg-list-container .post-grid-inner' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}}',
+					'{{WRAPPER}} .depg-slider-container .post-grid-inner' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}}',
+				],
+			]
+		);
+
+		$this->start_controls_tabs( 'grid_button_style' );
+
+		// Normal tab.
+		$this->start_controls_tab(
+			'grid_button_style_normal',
+			[
+				'label'     => __( 'Normal', 'dynamic-post-grid' ),
+			]
+		);
+
+		// Normal background color.
+		$this->add_control(
+			'grid_button_style_normal_bg_color',
+			[
+				'type'      => Controls_Manager::COLOR,
+				'label'     => __( 'Background Color', 'dynamic-post-grid' ),
+				'separator' => '',
+				'selectors' => [
+					'{{WRAPPER}} .depg-grid-container .post-grid-inner' => 'background-color: {{VALUE}};',
+					'{{WRAPPER}} .depg-list-container .post-grid-inner' => 'background-color: {{VALUE}};',
+					'{{WRAPPER}} .depg-slider-container .post-grid-inner' => 'background-color: {{VALUE}};',
+				],
+			]
+		);
+
+		// Normal border color.
+		$this->add_control(
+			'grid_button_style_normal_border_color',
+			[
+				'type'      => Controls_Manager::COLOR,
+				'label'     => __( 'Border Color', 'dynamic-post-grid' ),
+				'separator' => '',
+				'selectors' => [
+					'{{WRAPPER}} .depg-grid-container .post-grid-inner' => 'border-color: {{VALUE}}',
+					'{{WRAPPER}} .depg-list-container .post-grid-inner' => 'border-color: {{VALUE}}',
+					'{{WRAPPER}} .depg-slider-container .post-grid-inner' => 'border-color: {{VALUE}}',
+				],
+			]
+		);
+
+		// Normal box shadow.
+		$this->add_group_control(
+			Group_Control_Box_Shadow::get_type(),
+			[
+				'name'      => 'grid_button_style_normal_box_shadow',
+				'selector'  => '{{WRAPPER}} .depg-grid-container .post-grid-inner,
+								{{WRAPPER}} .depg-list-container .post-grid-inner,
+								{{WRAPPER}} .depg-slider-container .post-grid-inner',
+			]
+		);
+
+		$this->end_controls_tab();
+
+		// Hover tab.
+		$this->start_controls_tab(
+			'grid_button_style_hover',
+			[
+				'label'     => __( 'Hover', 'dynamic-post-grid' ),
+			]
+		);
+
+		// Hover background color.
+		$this->add_control(
+			'grid_button_style_hover_bg_color',
+			[
+				'type'      => Controls_Manager::COLOR,
+				'label'     => __( 'Background Color', 'dynamic-post-grid' ),
+				'separator' => '',
+				'selectors' => [
+					'{{WRAPPER}} .depg-grid-container .post-grid-inner:hover' => 'background-color: {{VALUE}};',
+					'{{WRAPPER}} .depg-list-container .post-grid-inner:hover' => 'background-color: {{VALUE}};',
+					'{{WRAPPER}} .depg-slider-container .post-grid-inner:hover' => 'background-color: {{VALUE}};',
+				],
+			]
+		);
+
+		// Hover border color.
+		$this->add_control(
+			'grid_button_style_hover_border_color',
+			[
+				'type'      => Controls_Manager::COLOR,
+				'label'     => __( 'Border Color', 'dynamic-post-grid' ),
+				'separator' => '',
+				'selectors' => [
+					'{{WRAPPER}} .depg-grid-container .post-grid-inner:hover' => 'border-color: {{VALUE}};',
+					'{{WRAPPER}} .depg-list-container .post-grid-inner:hover' => 'border-color: {{VALUE}};',
+					'{{WRAPPER}} .depg-slider-container .post-grid-inner:hover' => 'border-color: {{VALUE}};',
+				],
+			]
+		);
+
+		// Hover box shadow.
+		$this->add_group_control(
+			Group_Control_Box_Shadow::get_type(),
+			[
+				'name'      => 'grid_button_style_hover_box_shadow',
+				'selector'  => '{{WRAPPER}} .depg-grid-container .post-grid-inner:hover',
+				'selector'  => '{{WRAPPER}} .depg-list-container .post-grid-inner:hover',
+				'selector'  => '{{WRAPPER}} .depg-slider-container .post-grid-inner:hover',
+			]
+		);
+
+		$this->end_controls_tab();
+
+		$this->end_controls_tabs();
+
+		$this->end_controls_section();
+
+	}
+
+	/**
+	 * Style Image Options.
+	 */
+	private function dpga_style_image_options() {
+		// Box.
+		$this->start_controls_section(
+			'section_image',
+			[
+				'label' => __( 'Image', 'dynamic-post-grid' ),
+				'tab' => Controls_Manager::TAB_STYLE,
+			]
+		);
+
+		// Image border radius.
+		$this->add_control(
+			'grid_image_border_radius',
+			[
+				'label'      => __( 'Border Radius', 'dynamic-post-grid' ),
+				'type'       => Controls_Manager::DIMENSIONS,
+				'size_units' => [ 'px', '%' ],
+				'selectors' => [
+					'{{WRAPPER}} .post-grid-inner .post-grid-thumbnail img' => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+					'{{WRAPPER}} .post-list-inner .post-grid-thumbnail img' => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+					'{{WRAPPER}} .post-slider-inner .post-grid-thumbnail img' => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+				],
+			]
+		);
+
+		$this->add_responsive_control(
+			'grid_style_image_margin',
+			[
+				'label'      => __( 'Margin', 'dynamic-post-grid' ),
+				'type'       => Controls_Manager::DIMENSIONS,
+				'size_units' => [ 'px' ],
+				'selectors'  => [
+					'{{WRAPPER}} .post-grid-inner .post-grid-thumbnail' => 'margin: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+					'{{WRAPPER}} .post-list-inner .post-grid-thumbnail' => 'margin: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+					'{{WRAPPER}} .post-slider-inner .post-grid-thumbnail' => 'margin: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+				],
+			]
+		);
+
+		$this->end_controls_section();
+
+	}
+
+	/**
+	 * Style > Title.
+	 */
+	private function dpga_style_title_options() {
+		// Tab.
+		$this->start_controls_section(
+			'section_grid_title_style',
+			[
+				'label'     => __( 'Title', 'dynamic-post-grid' ),
+				'tab'       => Controls_Manager::TAB_STYLE,
+			]
+		);
+
+		// Title typography.
+		$this->add_group_control(
+			Group_Control_Typography::get_type(),
+			[
+				'name'     => 'grid_title_style_typography',
+				'global' => [
+					'default' => Global_Typography::TYPOGRAPHY_PRIMARY,
+				],
+				'selector' => '{{WRAPPER}} .depg-grid-container .post-grid-text-wrap .dwl-post-title > a,
+							   {{WRAPPER}} .depg-list-container .post-grid-text-wrap .dwl-post-title > a,
+							   {{WRAPPER}} .depg-slider-container .post-grid-text-wrap .dwl-post-title > a',
+			]
+		);
+
+		$this->start_controls_tabs( 'grid_title_color_style' );
+
+		// Normal tab.
+		$this->start_controls_tab(
+			'grid_title_style_normal',
+			array(
+				'label' => esc_html__( 'Normal', 'dynamic-post-grid' ),
+			)
+		);
+
+		// Title color.
+		$this->add_control(
+			'grid_title_style_color',
+			[
+				'type'      => Controls_Manager::COLOR,
+				'label'     => __( 'Color', 'dynamic-post-grid' ),
+				'global' => [
+					'default' => Global_Colors::COLOR_SECONDARY,
+				],
+				'selectors' => [
+					'{{WRAPPER}} .depg-grid-container .post-grid-text-wrap .dwl-post-title > a,
+					 {{WRAPPER}} .depg-list-container .post-grid-text-wrap .dwl-post-title > a,
+					 {{WRAPPER}} .depg-slider-container .post-grid-text-wrap .dwl-post-title > a' => 'color: {{VALUE}};',
+				],
+			]
+		);
+
+		$this->end_controls_tab();
+
+		// Hover tab.
+		$this->start_controls_tab(
+			'grid_title_style_hover',
+			array(
+				'label' => esc_html__( 'Hover', 'dynamic-post-grid' ),
+			)
+		);
+
+		// Title hover color.
+		$this->add_control(
+			'grid_title_style_hover_color',
+			array(
+				'type'      => Controls_Manager::COLOR,
+				'label'     => esc_html__( 'Color', 'dynamic-post-grid' ),
+				'global' => [
+					'default' => Global_Colors::COLOR_PRIMARY,
+				],
+				'selectors' => array(
+					'{{WRAPPER}} .depg-grid-container .post-grid-text-wrap .dwl-post-title > a:hover,
+					 {{WRAPPER}} .depg-list-container .post-grid-text-wrap .dwl-post-title > a:hover,
+					 {{WRAPPER}} .depg-slider-container .post-grid-text-wrap .dwl-post-title > a:hover' => 'color: {{VALUE}};',
+				),
+			)
+		);
+
+		$this->end_controls_tab();
+
+		$this->end_controls_tabs();
+
+		// Title margin.
+		$this->add_responsive_control(
+			'grid_title_style_margin',
+			[
+				'label'      => __( 'Margin', 'dynamic-post-grid' ),
+				'type'       => Controls_Manager::DIMENSIONS,
+				'size_units' => [ 'px' ],
+				'selectors'  => [
+					'{{WRAPPER}} .depg-grid-container .post-grid-text-wrap .dwl-post-title > a,
+					 {{WRAPPER}} .depg-list-container .post-grid-text-wrap .dwl-post-title > a,
+					 {{WRAPPER}} .depg-slider-container .post-grid-text-wrap .dwl-post-title > a' => 'margin: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+				],
+			]
+		);
+
+		$this->end_controls_section();
+	}
+
+	/**
+	 * Style > Meta.
+	 */
+	private function dpga_style_meta_options() {
+		// Tab.
+		$this->start_controls_section(
+			'section_grid_meta_style',
+			[
+				'label'     => __( 'Meta', 'dynamic-post-grid' ),
+				'tab'       => Controls_Manager::TAB_STYLE,
+			]
+		);
+
+		// Meta typography.
+		$this->add_group_control(
+			Group_Control_Typography::get_type(),
+			[
+				'name'     => 'grid_meta_style_typography',
+				'global' => [
+					'default' => Global_Typography::TYPOGRAPHY_TEXT,
+				],
+				'selector' => '{{WRAPPER}} .post-grid-meta span',
+			]
+		);
+
+		// Meta color.
+		$this->add_control(
+			'grid_meta_style_color',
+			[
+				'type'      => Controls_Manager::COLOR,
+				'label'     => __( 'Color', 'dynamic-post-grid' ),
+				'global' => [
+					'default' => Global_Colors::COLOR_TEXT,
+				],
+				'selectors' => [
+					'{{WRAPPER}} .post-grid-meta span' => 'color: {{VALUE}};',
+					'{{WRAPPER}} .post-grid-meta a' => 'color: {{VALUE}};',
+				],
+			]
+		);
+
+		// Meta margin.
+		$this->add_responsive_control(
+			'grid_meta_style_margin',
+			[
+				'label'      => __( 'Margin', 'dynamic-post-grid' ),
+				'type'       => Controls_Manager::DIMENSIONS,
+				'size_units' => [ 'px' ],
+				'selectors'  => [
+					'{{WRAPPER}} .post-grid-text-wrap .post-grid-meta' => 'margin: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+					'{{WRAPPER}} .post-grid-inner .post-grid-meta span' => 'margin: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+				],
+			]
+		);
+
+		$this->end_controls_section();
+	}
+
+	/**
+	 * Style > Content.
+	 */
+	private function dpga_style_content_options() {
+		// Tab.
+		$this->start_controls_section(
+			'section_grid_content_style',
+			[
+				'label' => __( 'Content', 'dynamic-post-grid' ),
+				'tab'   => Controls_Manager::TAB_STYLE,
+			]
+		);
+
+		// Content typography.
+		$this->add_group_control(
+			Group_Control_Typography::get_type(),
+			[
+				'name'      => 'grid_content_style_typography',
+				'global' => [
+					'default' => Global_Typography::TYPOGRAPHY_TEXT,
+				],
+				'selector'  => '{{WRAPPER}} .post-grid-text-wrap .post-grid-excerpt p,
+								{{WRAPPER}} .post-grid-inner .post-grid-excerpt',
+								
+			]
+		);
+
+		// Content color.
+		$this->add_control(
+			'grid_content_style_color',
+			[
+				'type'      => Controls_Manager::COLOR,
+				'label'     => __( 'Color', 'dynamic-post-grid' ),
+				'global' => [
+					'default' => Global_Colors::COLOR_TEXT,
+				],
+				'selectors' => [
+					'{{WRAPPER}} .post-grid-text-wrap .post-grid-excerpt p' => 'color: {{VALUE}};',
+					'{{WRAPPER}} .post-grid-inner .post-grid-excerpt' => 'color: {{VALUE}};',
+				],
+			]
+		);
+
+		// Content margin
+		$this->add_responsive_control(
+			'grid_content_style_margin',
+			[
+				'label'      => __( 'Margin', 'dynamic-post-grid' ),
+				'type'       => Controls_Manager::DIMENSIONS,
+				'size_units' => [ 'px' ],
+				'selectors'  => [
+					'{{WRAPPER}} .post-grid-text-wrap .post-grid-excerpt p' => 'margin: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+					'{{WRAPPER}} .post-grid-inner .post-grid-excerpt' => 'margin: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+				],
+			]
+		);
+
+		$this->end_controls_section();
+	}
+
+	/**
+	 * Style > Readmore.
+	 */
+	private function dpga_style_readmore_options() {
+		// Tab.
+		$this->start_controls_section(
+			'section_grid_readmore_style',
+			[
+				'label' => __( 'Read More', 'dynamic-post-grid' ),
+				'tab'   => Controls_Manager::TAB_STYLE,
+				'condition' => [
+					'show_read_more' => 'yes',
+				],
+			]
+		);
+
+		// Readmore typography.
+		$this->add_group_control(
+			Group_Control_Typography::get_type(),
+			[
+				'name'      => 'grid_readmore_style_typography',
+				'global' => [
+					'default' => Global_Typography::TYPOGRAPHY_ACCENT,
+				],
+				'selector'  => '{{WRAPPER}} .depg-grid-container .post-grid-text-wrap .read-more-btn-outline,
+								{{WRAPPER}} .depg-list-container .post-grid-text-wrap .read-more-btn-outline,
+								{{WRAPPER}} .depg-slider-container .post-grid-text-wrap .read-more-btn-outline',
+			]
+		);
+
+		$this->start_controls_tabs( 'grid_readmore_color_style' );
+
+		// Normal tab.
+		$this->start_controls_tab(
+			'grid_readmore_style_normal',
+			array(
+				'label' => esc_html__( 'Normal', 'dynamic-post-grid' ),
+			)
+		);
+
+		// Readmore color.
+		$this->add_control(
+			'grid_readmore_style_color',
+			[
+				'type'      => Controls_Manager::COLOR,
+				'label'     => __( 'Color', 'dynamic-post-grid' ),
+				'global' => [
+					'default' => Global_Colors::COLOR_TEXT,
+				],
+				'selectors' => [
+					'{{WRAPPER}} .depg-grid-container .post-grid-text-wrap .read-more-btn-outline' => 'color: {{VALUE}};',
+					'{{WRAPPER}} .depg-list-container .post-grid-text-wrap .read-more-btn-outline' => 'color: {{VALUE}};',
+					'{{WRAPPER}} .depg-slider-container .post-grid-text-wrap .read-more-btn-outline' => 'color: {{VALUE}};',
+				],
+			]
+		);
+
+		// Readmore background color.
+		$this->add_control(
+			'grid_readmore_style_background_color',
+			[
+				'type'      => Controls_Manager::COLOR,
+				'label'     => __( 'Background Color', 'dynamic-post-grid' ),
+				'selectors' => [
+					'{{WRAPPER}} .depg-grid-container .post-grid-text-wrap .read-more-btn-outline' => 'background-color: {{VALUE}};',
+					'{{WRAPPER}} .depg-list-container .dpg-row .read-more-btn-outline' => 'background-color: {{VALUE}};',
+					'{{WRAPPER}} .depg-slider-container .read-more-btn-outline' => 'background-color: {{VALUE}};',
+				],
+			]
+		);
+
+		// Readmore border color.
+		$this->add_control(
+			'grid_readmore_style_border_color',
+			[
+				'type'      => Controls_Manager::COLOR,
+				'label'     => __( 'Border Color', 'dynamic-post-grid' ),
+				'selectors' => [
+					'{{WRAPPER}} .depg-grid-container .post-grid-text-wrap .read-more-btn-outline' => 'border-color: {{VALUE}};',
+					'{{WRAPPER}} .depg-list-container .dpg-row .read-more-btn-outline' => 'border-color: {{VALUE}};',
+					'{{WRAPPER}} .depg-slider-container .read-more-btn-outline' => 'border-color: {{VALUE}};',
+				],
+			]
+		);
+
+		$this->end_controls_tab();
+
+		// Hover tab.
+		$this->start_controls_tab(
+			'grid_readmore_style_color_hover_tab',
+			array(
+				'label' => esc_html__( 'Hover', 'dynamic-post-grid' ),
+			)
+		);
+
+		// Readmore hover color.
+		$this->add_control(
+			'grid_readmore_style_hover_color',
+			array(
+				'type'      => Controls_Manager::COLOR,
+				'label'     => esc_html__( 'Color', 'dynamic-post-grid' ),
+				'global' => [
+					'default' => Global_Colors::COLOR_PRIMARY,
+				],
+				'selectors' => array(
+					'{{WRAPPER}} .depg-grid-container .post-grid-text-wrap .read-more-btn-outline:hover' => 'color: {{VALUE}};',
+					'{{WRAPPER}} .depg-list-container .dpg-row .read-more-btn-outline:hover' => 'color: {{VALUE}};',
+					'{{WRAPPER}} .depg-slider-container .read-more-btn-outline:hover' => 'color: {{VALUE}};',
+				),
+			)
+		);
+
+		// Readmore hover background color.
+		$this->add_control(
+			'grid_readmore_style_hover_background_color',
+			[
+				'type'      => Controls_Manager::COLOR,
+				'label'     => __( 'Background Color', 'dynamic-post-grid' ),
+				'selectors' => [
+					'{{WRAPPER}} .depg-grid-container .post-grid-text-wrap .read-more-btn-outline:hover' => 'background-color: {{VALUE}};',
+					'{{WRAPPER}} .depg-list-container .dpg-row .read-more-btn-outline:hover' => 'background-color: {{VALUE}};',
+					'{{WRAPPER}} .depg-slider-container .read-more-btn-outline:hover' => 'background-color: {{VALUE}};',
+				],
+			]
+		);
+
+		// Readmore hover border color.
+		$this->add_control(
+			'grid_readmore_style_hover_border_color',
+			[
+				'type'      => Controls_Manager::COLOR,
+				'label'     => __( 'Border Color', 'dynamic-post-grid' ),
+				'selectors' => [
+					'{{WRAPPER}} .depg-grid-container .post-grid-text-wrap .read-more-btn-outline:hover' => 'border-color: {{VALUE}};',
+					'{{WRAPPER}} .depg-list-container .dpg-row .read-more-btn-outline:hover' => 'border-color: {{VALUE}};',
+					'{{WRAPPER}} .depg-slider-container .read-more-btn-outline:hover' => 'border-color: {{VALUE}};',
+				],
+			]
+		);
+
+		$this->end_controls_tab();
+
+		$this->end_controls_tabs();
+
+		// Readmore border width.
+		$this->add_control(
+			'grid_readmore_style_border_width',
+			[
+				'type'       => Controls_Manager::DIMENSIONS,
+				'label'      => __( 'Border Width', 'dynamic-post-grid' ),
+				'separator'  => 'before',
+				'size_units' => array( 'px' ),
+				'selectors'  => [
+					'{{WRAPPER}} .depg-grid-container .post-grid-text-wrap .read-more-btn-outline' => 'border-style: solid; border-width: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}}',
+					'{{WRAPPER}} .depg-list-container .dpg-row .read-more-btn-outline' => 'border-style: solid; border-width: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}}',
+					'{{WRAPPER}} .depg-slider-container .read-more-btn-outline' => 'border-style: solid; border-width: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}}',
+				],
+			]
+		);
+
+		// Readmore border radius.
+		$this->add_control(
+			'grid_readmore_style_border_radius',
+			array(
+				'label'     => esc_html__( 'Border Radius', 'dynamic-post-grid' ),
+				'type'      => Controls_Manager::SLIDER,
+				'default'   => array(
+					'size' => 0,
+				),
+				'range'     => array(
+					'px' => array(
+						'min' => 0,
+						'max' => 100,
+					),
+				),
+				'selectors' => array(
+					'{{WRAPPER}} .depg-grid-container .post-grid-text-wrap .read-more-btn-outline' => 'border-radius: {{SIZE}}{{UNIT}}',
+					'{{WRAPPER}} .depg-list-container .dpg-row .read-more-btn-outline' => 'border-radius: {{SIZE}}{{UNIT}}',
+					'{{WRAPPER}} .depg-slider-container .read-more-btn-outline' => 'border-radius: {{SIZE}}{{UNIT}}',
+				),
+			)
+		);
+
+		// Readmore button padding.
+		$this->add_responsive_control(
+			'grid_readmore_style_button_padding',
+			array(
+				'label'      => esc_html__( 'Padding', 'dynamic-post-grid' ),
+				'type'       => Controls_Manager::DIMENSIONS,
+				'size_units' => array( 'px' ),
+				'selectors'  => array(
+					'{{WRAPPER}} .depg-grid-container .post-grid-text-wrap .read-more-btn-outline' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}}',
+					'{{WRAPPER}} .depg-list-container .dpg-row .read-more-btn-outline' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}}',
+					'{{WRAPPER}} .depg-slider-container .read-more-btn-outline' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}}',
+				),
+			)
+		);
+
+		// Readmore margin.
+		$this->add_responsive_control(
+			'grid_readmore_style_margin',
+			[
+				'label'      => __( 'Margin', 'dynamic-post-grid' ),
+				'type'       => Controls_Manager::DIMENSIONS,
+				'size_units' => [ 'px' ],
+				'selectors'  => [
+					'{{WRAPPER}} .depg-grid-container .post-grid-text-wrap .read-more-btn-outline' => 'margin: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}}',
+					'{{WRAPPER}} .depg-list-container .dpg-row .read-more-btn-outline' => 'margin: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}}',
+					'{{WRAPPER}} .depg-slider-container .read-more-btn-outline' => 'margin: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}}',
+				],
+			]
+		);
+
+		$this->end_controls_section();
+	}
+
+	protected function render( $instance = [] ) {
+
+		// Get settings.
+		$settings = $this->get_settings();
+
+		$contentSettings = [];
+
+		$columns_desktop = ! empty( $settings['columns'] ) ? $settings['columns']  : 2;
+		
+		$columns_tablet = ! empty( $settings['columns_tablet'] ) ? $settings['columns_tablet'] : 1;
+		$columns_mobile = ! empty( $settings['columns_mobile'] ) ? $settings['columns_mobile'] : 1;
+		$slider_dots = !empty( $settings['show_slider_dots'] ) ? true : false;
+		$slider_speed  = !empty($settings['autoplay_speed']) ? $settings['autoplay_speed'] : '4000';
+		$slider_arrows = !empty($settings['show_arrow']) && $settings['show_arrow'] ? true : false;
+		$slider_autoplay = !empty($settings['enable_autoplay']) && $settings['enable_autoplay'] ? true : false;
+
+
+		$layout_type = !empty( $settings['layout_type'] ) ? $settings['layout_type'] : 'grid';
+		$grid_style = !empty( $settings['grid_style']  ) ? $settings['grid_style'] : '';
+		$list_style = !empty( $settings['list_style'] ) ? $settings['list_style'] : '';
+
+		$layout_style_class = '';
+		$layout_wrapper_class = 'dpg-row';
+
+		if( !empty( $layout_type ) ){
+			if( 'grid' ==  $layout_type ){
+				$layout_style_class = ' depg-grid-container depg-grid-layout-' . $settings['grid_style'];
+				$layout_wrapper_class = 'dpg-row dpg-row-cols-'.$columns_desktop;
+			}elseif( 'list' ==  $layout_type ){
+				$layout_style_class = ' depg-list-container depg-list-layout-' . $list_style;
+				$layout_wrapper_class = 'dpg-row';
+			}elseif( 'slider' == $layout_type ){
+				$layout_style_class = ' depg-slider-container slider-column-'.$columns_desktop;
+				$layout_wrapper_class = 'depg-post-slider';
+			}
+		}
+
+		?>
+		<div class="depg-main <?php echo esc_attr( $layout_style_class ); ?>">
+			<div class="<?php echo esc_attr( $layout_wrapper_class ); ?>" 
+			data-column = "<?php echo esc_attr($columns_desktop); ?>"
+			data-tablet-column = "<?php echo esc_attr($columns_tablet); ?>"
+			data-mobile-column = "<?php echo esc_attr($columns_mobile); ?>"
+			<?php if('slider' == $layout_type): ?>
+				data-arrows = "<?php echo esc_attr($slider_arrows); ?>" 
+				data-dots = "<?php echo esc_attr($slider_dots); ?>"  
+				data-autoplay = "<?php echo esc_attr($slider_autoplay); ?>"
+				data-speed = "<?php echo esc_attr($slider_speed); ?>"
+			<?php endif; ?>
+			>
+				<?php
+
+				$post_type = ( ! empty( $settings['post_type'] ) ?  $settings['post_type'] : 'post' );
+				$posts_per_page = ( ! empty( $settings['per_page'] ) ?  $settings['per_page'] : get_option( 'posts_per_page' ) );
+				$cats = is_array( $settings['post_categories'] ) ? implode( ',', $settings['post_categories'] ) : $settings['post_categories'];
+				$post_status = ( ! empty( $settings['status'] ) ?  $settings['status'] : 'publish' );
+				$paged = ( get_query_var( 'paged' ) ) ? get_query_var( 'paged' ) : 1;
+
+				$offset_posts = [];
+				$excluded_ids = [];
+
+				$query_args = array(
+					'post_type' 			=> $post_type,
+					'posts_per_page' 		=> absint( $posts_per_page ),
+					'status'         		=> $post_status,
+					'paged' 				=> $paged,
+				);
+				
+				// Order by.
+				if ( ! empty( $settings['orderby'] ) ) {
+					$query_args['orderby'] = $settings['orderby'];
+				}
+
+				// Order .
+				if ( ! empty( $settings['order'] ) ) {
+					$query_args['order'] = $settings['order'];
+				}
+
+				// Order .
+				if ( ! empty( $settings['offset'] ) ) {
+					$query_args['offset'] = absint( $settings['offset'] );
+				}
+
+				//relation
+				if ( ! empty( $settings['relation'] ) ) {
+					$query_args['tax_relation'] = $settings['relation'];
+				}
+				
+				//category
+				if(isset($settings['post_categories']) && !empty($settings['post_categories'])){
+				
+					$query_args['tax_query'][] = [
+						'taxonomy' => 'category',
+						'field'    => 'term_id',
+						'terms'    => $settings['post_categories'],
+					];
+				}	
+
+				//Tags
+				if(isset($settings['post_tags']) && !empty($settings['post_tags'])){
+					
+					$query_args['tax_query'][] = [
+						'taxonomy' => 'post_tag',
+						'field'    => 'term_id',
+						'terms'    => $settings['post_tags'],
+					];
+				}
+
+				// Date query.
+				if ( isset( $settings['date_range'] ) ) {
+					if ( strpos( $settings['date_range'], 'to' ) ) {
+						$date_range         = explode( 'to', $settings['date_range'] );
+						$query_args['date_query'] = [
+							[
+								'after'     => trim( $date_range[0] ),
+								'before'    => trim( $date_range[1] ),
+								'inclusive' => true,
+							],
+						];
+					}
+				}
+				
+				//keyword
+				if ( isset($settings['post_keyword']) && !empty($settings['post_keyword']) ) {
+					$query_args['s'] = $settings['post_keyword'];
+				}
+
+				if ( $settings['include'] ) {
+					$included_ids = explode(',', $settings['include']);
+					$included_ids = array_map('trim', $included_ids);
+					$query_args['post__in'] = array_unique($included_ids);
+				}
+				
+				//Settings
+				if ( ! empty( $settings['show_image'] ) AND $settings['show_image'] == 'yes' ) {
+					$contentSettings['show_image'] =  true;
+				}
+				if ( ! empty( $settings['show_title'] ) AND $settings['show_title'] == 'yes' ) {
+					$contentSettings['show_title'] =  true;
+				}
+				if ( ! empty( $settings['show_excerpt'] AND $settings['show_excerpt'] == 'yes') ) {
+					$contentSettings['show_excerpt'] =  true;
+				}
+				if ( ! empty( $settings['show_read_more'] AND $settings['show_read_more'] == 'yes') ) {
+					$contentSettings['show_read_more'] =  true;
+				}
+				
+				if ( ! empty( $settings['columns']) ) {
+					$contentSettings['columns'] =  $settings['columns'];
+				}
+				if ( ! empty( $settings['columns_tablet']) ) {
+					$contentSettings['columns_tablet'] =  $settings['columns_tablet'];
+				}
+				if ( ! empty( $settings['columns_mobile']) ) {
+					$contentSettings['columns_mobile'] =  $settings['columns_mobile'];
+				}
+				
+				$depg_get_all_posts = new \WP_Query( $query_args );
+
+				if ( $depg_get_all_posts->have_posts() ) :
+
+					if( 'grid'  == $layout_type ){
+						include_once( __DIR__ . "/layouts/grid/layout-{$grid_style}.php" );
+					}elseif( 'list' ==  $layout_type ){
+						include_once( __DIR__ . "/layouts/list/list-layout-{$list_style}.php" );
+					}elseif( 'slider' ==  $layout_type ){
+						include_once( __DIR__ . "/layouts/slider/slider-layout-{$settings['slider_style']}.php" );
+					}
+					
+				endif;
+				
+				?>
+			</div>
+			<?php 
+				if ( isset( $settings['pagination_type']) && 'none' !== $settings['pagination_type'] && 'slider' != $settings['layout_type'] ) {
+					echo Helper::depg_pagination_markup( $depg_get_all_posts, $settings );
+				}
+			?>
+		</div>
+		<?php
+
+	}
+
+	public function dpga_filter_excerpt_length( $length ) {
+
+		$settings = $this->get_settings();
+
+		$excerpt_length = !empty( $settings['excerpt_length'] ) ? absint( $settings['excerpt_length'] ) : 25;
+
+		return absint( $excerpt_length );
+	}
+
+	public function dpga_filter_excerpt_more( $more ) {
+		$settings = $this->get_settings();
+
+		return $settings['excerpt_append'];
+	}
+
+	protected function render_thumbnail() {
+
+		$settings = $this->get_settings();
+
+		$show_image = $settings['show_image'];
+
+		if ( 'yes' !== $show_image ) {
+			return;
+		}
+
+		$post_thumbnail_size = $settings['post_thumbnail_size'];
+
+		if ( has_post_thumbnail() ) : ?>
+			<div class="post-grid-thumbnail" <?php Helper::markup( array( "context" => "image") ) ?>>
+				<a href="<?php the_permalink(); ?>">
+					<?php the_post_thumbnail( $post_thumbnail_size ); ?>
+				</a>
+			</div>
+        <?php endif;
+	}
+
+	protected function render_title() {
+
+		$settings = $this->get_settings();
+
+		$show_title = $settings['show_title'];
+
+		if ( 'yes' !== $show_title ) {
+			return;
+		}
+
+		$title_tag = $settings['title_tag'];
+
+		?>
+		<<?php echo esc_attr($title_tag); ?> class="dwl-post-title" <?php Helper::markup( array( "context" => "title") ) ?>>
+			<a href="<?php the_permalink(); ?>" <?php Helper::markup( array( "context" => "url") ) ?>><?php the_title(); ?></a>
+		</<?php echo esc_attr($title_tag); ?>>
+		<?php
+	}
+
+	protected function render_meta() {
+
+		$settings = $this->get_settings();
+
+		$meta_data = $settings['meta_data'];
+
+		if ( empty( $meta_data ) ) {
+			return;
+		}
+
+		?>
+		<div class="post-grid-meta">
+			<?php
+			if ( in_array( 'author', $meta_data ) ) { ?>
+
+				<span class="post-author"><i class="fa-regular fa-user"></i> <?php the_author(); ?></span>
+
+				<?php
+			}
+
+
+			if ( in_array( 'date', $meta_data ) ) { ?>
+
+				<span class="post-date" <?php Helper::markup( array( "context" => "entry_time") ) ?> > <i class="fa-regular fa-calendar-days"></i> <time datetime="<?php echo esc_attr( get_the_date( DATE_W3C ) ); ?>"><?php echo esc_html( get_the_date( get_option( 'date_format' ) ) ); ?></time></span>
+
+				<?php
+			}
+
+			if ( in_array( 'categories', $meta_data ) ) {
+
+				$categories_list = get_the_category_list( ', ' );
+
+				if ( $categories_list ) {
+				    printf( '<span class="post-categories"><i class="fa-solid fa-list"></i> %s</span>', wp_kses_post( $categories_list) ); // WPCS: XSS OK.
+				}
+
+			}
+
+			if ( in_array( 'tags', $meta_data ) ) {
+
+				$tag_list = get_the_tag_list( '', ', ' );
+
+				if ( $tag_list ) {
+				    printf( '<span class="post-tags" <i class="fa-solid fa-tags"></i> %s</span>', wp_kses_post( $tag_list ) ); // WPCS: XSS OK.
+				}
+
+			}
+
+			if ( in_array( 'comments', $meta_data ) ) { ?>
+
+				<span class="post-comments"><i class="fa-regular fa-comment"></i> <?php comments_number(); ?></span>
+
+				<?php
+			}
+			?>
+		</div>
+		<?php
+
+	}
+
+	protected function render_excerpt() {
+
+		$settings = $this->get_settings();
+		$show_excerpt = $settings['show_excerpt'];
+		$excerpt_length = !empty( $settings['excerpt_length'] ) ? absint( $settings['excerpt_length'] ) : 25;
+		
+		if ( 'yes' !== $show_excerpt ) {
+			return;
+		}
+	
+		$excerpt = get_the_excerpt();
+		$excerpt_words = wp_trim_words($excerpt, $excerpt_length);
+	
+		?>
+		<div class="post-grid-excerpt" <?php Helper::markup( array( "context" => "entry_content") ) ?>>
+			<?php echo esc_html( $excerpt_words ); ?>
+		</div>
+		<?php
+	
+	}
+	
+
+	protected function render_readmore( $class = '' ) {
+
+		$settings = $this->get_settings();
+
+		$show_read_more = $settings['show_read_more'];
+		$read_more_text = $settings['read_more_text'];
+
+		if ( 'yes' !== $show_read_more ) {
+			return;
+		}
+
+		?>
+		<a class="read-more-btn <?php echo esc_attr( $class ); ?>" href="<?php the_permalink(); ?>" <?php Helper::markup( array( "context" => "url") ) ?>><?php echo esc_html( $read_more_text ); ?></a>
+		<?php
+
+	}
+
+}

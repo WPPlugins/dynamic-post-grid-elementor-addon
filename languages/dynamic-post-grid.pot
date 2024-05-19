@@ -1,0 +1,468 @@
+# Copyright (C) 2024 Dynamic Post Grid Elementor Addon
+# This file is distributed under the same license as the Dynamic Post Grid Elementor Addon package.
+msgid ""
+msgstr ""
+"Project-Id-Version: Dynamic Post Grid Elementor Addon 1.0.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/dynamic-post-grid\n"
+"POT-Creation-Date: 2024-05-03 04:39:05+00:00\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"PO-Revision-Date: 2024-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+
+#: dynamic-post-grid.php:135
+msgid "Activate Elementor"
+msgstr ""
+
+#: dynamic-post-grid.php:138
+msgid "Install Elementor"
+msgstr ""
+
+#. translators: requires plugin: 1: Dynamic Post Grid , 2: Elementor
+
+#: dynamic-post-grid.php:144
+msgid "%1$s requires %2$s to be installed and activated to function properly. %3$s"
+msgstr ""
+
+#: dynamic-post-grid.php:145 dynamic-post-grid.php:168
+#: dynamic-post-grid.php:189
+msgid "Dynamic Post Grid Elementor Addon"
+msgstr ""
+
+#: dynamic-post-grid.php:146 dynamic-post-grid.php:169
+msgid "Elementor"
+msgstr ""
+
+#: dynamic-post-grid.php:162
+msgid "Update Elementor"
+msgstr ""
+
+#. translators: requires plugin: 1: Dynamic Post Grid , 2: Elementor
+
+#: dynamic-post-grid.php:167
+msgid "\"%1$s\" requires \"%2$s\" version %4$s or greater. %3$s"
+msgstr ""
+
+#. translators: requires version: 1: Dynamic Post Grid , 2: php version
+
+#: dynamic-post-grid.php:188
+msgid "\"%1$s\" requires \"%2$s\" version %3$s or greater."
+msgstr ""
+
+#: dynamic-post-grid.php:190
+msgid "PHP"
+msgstr ""
+
+#: elementor-widgets.php:101
+msgid "DWL Elements"
+msgstr ""
+
+#: elementor-widgets.php:117
+msgid "Welcome"
+msgstr ""
+
+#: inc/helper.php:31
+msgid "Pro"
+msgstr ""
+
+#: inc/helper.php:42
+msgid "Publish"
+msgstr ""
+
+#: inc/helper.php:43
+msgid "Pending"
+msgstr ""
+
+#: inc/helper.php:44
+msgid "Draft"
+msgstr ""
+
+#: inc/helper.php:45
+msgid "Auto draft"
+msgstr ""
+
+#: inc/helper.php:46
+msgid "Future"
+msgstr ""
+
+#: inc/helper.php:47
+msgid "Private"
+msgstr ""
+
+#: inc/helper.php:48
+msgid "Inherit"
+msgstr ""
+
+#: inc/helper.php:49
+msgid "Trash"
+msgstr ""
+
+#: inc/helper.php:60 widgets/post-grid.php:251
+msgid "Date"
+msgstr ""
+
+#: inc/helper.php:61
+msgid "Order by post ID"
+msgstr ""
+
+#: inc/helper.php:62 widgets/post-grid.php:250
+msgid "Author"
+msgstr ""
+
+#: inc/helper.php:63 widgets/post-grid.php:209 widgets/post-grid.php:997
+msgid "Title"
+msgstr ""
+
+#: inc/helper.php:64
+msgid "Last modified date"
+msgstr ""
+
+#: inc/helper.php:65
+msgid "Post parent ID"
+msgstr ""
+
+#: inc/helper.php:66
+msgid "Number of comments"
+msgstr ""
+
+#: inc/helper.php:67
+msgid "Menu order"
+msgstr ""
+
+#: widgets/post-grid.php:24
+msgid "Post Grid"
+msgstr ""
+
+#: widgets/post-grid.php:91 widgets/post-grid.php:704
+msgid "Layout"
+msgstr ""
+
+#: widgets/post-grid.php:98
+msgid "Layout Type"
+msgstr ""
+
+#: widgets/post-grid.php:102
+msgid "Grid"
+msgstr ""
+
+#: widgets/post-grid.php:103
+msgid "List"
+msgstr ""
+
+#: widgets/post-grid.php:104
+msgid "Slider"
+msgstr ""
+
+#: widgets/post-grid.php:112
+msgid "Grid Style"
+msgstr ""
+
+#: widgets/post-grid.php:116 widgets/post-grid.php:133
+msgid "Layout 1"
+msgstr ""
+
+#: widgets/post-grid.php:117 widgets/post-grid.php:134
+msgid "Layout 2"
+msgstr ""
+
+#: widgets/post-grid.php:118
+msgid "Layout 3"
+msgstr ""
+
+#: widgets/post-grid.php:129
+msgid "List Style"
+msgstr ""
+
+#: widgets/post-grid.php:145
+msgid "Columns"
+msgstr ""
+
+#: widgets/post-grid.php:177 widgets/post-grid.php:1158
+msgid "Content"
+msgstr ""
+
+#: widgets/post-grid.php:184 widgets/post-grid.php:951
+msgid "Image"
+msgstr ""
+
+#: widgets/post-grid.php:186 widgets/post-grid.php:211
+#: widgets/post-grid.php:280 widgets/post-grid.php:317
+#: widgets/post-grid.php:368
+msgid "Show"
+msgstr ""
+
+#: widgets/post-grid.php:187 widgets/post-grid.php:212
+#: widgets/post-grid.php:281 widgets/post-grid.php:318
+#: widgets/post-grid.php:369
+msgid "Hide"
+msgstr ""
+
+#: widgets/post-grid.php:221
+msgid "Title HTML Tag"
+msgstr ""
+
+#: widgets/post-grid.php:244
+msgid "Meta Data"
+msgstr ""
+
+#: widgets/post-grid.php:252 widgets/post-grid.php:638
+msgid "Categories"
+msgstr ""
+
+#: widgets/post-grid.php:253 widgets/post-grid.php:651
+msgid "Tags"
+msgstr ""
+
+#: widgets/post-grid.php:254
+msgid "Comments"
+msgstr ""
+
+#: widgets/post-grid.php:263
+msgid "Separator Between"
+msgstr ""
+
+#: widgets/post-grid.php:278
+msgid "Excerpt"
+msgstr ""
+
+#: widgets/post-grid.php:290
+msgid "Excerpt Length"
+msgstr ""
+
+#: widgets/post-grid.php:315 widgets/post-grid.php:1218
+msgid "Read More"
+msgstr ""
+
+#: widgets/post-grid.php:327
+msgid "Read More Text"
+msgstr ""
+
+#: widgets/post-grid.php:329
+msgid "Read More »"
+msgstr ""
+
+#: widgets/post-grid.php:339 widgets/post-grid.php:428
+msgid "Alignment"
+msgstr ""
+
+#: widgets/post-grid.php:343 widgets/post-grid.php:432
+msgid "Left"
+msgstr ""
+
+#: widgets/post-grid.php:347 widgets/post-grid.php:436
+msgid "Center"
+msgstr ""
+
+#: widgets/post-grid.php:351 widgets/post-grid.php:440
+msgid "Right"
+msgstr ""
+
+#: widgets/post-grid.php:366
+msgid "Slider Dots"
+msgstr ""
+
+#: widgets/post-grid.php:384
+msgid "Pagination"
+msgstr ""
+
+#: widgets/post-grid.php:394
+msgid "Pagination Type"
+msgstr ""
+
+#: widgets/post-grid.php:398
+msgid "None"
+msgstr ""
+
+#: widgets/post-grid.php:399
+msgid "Numbers"
+msgstr ""
+
+#: widgets/post-grid.php:408 widgets/post-grid.php:974
+#: widgets/post-grid.php:1078 widgets/post-grid.php:1137
+#: widgets/post-grid.php:1197 widgets/post-grid.php:1412
+msgid "Margin"
+msgstr ""
+
+#: widgets/post-grid.php:455
+msgid "Text Color"
+msgstr ""
+
+#: widgets/post-grid.php:476
+msgid "Query"
+msgstr ""
+
+#: widgets/post-grid.php:484
+msgid "Post Source"
+msgstr ""
+
+#: widgets/post-grid.php:497
+msgid "Common Filters:"
+msgstr ""
+
+#: widgets/post-grid.php:507
+msgid "Include only"
+msgstr ""
+
+#: widgets/post-grid.php:509
+msgid "Enter the post IDs separated by comma for include"
+msgstr ""
+
+#: widgets/post-grid.php:517
+msgid "Limit"
+msgstr ""
+
+#: widgets/post-grid.php:519
+msgid "The number of posts to show. Enter -1 to show all found posts."
+msgstr ""
+
+#: widgets/post-grid.php:538
+msgid "Advanced Filters:"
+msgstr ""
+
+#: widgets/post-grid.php:548
+msgid "Taxonomies Relation"
+msgstr ""
+
+#: widgets/post-grid.php:552
+msgid "OR"
+msgstr ""
+
+#: widgets/post-grid.php:553
+msgid "AND"
+msgstr ""
+
+#: widgets/post-grid.php:561
+msgid "By Author"
+msgstr ""
+
+#: widgets/post-grid.php:572
+msgid "By Keyword"
+msgstr ""
+
+#: widgets/post-grid.php:575
+msgid "Search by keyword"
+msgstr ""
+
+#: widgets/post-grid.php:576
+msgid "Search by post title or content keyword"
+msgstr ""
+
+#: widgets/post-grid.php:583
+msgid "Date Range (Start to End)"
+msgstr ""
+
+#: widgets/post-grid.php:586
+msgid "NB: Enter DEL button for delete date range"
+msgstr ""
+
+#: widgets/post-grid.php:598
+msgid "Post Status"
+msgstr ""
+
+#: widgets/post-grid.php:624
+msgid "No post found Text"
+msgstr ""
+
+#: widgets/post-grid.php:626
+msgid "No posts found."
+msgstr ""
+
+#: widgets/post-grid.php:627
+msgid "Enter No post found"
+msgstr ""
+
+#: widgets/post-grid.php:663
+msgid "Advanced"
+msgstr ""
+
+#: widgets/post-grid.php:671
+msgid "Order By"
+msgstr ""
+
+#: widgets/post-grid.php:681
+msgid "Order"
+msgstr ""
+
+#: widgets/post-grid.php:685
+msgid "ASC"
+msgstr ""
+
+#: widgets/post-grid.php:686
+msgid "DESC"
+msgstr ""
+
+#: widgets/post-grid.php:716
+msgid "Columns gap"
+msgstr ""
+
+#: widgets/post-grid.php:741
+msgid "Rows gap"
+msgstr ""
+
+#: widgets/post-grid.php:775
+msgid "Box"
+msgstr ""
+
+#: widgets/post-grid.php:784
+msgid "Border Widget"
+msgstr ""
+
+#: widgets/post-grid.php:799 widgets/post-grid.php:960
+#: widgets/post-grid.php:1374
+msgid "Border Radius"
+msgstr ""
+
+#: widgets/post-grid.php:822 widgets/post-grid.php:1397
+msgid "Padding"
+msgstr ""
+
+#: widgets/post-grid.php:839 widgets/post-grid.php:1022
+#: widgets/post-grid.php:1246
+msgid "Normal"
+msgstr ""
+
+#: widgets/post-grid.php:848 widgets/post-grid.php:899
+#: widgets/post-grid.php:1272 widgets/post-grid.php:1327
+msgid "Background Color"
+msgstr ""
+
+#: widgets/post-grid.php:863 widgets/post-grid.php:914
+#: widgets/post-grid.php:1286 widgets/post-grid.php:1341
+msgid "Border Color"
+msgstr ""
+
+#: widgets/post-grid.php:890 widgets/post-grid.php:1049
+#: widgets/post-grid.php:1301
+msgid "Hover"
+msgstr ""
+
+#: widgets/post-grid.php:1031 widgets/post-grid.php:1058
+#: widgets/post-grid.php:1122 widgets/post-grid.php:1182
+#: widgets/post-grid.php:1255 widgets/post-grid.php:1310
+msgid "Color"
+msgstr ""
+
+#: widgets/post-grid.php:1100
+msgid "Meta"
+msgstr ""
+
+#: widgets/post-grid.php:1359
+msgid "Border Width"
+msgstr ""
+#. Plugin Name of the plugin/theme
+msgid "Dynamic Post Grid Elementor Addon"
+msgstr ""
+
+#. Description of the plugin/theme
+msgid "Elementor page builder addon to display posts in a grid. Useful for generating post grid from your blog posts with multiple options."
+msgstr ""
+
+#. Author of the plugin/theme
+msgid "Dynamic Web Lab"
+msgstr ""
+
+#. Author URI of the plugin/theme
+msgid "https://dynamicweblab.com/"
+msgstr ""
