@@ -3,7 +3,7 @@
  * Plugin Name: Dynamic Post Grid Elementor Addon
  * Requires Plugins: elementor
  * Description: Elementor page builder addon to display posts in a grid. Useful for generating post grid from your blog posts with multiple options.
- * Version: 1.0.1
+ * Version: 1.0.2
  * Author: DynamicWebLab
  * Author URI: https://dynamicweblab.com/
  * Text Domain: dynamic-post-grid
@@ -13,7 +13,7 @@
 
 if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 
-define( 'DPGEA_VERSION', '1.0.1' );
+define( 'DPGEA_VERSION', '1.0.2' );
 define( 'DPGEA_SLUG', 'dynamic-post-grid' );
 define( 'DPGEA_URL', rtrim( plugin_dir_url( __FILE__ ), '/' ) );
 define( 'DPGEA_URI', rtrim( plugin_dir_path( __FILE__ ), '/' ) );
@@ -97,6 +97,8 @@ final class Dynamic_Elementor_Post_Grid {
 	 */
 	public function init() {
 
+		$this->define_constants();
+		
 		// Check if Elementor installed and activated
 		if ( ! did_action( 'elementor/loaded' ) ) {
 			add_action( 'admin_notices', array( $this, 'admin_notice_missing_main_plugin' ) );
@@ -120,6 +122,20 @@ final class Dynamic_Elementor_Post_Grid {
 		require_once( __DIR__ . '/inc/helper.php' );
 		require_once( __DIR__ . '/elementor-widgets.php' );
 		require_once( __DIR__ . '/inc/admin.php' );
+	}
+
+	/**
+	 * define plugin constants
+	 *
+	 * @void
+	 */
+	public function define_constants() {
+
+		define( 'DEPG_FILE', __FILE__ );
+		define( 'DEPG_PATH', __DIR__ );
+		define( 'DEPG_URL', plugins_url( '', DEPG_FILE ) );
+		define( 'DEPG_ASSETS', DEPG_URL . '/assets' );
+
 	}
 
 	/**

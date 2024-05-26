@@ -434,7 +434,7 @@ public static function getOrderBy() {
 
         // return $post_types;
 
-		return [ 'post', 'page' ];
+		return [ 'post' => 'Post', 'page' => 'Page' ];
 		
 	}
 

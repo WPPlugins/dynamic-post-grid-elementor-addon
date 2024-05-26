@@ -97,6 +97,7 @@ class Post_Grid_Widget extends Widget_Base {
 		return $options;
 	}
 
+
 	protected function register_controls() {
 
 		$this->dpga_content_layout_options();
@@ -110,6 +111,7 @@ class Post_Grid_Widget extends Widget_Base {
 
 		$this->dpga_style_title_options();
 		$this->dpga_style_meta_options();
+		$this->dpga_style_term_options();
 		$this->dpga_style_content_options();
 		$this->dpga_style_readmore_options();
 
@@ -137,36 +139,87 @@ class Post_Grid_Widget extends Widget_Base {
 					'grid' => esc_html__( 'Grid', 'dynamic-post-grid' ),
 					'list' => esc_html__( 'List', 'dynamic-post-grid' ),
 					'slider' => esc_html__( 'Slider', 'dynamic-post-grid' ),
+					// 'filter' => esc_html__( 'Filter', 'dynamic-post-grid' ),
 				],
 			]
 		);
 
+		//Layout Style
 		$this->add_control(
 			'grid_style',
 			[
 				'label' => __( 'Grid Style', 'dynamic-post-grid' ),
-				'type' => Controls_Manager::SELECT,
-				'default' => '1',
+				'type' => 'depg_image_selector',
 				'options' => [
-					'1' => esc_html__( 'Layout 1', 'dynamic-post-grid' ),
-					'2' => esc_html__( 'Layout 2', 'dynamic-post-grid' ),
-					'3' => esc_html__( 'Layout 3', 'dynamic-post-grid' )
+					'1' => [
+						'title' => esc_html__('Layout 1', 'dynamic-post-grid'),
+						'url' => DPGEA_URL .'/assets/icons/grid-1.png',
+					],
+					'2' => [
+						'title' => esc_html__('Layout 2', 'dynamic-post-grid'),
+						'url' => DPGEA_URL .'/assets/icons/grid-2.svg',
+					],
+					'3' => [
+						'title' => esc_html__('Layout 3', 'dynamic-post-grid'),
+						'url' => DPGEA_URL .'/assets/icons/grid-3.svg',
+					],
+					'4' => [
+						'title' => esc_html__('Layout 4', 'dynamic-post-grid'),
+						'url' => DPGEA_URL .'/assets/icons/grid-4.svg',
+					],
+					'5' => [
+						'title' => esc_html__('Layout 5', 'dynamic-post-grid'),
+						'url' => DPGEA_URL .'/assets/icons/grid-5.svg',
+					],
+					'6' => [
+						'title' => esc_html__('Layout 6', 'dynamic-post-grid'),
+						'url' => DPGEA_URL .'/assets/icons/grid-6.svg',
+					],
 				],
+				'default' => '1',
 				'condition' => [
 					'layout_type' => 'grid',
 				],
 			]
 		);
 
+		// $this->add_control(
+		// 	'grid_style',
+		// 	[
+		// 		'label' => __( 'Grid Style', 'dynamic-post-grid' ),
+		// 		'type' => Controls_Manager::SELECT,
+		// 		'default' => '1',
+		// 		'options' => [
+		// 			'1' => esc_html__( 'Layout 1', 'dynamic-post-grid' ),
+		// 			'2' => esc_html__( 'Layout 2', 'dynamic-post-grid' ),
+		// 			'3' => esc_html__( 'Layout 3', 'dynamic-post-grid' ),
+		// 			'4' => esc_html__( 'Layout 4', 'dynamic-post-grid' ),
+		// 		],
+		// 		'condition' => [
+		// 			'layout_type' => 'grid',
+		// 		],
+		// 	]
+		// );
+
 		$this->add_control(
 			'list_style',
 			[
 				'label' => __( 'List Style', 'dynamic-post-grid' ),
-				'type' => Controls_Manager::SELECT,
+				'type' => 'depg_image_selector',
 				'default' => '1',
 				'options' => [
-					'1' => esc_html__( 'Layout 1', 'dynamic-post-grid' ),
-					'2' => esc_html__( 'Layout 2', 'dynamic-post-grid' ),
+					'1' => [
+						'title' => esc_html__('Layout 1', 'dynamic-post-grid'),
+						'url' => DPGEA_URL .'/assets/icons/list-style-1.svg',
+					],
+					'2' => [
+						'title' => esc_html__('Layout 2', 'dynamic-post-grid'),
+						'url' => DPGEA_URL .'/assets/icons/list-style-2.svg',
+					],
+					'3' => [
+						'title' => esc_html__('Layout 3', 'dynamic-post-grid'),
+						'url' => DPGEA_URL .'/assets/icons/list-style-3.svg',
+					],
 				],
 				'condition' => [
 					'layout_type' => 'list',
@@ -178,6 +231,32 @@ class Post_Grid_Widget extends Widget_Base {
 			'slider_style',
 			[
 				'label' => __( 'Slider Style', 'dynamic-post-grid' ),
+				'type' => 'depg_image_selector',
+				'default' => '1',
+				'options' => [
+					'1' => [
+						'title' => esc_html__('Layout 1', 'dynamic-post-grid'),
+						'url' => DPGEA_URL .'/assets/icons/slider-style-3.svg',
+					],
+					'2' => [
+						'title' => esc_html__('Layout 2', 'dynamic-post-grid'),
+						'url' => DPGEA_URL .'/assets/icons/slider-style-2.svg',
+					],
+					'3' => [
+						'title' => esc_html__('Layout 3', 'dynamic-post-grid'),
+						'url' => DPGEA_URL .'/assets/icons/slider-style-1.svg',
+					],
+				],
+				'condition' => [
+					'layout_type' => 'slider',
+				],
+			]
+		);
+
+		$this->add_control(
+			'filter_style',
+			[
+				'label' => __( 'Filter Style', 'dynamic-post-grid' ),
 				'type' => Controls_Manager::SELECT,
 				'default' => '1',
 				'options' => [
@@ -185,7 +264,23 @@ class Post_Grid_Widget extends Widget_Base {
 					'2' => esc_html__( 'Layout 2', 'dynamic-post-grid' ),
 				],
 				'condition' => [
-					'layout_type' => 'slider',
+					'layout_type' => 'filter',
+				],
+			]
+		);
+
+		$this->add_control(
+			'filter_type',
+			[
+				'label' => __( 'Filter type', 'dynamic-post-grid' ),
+				'type' => Controls_Manager::SELECT,
+				'default' => 'category',
+				'options' => array(
+					'category' => __( 'Categories', 'dynamic-post-grid' ),
+					'post_tag' => __( 'Tag', 'dynamic-post-grid' ),
+				),
+				'condition' => [
+					'layout_type' => 'filter',
 				],
 			]
 		);
@@ -199,10 +294,10 @@ class Post_Grid_Widget extends Widget_Base {
 				'tablet_default' => '2',
 				'mobile_default' => '1',
 				'options' => [
-					'1' => '1',
-					'2' => '2',
-					'3' => '3',
-					'4' => '4',
+					'1' => __( '1', 'dynamic-post-grid' ),
+					'2' => __( '2', 'dynamic-post-grid' ),
+					'3' => __( '3', 'dynamic-post-grid' ),
+					'4' => __( '4', 'dynamic-post-grid' ),
 				],
 				'condition' => [
 					'layout_type' => ['grid', 'slider'],
@@ -397,7 +492,6 @@ class Post_Grid_Widget extends Widget_Base {
 				'label' => __( 'Excerpt Length', 'dynamic-post-grid' ),
 				'type' => Controls_Manager::NUMBER,
 				/** This filter is documented in wp-includes/formatting.php */
-				'default' => apply_filters( 'excerpt_length', 25 ),
 				'condition' => [
 					'show_excerpt' => 'yes',
 				],
@@ -867,6 +961,11 @@ class Post_Grid_Widget extends Widget_Base {
 			[
 				'label' => __( 'Box', 'dynamic-post-grid' ),
 				'tab' => Controls_Manager::TAB_STYLE,
+				'condition' => array(
+					'grid_style' => ['1', '2', '3'],
+					'list_style' => ['1', '2'],
+					'slider_style' => ['1', '2'],
+				)
 			]
 		);
 
@@ -1058,6 +1157,9 @@ class Post_Grid_Widget extends Widget_Base {
 					'{{WRAPPER}} .post-list-inner .post-grid-thumbnail img' => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
 					'{{WRAPPER}} .post-slider-inner .post-grid-thumbnail img' => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
 				],
+				'condition' => array(
+					'grid_style' => array( '1', '2', '3', '6' )
+				)
 			]
 		);
 
@@ -1072,6 +1174,35 @@ class Post_Grid_Widget extends Widget_Base {
 					'{{WRAPPER}} .post-list-inner .post-grid-thumbnail' => 'margin: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
 					'{{WRAPPER}} .post-slider-inner .post-grid-thumbnail' => 'margin: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
 				],
+				'condition' => array(
+					'grid_style' => array( '1', '2', '3', '6' )
+				)
+			]
+		);
+
+		$this->add_responsive_control(
+			'grid_style_image_height',
+			[
+				'label'      => __( 'Height', 'dynamic-post-grid' ),
+				'type'       => Controls_Manager::SLIDER,
+				'size_units' => [ 'px' ],
+				'range' => [
+					'px' => [
+						'min' => 200,
+						'max' => 1000,
+						'step' => 5,
+					],
+				],
+				'default' => [
+					'unit' => 'px',
+					'size' => 270,
+				],
+				'selectors'  => [
+					'{{WRAPPER}} .depg-thubnail-wrap .post-grid-thumbnail img' => 'height: {{SIZE}}{{UNIT}};',
+				],
+				'condition' => array(
+					'grid_style' => array( '4', '5' )
+				)
 			]
 		);
 
@@ -1102,6 +1233,7 @@ class Post_Grid_Widget extends Widget_Base {
 				],
 				'selector' => '{{WRAPPER}} .depg-grid-container .post-grid-text-wrap .dwl-post-title > a,
 							   {{WRAPPER}} .depg-list-container .post-grid-text-wrap .dwl-post-title > a,
+							   {{WRAPPER}} .depg-title-wrap .dwl-post-title > a,
 							   {{WRAPPER}} .depg-slider-container .post-grid-text-wrap .dwl-post-title > a',
 			]
 		);
@@ -1122,12 +1254,11 @@ class Post_Grid_Widget extends Widget_Base {
 			[
 				'type'      => Controls_Manager::COLOR,
 				'label'     => __( 'Color', 'dynamic-post-grid' ),
-				'global' => [
-					'default' => Global_Colors::COLOR_SECONDARY,
-				],
+
 				'selectors' => [
 					'{{WRAPPER}} .depg-grid-container .post-grid-text-wrap .dwl-post-title > a,
 					 {{WRAPPER}} .depg-list-container .post-grid-text-wrap .dwl-post-title > a,
+					 {{WRAPPER}} .depg-title-wrap .dwl-post-title > a,
 					 {{WRAPPER}} .depg-slider-container .post-grid-text-wrap .dwl-post-title > a' => 'color: {{VALUE}};',
 				],
 			]
@@ -1155,6 +1286,7 @@ class Post_Grid_Widget extends Widget_Base {
 				'selectors' => array(
 					'{{WRAPPER}} .depg-grid-container .post-grid-text-wrap .dwl-post-title > a:hover,
 					 {{WRAPPER}} .depg-list-container .post-grid-text-wrap .dwl-post-title > a:hover,
+					 {{WRAPPER}} .depg-title-wrap .dwl-post-title > a:hover,
 					 {{WRAPPER}} .depg-slider-container .post-grid-text-wrap .dwl-post-title > a:hover' => 'color: {{VALUE}};',
 				),
 			)
@@ -1203,7 +1335,9 @@ class Post_Grid_Widget extends Widget_Base {
 				'global' => [
 					'default' => Global_Typography::TYPOGRAPHY_TEXT,
 				],
-				'selector' => '{{WRAPPER}} .post-grid-meta span',
+				'selector' => '{{WRAPPER}} .post-grid-meta span
+								{{WRAPPER}}  .depg-list-date,
+								{{WRAPPER}} .degp-meta-data a',
 			]
 		);
 
@@ -1213,12 +1347,11 @@ class Post_Grid_Widget extends Widget_Base {
 			[
 				'type'      => Controls_Manager::COLOR,
 				'label'     => __( 'Color', 'dynamic-post-grid' ),
-				'global' => [
-					'default' => Global_Colors::COLOR_TEXT,
-				],
 				'selectors' => [
 					'{{WRAPPER}} .post-grid-meta span' => 'color: {{VALUE}};',
 					'{{WRAPPER}} .post-grid-meta a' => 'color: {{VALUE}};',
+					'{{WRAPPER}} .degp-meta-data a' => 'color: {{VALUE}};',
+					'{{WRAPPER}} .depg-list-date-date' => 'color: {{VALUE}};',
 				],
 			]
 		);
@@ -1236,6 +1369,129 @@ class Post_Grid_Widget extends Widget_Base {
 				],
 			]
 		);
+
+		$this->end_controls_section();
+	}
+
+	/**
+	 * Style > Meta.
+	 */
+	private function dpga_style_term_options() {
+		// Tab.
+		$this->start_controls_section(
+			'section_grid_term_style',
+			[
+				'label'     => __( 'Taxonomy', 'dynamic-post-grid' ),
+				'tab'       => Controls_Manager::TAB_STYLE,
+				'condition' => array(
+					'grid_style' => array( '4', '5', '6' ),
+					'list_style' => array( '3' ),
+					'slider_style' => array( '2', '3' ),
+				) 
+			]
+		);
+
+		// Meta typography.
+		$this->add_group_control(
+			Group_Control_Typography::get_type(),
+			[
+				'name'     => 'grid_term_style_typography',
+				'global' => [
+					'default' => Global_Typography::TYPOGRAPHY_TEXT,
+				],
+				'selector' => '{{WRAPPER}} .degp-term-meta a'
+			]
+		);
+
+		$this->start_controls_tabs( 'grid_term_color_style' );
+
+
+		$this->start_controls_tab(
+			'grid_term_style_normal',
+			array(
+				'label' => esc_html__( 'Normal', 'dynamic-post-grid' ),
+			)
+		);
+
+		// Meta color.
+		$this->add_control(
+			'grid_term_style_color',
+			[
+				'type'      => Controls_Manager::COLOR,
+				'label'     => __( 'Color', 'dynamic-post-grid' ),
+				'selectors' => [
+					'{{WRAPPER}} .degp-term-meta a' => 'color: {{value}}'
+				]
+			]
+		);
+
+		$this->add_control(
+			'grid_term_border_color',
+			[
+				'type'      => Controls_Manager::COLOR,
+				'label'     => __( 'Border Color', 'dynamic-post-grid' ),
+				'selectors' => [
+					'{{WRAPPER}} .degp-term-meta a' => 'border-color: {{value}}'
+				]
+			]
+		);
+
+		$this->add_control(
+			'grid_term_bg_color',
+			[
+				'type'      => Controls_Manager::COLOR,
+				'label'     => __( 'Background color', 'dynamic-post-grid' ),
+				'selectors' => [
+					'{{WRAPPER}} .degp-term-meta a' => 'background: {{value}}'
+				]
+			]
+		);
+
+		$this->end_controls_tab();
+
+		$this->start_controls_tab(
+			'grid_term_style_hover',
+			array(
+				'label' => esc_html__( 'Hover', 'dynamic-post-grid' ),
+			)
+		);
+
+		// Meta color.
+		$this->add_control(
+			'grid_term_style_color_hover',
+			[
+				'type'      => Controls_Manager::COLOR,
+				'label'     => __( 'Color', 'dynamic-post-grid' ),
+				'selectors' => [
+					'{{WRAPPER}} .degp-term-meta a:hover' => 'color: {{value}}'
+				]
+			]
+		);
+
+		$this->add_control(
+			'grid_term_border_color_hover',
+			[
+				'type'      => Controls_Manager::COLOR,
+				'label'     => __( 'Border Color', 'dynamic-post-grid' ),
+				'selectors' => [
+					'{{WRAPPER}} .degp-term-meta a:hover' => 'border-color: {{value}}'
+				]
+			]
+		);
+
+		$this->add_control(
+			'grid_term_bg_color_hover',
+			[
+				'type'      => Controls_Manager::COLOR,
+				'label'     => __( 'Background Color', 'dynamic-post-grid' ),
+				'selectors' => [
+					'{{WRAPPER}} .degp-term-meta a:hover' => 'background: {{value}}'
+				]
+			]
+		);
+
+		$this->end_controls_tab();
+		$this->end_controls_tabs();
 
 		$this->end_controls_section();
 	}
@@ -1536,6 +1792,7 @@ class Post_Grid_Widget extends Widget_Base {
 		$layout_type = !empty( $settings['layout_type'] ) ? $settings['layout_type'] : 'grid';
 		$grid_style = !empty( $settings['grid_style']  ) ? $settings['grid_style'] : '';
 		$list_style = !empty( $settings['list_style'] ) ? $settings['list_style'] : '';
+		$slider_style = !empty( $settings['slider_style'] ) ? $settings['slider_style'] : '';
 
 		$layout_style_class = '';
 		$layout_wrapper_class = 'dpg-row';
@@ -1548,8 +1805,11 @@ class Post_Grid_Widget extends Widget_Base {
 				$layout_style_class = ' depg-list-container depg-list-layout-' . $list_style;
 				$layout_wrapper_class = 'dpg-row';
 			}elseif( 'slider' == $layout_type ){
-				$layout_style_class = ' depg-slider-container slider-column-'.$columns_desktop;
+				$layout_style_class = ' depg-slider-container slider-column-'.$columns_desktop.' depg-slider-layout-' . $slider_style;
 				$layout_wrapper_class = 'depg-post-slider';
+			}elseif( 'filter' == $layout_type ){
+				$layout_style_class = ' depg-filter-container filter-column-'.$columns_desktop;
+				$layout_wrapper_class = 'depg-post-filter-wrap';
 			}
 		}
 
@@ -1676,13 +1936,22 @@ class Post_Grid_Widget extends Widget_Base {
 				$depg_get_all_posts = new \WP_Query( $query_args );
 
 				if ( $depg_get_all_posts->have_posts() ) :
+					// $layout_file = __DIR__ . "/layouts/{$layout_type}/{$layout_type}-layout-{$grid_style}.php";
+				
+					// if( file_exists( $layout_file ) ){
+					// 	include_once( $layout_file );
+					// }
+					
+					
 
 					if( 'grid'  == $layout_type ){
-						include_once( __DIR__ . "/layouts/grid/layout-{$grid_style}.php" );
+						include_once( __DIR__ . "/layouts/grid/grid-layout-{$grid_style}.php" );
 					}elseif( 'list' ==  $layout_type ){
 						include_once( __DIR__ . "/layouts/list/list-layout-{$list_style}.php" );
 					}elseif( 'slider' ==  $layout_type ){
 						include_once( __DIR__ . "/layouts/slider/slider-layout-{$settings['slider_style']}.php" );
+					}elseif( 'filter' ==  $layout_type ){
+						include_once( __DIR__ . "/layouts/filter/filter-layout-{$settings['filter_style']}.php" );
 					}
 					
 				endif;
@@ -1787,7 +2056,7 @@ class Post_Grid_Widget extends Widget_Base {
 				$categories_list = get_the_category_list( ', ' );
 
 				if ( $categories_list ) {
-				    printf( '<span class="post-categories"><i class="fa-solid fa-list"></i> %s</span>', wp_kses_post( $categories_list) ); // WPCS: XSS OK.
+				    printf( '<span class="degp-term-meta"><i class="fa-solid fa-list"></i> %s</span>', wp_kses_post( $categories_list) ); // WPCS: XSS OK.
 				}
 
 			}
@@ -1814,11 +2083,37 @@ class Post_Grid_Widget extends Widget_Base {
 
 	}
 
-	protected function render_excerpt() {
+	protected function render_terms( $post_id, $term_to_show = 2, $term = 'category' ){
+		if( empty( $post_id ) ){
+			return false;
+		}
+
+		$get_the_terms = get_the_terms( $post_id, $term);
+
+		if( ! is_array( $get_the_terms ) ){
+			return false;
+		}
+
+		$terms = array_slice($get_the_terms, 0, $term_to_show);
+
+		$terms_html = '<div class="degp-term-meta">';
+		foreach( $terms as $term ){
+			$terms_html .= '<a href="'.get_term_link( $term->term_id ).'">'. $term->name .'</a>';
+		}
+		$terms_html .= '</div>';
+
+		echo wp_kses_post( $terms_html );
+		
+	}
+
+	protected function render_excerpt( $default_length = 25 ) {
+		if( empty( $default_length ) ){
+			return false;
+		}
 
 		$settings = $this->get_settings();
 		$show_excerpt = $settings['show_excerpt'];
-		$excerpt_length = !empty( $settings['excerpt_length'] ) ? absint( $settings['excerpt_length'] ) : 25;
+		$excerpt_length = !empty( $settings['excerpt_length'] ) ? absint( $settings['excerpt_length'] ) : $default_length;
 		
 		if ( 'yes' !== $show_excerpt ) {
 			return;

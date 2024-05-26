@@ -16,7 +16,7 @@ while ( $depg_get_all_posts->have_posts() ) :
                 $categories_list = get_the_category_list( ' ' );
 
 				if ( $categories_list AND has_post_thumbnail()) {
-				    printf( '<span class="post-categories">%s</span>', wp_kses_post( $categories_list) ); // WPCS: XSS OK.
+				    printf( '<span class="degp-term-meta">%s</span>', wp_kses_post( $categories_list) ); // WPCS: XSS OK.
 				}
 				?>	
             	<?php $this->render_thumbnail(); ?>

@@ -39,7 +39,31 @@ let dynamicpgPosts = function($scope, $){
         });
         
     }
+
+    function postIsotope(){
+        // init Isotope
+        let IsotopeWrap = $('.depg-term-filter').imagesLoaded(function(){
+            IsotopeWrap.isotope({
+                itemSelector: '.depg-filter-item',
+                layoutMode: 'fitRows',
+            });
+
+            setTimeout(function(){
+                IsotopeWrap.isotope();
+            }, 100)
+    
+            $('.depg-isotope-filter-btn').on('click', function(){
+                const filterValue = $( this ).attr('data-filter');
+                $('.depg-isotope-filter-btn').removeClass('active-filter');
+                $( this ).addClass('active-filter');
+                IsotopeWrap.isotope({ filter: filterValue });
+            });
+        })
+        
+    }
+
     postSlider();
+   // postIsotope();
 
 }
 
