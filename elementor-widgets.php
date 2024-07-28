@@ -53,7 +53,7 @@ class Post_Grid_Main {
 		wp_register_style( 'depg-slick-theme' , plugins_url( '/assets/vendors/slick/slick-theme.css', __FILE__ ), array(), '1.8.0' );		wp_register_style( 'depg-slick-style' , plugins_url( '/assets/vendors/slick/slick-theme.css', __FILE__ ), array(), '1.8.0' );
 		wp_register_style( 'depg-grid' , plugins_url( '/assets/css/dwl-grid.css', __FILE__ ), array(), DPGEA_VERSION );
 		wp_register_style( 'depg-fontawesome' , plugins_url( '/font/fontawesome/css/all.min.css', __FILE__ ), array(), '6.5.1' );
-		wp_register_style( 'depg-main' , plugins_url( '/assets/css/main.min.css', __FILE__ ), array(), time() );
+		wp_register_style( 'depg-main' , plugins_url( '/assets/css/main.css', __FILE__ ), array(), time() );
 
 		wp_register_script( 'depg-slick' , plugins_url( '/assets/vendors/slick/slick.min.js', __FILE__ ), array('jquery'), '1.8.0', true );
 		wp_register_script( 'depg-image-loaded' , plugins_url( '/assets/vendors/imageLoaded/imageLoaded.min.js', __FILE__ ), array('jquery'), '1.8.0', true );

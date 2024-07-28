@@ -3,7 +3,7 @@ Contributors: maidulcu,dynamicweblab
 Tags: post grid, blog post grid, post grid for elementor, elementor addons, post grids
 Requires at least: 5.0
 Tested up to: 6.5.3
-Stable tag: 1.0.2
+Stable tag: 1.0.3
 Requires PHP: 5.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -15,6 +15,10 @@ Post Grid Elementor Addon offers various options such as grid, list & slider. Cr
 Dynamic Post Grid Plugin is user-friendly and can be used as an Elementor Add-on. This Post Grid Plugin allows you to create 3 different styles: **Grid, List, and Slider** view effortlessly.
 
 [Grid Demo](https://dynamicweblab.com/demo/plugins/post-grid-demo/") | [List Demo](https://dynamicweblab.com/demo/plugins/post-list-demo/) | [Slider Demo](https://dynamicweblab.com/demo/plugins/post-slider-demo/)
+
+🏆 **How To install Dynamic Post Grid Elementor Addon:**
+
+https://www.youtube.com/watch?v=S0aYj4m4wc0
 
 🏆 **Dynamic Post Grid Elementor Add-on** 🏆
 
@@ -71,9 +75,13 @@ It comes with 3 layouts.
 
 == Changelog ==
 
+= 1.0.3 =
+* [Feature] Added 2 new grid layout 
+* [Feature] Added 1 new List layout
+
 = 1.0.2 =
-* [Feature] Added 3 new grid layout
-* [Feature] Added 2 new List layout
+* [Feature] Added 3 new grid layout 
+* [Feature] Added 2 new List layout 
 * [Feature] Added 2 new Slider layout
 * Added new settings for elementor widget
 * Few performance update for css

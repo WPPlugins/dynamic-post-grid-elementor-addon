@@ -175,6 +175,14 @@ class Post_Grid_Widget extends Widget_Base {
 						'title' => esc_html__('Layout 6', 'dynamic-post-grid'),
 						'url' => DPGEA_URL .'/assets/icons/grid-6.svg',
 					],
+					'7' => [
+						'title' => esc_html__('Layout 7', 'dynamic-post-grid'),
+						'url' => DPGEA_URL .'/assets/icons/grid-7.svg',
+					],
+					'8' => [
+						'title' => esc_html__('Layout 8', 'dynamic-post-grid'),
+						'url' => DPGEA_URL .'/assets/icons/grid-8.svg',
+					],
 				],
 				'default' => '1',
 				'condition' => [
@@ -219,6 +227,10 @@ class Post_Grid_Widget extends Widget_Base {
 					'3' => [
 						'title' => esc_html__('Layout 3', 'dynamic-post-grid'),
 						'url' => DPGEA_URL .'/assets/icons/list-style-3.svg',
+					],
+					'4' => [
+						'title' => esc_html__('Layout 4', 'dynamic-post-grid'),
+						'url' => DPGEA_URL .'/assets/icons/list-style-4.svg',
 					],
 				],
 				'condition' => [
@@ -1173,6 +1185,7 @@ class Post_Grid_Widget extends Widget_Base {
 					'{{WRAPPER}} .post-grid-inner .post-grid-thumbnail' => 'margin: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
 					'{{WRAPPER}} .post-list-inner .post-grid-thumbnail' => 'margin: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
 					'{{WRAPPER}} .post-slider-inner .post-grid-thumbnail' => 'margin: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+					'{{WRAPPER}} .post-list-image-wrap .post-grid-thumbnail' => 'margin: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
 				],
 				'condition' => array(
 					'grid_style' => array( '1', '2', '3', '6' )
@@ -1234,7 +1247,8 @@ class Post_Grid_Widget extends Widget_Base {
 				'selector' => '{{WRAPPER}} .depg-grid-container .post-grid-text-wrap .dwl-post-title > a,
 							   {{WRAPPER}} .depg-list-container .post-grid-text-wrap .dwl-post-title > a,
 							   {{WRAPPER}} .depg-title-wrap .dwl-post-title > a,
-							   {{WRAPPER}} .depg-slider-container .post-grid-text-wrap .dwl-post-title > a',
+							   {{WRAPPER}} .depg-slider-container .post-grid-text-wrap .dwl-post-title > a,
+							   {{WRAPPER}} .degp-overlay-post-content-wrap .dwl-post-title > a',
 			]
 		);
 
@@ -1259,6 +1273,7 @@ class Post_Grid_Widget extends Widget_Base {
 					'{{WRAPPER}} .depg-grid-container .post-grid-text-wrap .dwl-post-title > a,
 					 {{WRAPPER}} .depg-list-container .post-grid-text-wrap .dwl-post-title > a,
 					 {{WRAPPER}} .depg-title-wrap .dwl-post-title > a,
+					 {{WRAPPER}} .degp-overlay-post-content-wrap .dwl-post-title > a,
 					 {{WRAPPER}} .depg-slider-container .post-grid-text-wrap .dwl-post-title > a' => 'color: {{VALUE}};',
 				],
 			]
@@ -1287,6 +1302,7 @@ class Post_Grid_Widget extends Widget_Base {
 					'{{WRAPPER}} .depg-grid-container .post-grid-text-wrap .dwl-post-title > a:hover,
 					 {{WRAPPER}} .depg-list-container .post-grid-text-wrap .dwl-post-title > a:hover,
 					 {{WRAPPER}} .depg-title-wrap .dwl-post-title > a:hover,
+					 {{WRAPPER}} .degp-overlay-post-content-wrap .dwl-post-title > a:hover,
 					 {{WRAPPER}} .depg-slider-container .post-grid-text-wrap .dwl-post-title > a:hover' => 'color: {{VALUE}};',
 				),
 			)
@@ -1306,6 +1322,7 @@ class Post_Grid_Widget extends Widget_Base {
 				'selectors'  => [
 					'{{WRAPPER}} .depg-grid-container .post-grid-text-wrap .dwl-post-title > a,
 					 {{WRAPPER}} .depg-list-container .post-grid-text-wrap .dwl-post-title > a,
+					 {{WRAPPER}} .degp-overlay-post-content-wrap .dwl-post-title > a,
 					 {{WRAPPER}} .depg-slider-container .post-grid-text-wrap .dwl-post-title > a' => 'margin: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
 				],
 			]
@@ -1335,9 +1352,9 @@ class Post_Grid_Widget extends Widget_Base {
 				'global' => [
 					'default' => Global_Typography::TYPOGRAPHY_TEXT,
 				],
-				'selector' => '{{WRAPPER}} .post-grid-meta span
-								{{WRAPPER}}  .depg-list-date,
-								{{WRAPPER}} .degp-meta-data a',
+				'selector' => '{{WRAPPER}} .post-grid-meta span,
+				{{WRAPPER}}  .depg-list-date,
+				{{WRAPPER}} .degp-meta-data a',
 			]
 		);
 
@@ -1366,6 +1383,7 @@ class Post_Grid_Widget extends Widget_Base {
 				'selectors'  => [
 					'{{WRAPPER}} .post-grid-text-wrap .post-grid-meta' => 'margin: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
 					'{{WRAPPER}} .post-grid-inner .post-grid-meta span' => 'margin: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+					'{{WRAPPER}} .post-grid-meta span' => 'margin: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
 				],
 			]
 		);
@@ -1518,8 +1536,10 @@ class Post_Grid_Widget extends Widget_Base {
 					'default' => Global_Typography::TYPOGRAPHY_TEXT,
 				],
 				'selector'  => '{{WRAPPER}} .post-grid-text-wrap .post-grid-excerpt p,
-								{{WRAPPER}} .post-grid-inner .post-grid-excerpt',
-								
+					{{WRAPPER}} .post-grid-inner .post-grid-excerpt,
+					{{WRAPPER}} .post-grid-text-wrap .post-grid-excerpt,
+					{{WRAPPER}} .degp-overlay-post-content-wrap .post-grid-excerpt',
+									
 			]
 		);
 
@@ -1535,6 +1555,8 @@ class Post_Grid_Widget extends Widget_Base {
 				'selectors' => [
 					'{{WRAPPER}} .post-grid-text-wrap .post-grid-excerpt p' => 'color: {{VALUE}};',
 					'{{WRAPPER}} .post-grid-inner .post-grid-excerpt' => 'color: {{VALUE}};',
+					'{{WRAPPER}} .post-grid-text-wrap .post-grid-excerpt' => 'color: {{VALUE}};',
+					'{{WRAPPER}} .degp-overlay-post-content-wrap .post-grid-excerpt' => 'color: {{VALUE}};',
 				],
 			]
 		);
@@ -1548,7 +1570,9 @@ class Post_Grid_Widget extends Widget_Base {
 				'size_units' => [ 'px' ],
 				'selectors'  => [
 					'{{WRAPPER}} .post-grid-text-wrap .post-grid-excerpt p' => 'margin: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+					'{{WRAPPER}} .post-grid-text-wrap .post-grid-excerpt' => 'margin: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
 					'{{WRAPPER}} .post-grid-inner .post-grid-excerpt' => 'margin: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+					'{{WRAPPER}} .degp-overlay-post-content-wrap .post-grid-excerpt' => 'margin: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
 				],
 			]
 		);
@@ -1819,14 +1843,16 @@ class Post_Grid_Widget extends Widget_Base {
 			data-column = "<?php echo esc_attr($columns_desktop); ?>"
 			data-tablet-column = "<?php echo esc_attr($columns_tablet); ?>"
 			data-mobile-column = "<?php echo esc_attr($columns_mobile); ?>"
-			<?php if('slider' == $layout_type): ?>
+			<?php 
+			
+			if('slider' == $layout_type): ?>
 				data-arrows = "<?php echo esc_attr($slider_arrows); ?>" 
 				data-dots = "<?php echo esc_attr($slider_dots); ?>"  
 				data-autoplay = "<?php echo esc_attr($slider_autoplay); ?>"
 				data-speed = "<?php echo esc_attr($slider_speed); ?>"
-			<?php endif; ?>
-			>
-				<?php
+			<?php 
+			
+			endif; 
 
 				$post_type = ( ! empty( $settings['post_type'] ) ?  $settings['post_type'] : 'post' );
 				$posts_per_page = ( ! empty( $settings['per_page'] ) ?  $settings['per_page'] : get_option( 'posts_per_page' ) );
@@ -1936,16 +1962,10 @@ class Post_Grid_Widget extends Widget_Base {
 				$depg_get_all_posts = new \WP_Query( $query_args );
 
 				if ( $depg_get_all_posts->have_posts() ) :
-					// $layout_file = __DIR__ . "/layouts/{$layout_type}/{$layout_type}-layout-{$grid_style}.php";
 				
-					// if( file_exists( $layout_file ) ){
-					// 	include_once( $layout_file );
-					// }
 					
-					
-
 					if( 'grid'  == $layout_type ){
-						include_once( __DIR__ . "/layouts/grid/grid-layout-{$grid_style}.php" );
+						include_once( __DIR__ . "/layouts/grid/grid-layout-{$grid_style}.php");
 					}elseif( 'list' ==  $layout_type ){
 						include_once( __DIR__ . "/layouts/list/list-layout-{$list_style}.php" );
 					}elseif( 'slider' ==  $layout_type ){
@@ -1953,17 +1973,17 @@ class Post_Grid_Widget extends Widget_Base {
 					}elseif( 'filter' ==  $layout_type ){
 						include_once( __DIR__ . "/layouts/filter/filter-layout-{$settings['filter_style']}.php" );
 					}
-					
+
 				endif;
 				
 				?>
-			</div>
+				</div>
 			<?php 
 				if ( isset( $settings['pagination_type']) && 'none' !== $settings['pagination_type'] && 'slider' != $settings['layout_type'] ) {
 					echo Helper::depg_pagination_markup( $depg_get_all_posts, $settings );
 				}
 			?>
-		</div>
+		</div><!-- .depg-main -->
 		<?php
 
 	}
