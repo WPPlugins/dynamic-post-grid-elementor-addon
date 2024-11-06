@@ -108,7 +108,7 @@ class Post_Grid_Main {
 		$elements_manager->add_category(
 			'dwl-items',
 			[
-				'title' => __( 'DWL Elements', 'dynamic-post-grid' ),
+				'title' => __( 'DWL Elements', 'dynamic-post-grid-elementor-addon' ),
 				'icon' => 'fa fa-plug',
 			]
 		);

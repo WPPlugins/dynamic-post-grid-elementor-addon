@@ -28,7 +28,7 @@ public static function hasPro() {
  */
 public static function getProLabel() {
     if(!class_exists( 'DynamicPostGridPro' )){
-        return '<span class="dynamic-post-grid-pro-label">'.__( 'Pro', 'dynamic-post-grid' ).'</span>';
+        return '<span class="dynamic-post-grid-pro-label">'.__( 'Pro', 'dynamic-post-grid-elementor-addon' ).'</span>';
     }
 }
 
@@ -39,14 +39,14 @@ public static function getProLabel() {
  */
 public static function getPostStatus() {
     return [
-        'publish'    => esc_html__( 'Publish', 'dynamic-post-grid' ),
-        'pending'    => esc_html__( 'Pending', 'dynamic-post-grid' ),
-        'draft'      => esc_html__( 'Draft', 'dynamic-post-grid' ),
-        'auto-draft' => esc_html__( 'Auto draft', 'dynamic-post-grid' ),
-        'future'     => esc_html__( 'Future', 'dynamic-post-grid' ),
-        'private'    => esc_html__( 'Private', 'dynamic-post-grid' ),
-        'inherit'    => esc_html__( 'Inherit', 'dynamic-post-grid' ),
-        'trash'      => esc_html__( 'Trash', 'dynamic-post-grid' ),
+        'publish'    => esc_html__( 'Publish', 'dynamic-post-grid-elementor-addon' ),
+        'pending'    => esc_html__( 'Pending', 'dynamic-post-grid-elementor-addon' ),
+        'draft'      => esc_html__( 'Draft', 'dynamic-post-grid-elementor-addon' ),
+        'auto-draft' => esc_html__( 'Auto draft', 'dynamic-post-grid-elementor-addon' ),
+        'future'     => esc_html__( 'Future', 'dynamic-post-grid-elementor-addon' ),
+        'private'    => esc_html__( 'Private', 'dynamic-post-grid-elementor-addon' ),
+        'inherit'    => esc_html__( 'Inherit', 'dynamic-post-grid-elementor-addon' ),
+        'trash'      => esc_html__( 'Trash', 'dynamic-post-grid-elementor-addon' ),
     ];
 }
 
@@ -57,14 +57,14 @@ public static function getPostStatus() {
  */
 public static function getOrderBy() {
     return [
-			'date'          => esc_html__( 'Date', 'dynamic-post-grid' ),
-			'ID'            => esc_html__( 'Order by post ID', 'dynamic-post-grid' ),
-			'author'        => esc_html__( 'Author', 'dynamic-post-grid' ),
-			'title'         => esc_html__( 'Title', 'dynamic-post-grid' ),
-			'modified'      => esc_html__( 'Last modified date', 'dynamic-post-grid' ),
-			'parent'        => esc_html__( 'Post parent ID', 'dynamic-post-grid' ),
-			'comment_count' => esc_html__( 'Number of comments', 'dynamic-post-grid' ),
-			'menu_order'    => esc_html__( 'Menu order', 'dynamic-post-grid' ),
+			'date'          => esc_html__( 'Date', 'dynamic-post-grid-elementor-addon' ),
+			'ID'            => esc_html__( 'Order by post ID', 'dynamic-post-grid-elementor-addon' ),
+			'author'        => esc_html__( 'Author', 'dynamic-post-grid-elementor-addon' ),
+			'title'         => esc_html__( 'Title', 'dynamic-post-grid-elementor-addon' ),
+			'modified'      => esc_html__( 'Last modified date', 'dynamic-post-grid-elementor-addon' ),
+			'parent'        => esc_html__( 'Post parent ID', 'dynamic-post-grid-elementor-addon' ),
+			'comment_count' => esc_html__( 'Number of comments', 'dynamic-post-grid-elementor-addon' ),
+			'menu_order'    => esc_html__( 'Menu order', 'dynamic-post-grid-elementor-addon' ),
     ];
 }
 
@@ -401,7 +401,7 @@ public static function getOrderBy() {
         $big = 999999999; // need an unlikely integer
 
 		if ( $query->max_num_pages > 1 ) {
-			$html = "<div class='depg-pagination-wrap' data-total-pages='{$query->max_num_pages}' data-posts-per-page='{$posts_per_page}' data-type='pagination' >";   
+			$html = "<div class='depg-pagination-wrap' data-total-pages='".esc_attr($query->max_num_pages)."' data-posts-per-page='".esc_attr($posts_per_page)."' data-type='pagination' >";   
             $html .= paginate_links( array(
                 'base' => str_replace( $big, '%#%', esc_url( get_pagenum_link( $big ) ) ),
                 'format' => '?paged=%#%',
@@ -504,7 +504,7 @@ public static function getOrderBy() {
             $mobile_class = $mobile_layouts[$mobile];
         }
 
-        return "dpg-col-{$desktop_class} dpg-col-{$tablet_class} dpg-col-{$mobile_class}";
+        return esc_attr("dpg-col-{$desktop_class} dpg-col-{$tablet_class} dpg-col-{$mobile_class}");
 
     }
 

@@ -3,17 +3,17 @@
  * Plugin Name: Dynamic Post Grid Elementor Addon
  * Requires Plugins: elementor
  * Description: Elementor page builder addon to display posts in a grid. Useful for generating post grid from your blog posts with multiple options.
- * Version: 1.0.5
+ * Version: 1.0.6
  * Author: DynamicWebLab
  * Author URI: https://dynamicweblab.com/
- * Text Domain: dynamic-post-grid
+ * Text Domain: dynamic-post-grid-elementor-addon
  * License: GPLv2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  */
 
 if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 
-define( 'DPGEA_VERSION', '1.0.5' );
+define( 'DPGEA_VERSION', '1.0.6' );
 define( 'DPGEA_SLUG', 'dynamic-post-grid' );
 define( 'DPGEA_URL', rtrim( plugin_dir_url( __FILE__ ), '/' ) );
 define( 'DPGEA_URI', rtrim( plugin_dir_path( __FILE__ ), '/' ) );
@@ -80,7 +80,7 @@ final class Dynamic_Elementor_Post_Grid {
 	 * @access public
 	 */
 	public function i18n() {
-		load_plugin_textdomain( 'dynamic-post-grid' );
+		load_plugin_textdomain( 'dynamic-post-grid-elementor-addon' );
 	}
 
 	/**
@@ -148,18 +148,18 @@ final class Dynamic_Elementor_Post_Grid {
 	 */
 	public function admin_notice_missing_main_plugin() {
 		if( file_exists( WP_PLUGIN_DIR . '/elementor/elementor.php') ) {
-			$notice_title = __('Activate Elementor', 'dynamic-post-grid');
+			$notice_title = __('Activate Elementor', 'dynamic-post-grid-elementor-addon');
 			$notice_url = wp_nonce_url('plugins.php?action=activate&plugin=elementor/elementor.php&plugin_status=all&paged=1', 'activate-plugin_elementor/elementor.php');
 		} else {
-			$notice_title = __('Install Elementor', 'dynamic-post-grid');
+			$notice_title = __('Install Elementor', 'dynamic-post-grid-elementor-addon');
 			$notice_url = wp_nonce_url( self_admin_url('update.php?action=install-plugin&plugin=elementor'), 'install-plugin_elementor' );
 		}
 
 		$notice = sprintf(
 			/* translators: requires plugin: 1: Dynamic Post Grid , 2: Elementor */
-			esc_html__('%1$s requires %2$s to be installed and activated to function properly. %3$s', 'dynamic-post-grid'),
-			'<strong>' . esc_html__('Dynamic Post Grid Elementor Addon', 'dynamic-post-grid') . '</strong>',
-			'<strong>' . esc_html__('Elementor', 'dynamic-post-grid') . '</strong>',
+			esc_html__('%1$s requires %2$s to be installed and activated to function properly. %3$s', 'dynamic-post-grid-elementor-addon'),
+			'<strong>' . esc_html__('Dynamic Post Grid Elementor Addon', 'dynamic-post-grid-elementor-addon') . '</strong>',
+			'<strong>' . esc_html__('Elementor', 'dynamic-post-grid-elementor-addon') . '</strong>',
 			'<a href="' . esc_url( $notice_url ) . '">' . $notice_title . '</a>'
 		);
 
@@ -175,14 +175,14 @@ final class Dynamic_Elementor_Post_Grid {
 	 * @access public
 	 */
 	public function admin_notice_minimum_elementor_version() {
-		$notice_title = __('Update Elementor', 'dynamic-post-grid');
+		$notice_title = __('Update Elementor', 'dynamic-post-grid-elementor-addon');
 		$notice_url = wp_nonce_url( self_admin_url('update.php?action=upgrade-plugin&plugin=elementor/elementor.php'), 'upgrade-plugin_elementor/elementor.php');
 	
 		$notice = sprintf(
 			/* translators: requires plugin: 1: Dynamic Post Grid , 2: Elementor */
-			esc_html__('"%1$s" requires "%2$s" version %4$s or greater. %3$s', 'dynamic-post-grid'),
-			'<strong>' . esc_html__('Dynamic Post Grid Elementor Addon', 'dynamic-post-grid') . '</strong>',
-			'<strong>' . esc_html__('Elementor', 'dynamic-post-grid') . '</strong>',
+			esc_html__('"%1$s" requires "%2$s" version %4$s or greater. %3$s', 'dynamic-post-grid-elementor-addon'),
+			'<strong>' . esc_html__('Dynamic Post Grid Elementor Addon', 'dynamic-post-grid-elementor-addon') . '</strong>',
+			'<strong>' . esc_html__('Elementor', 'dynamic-post-grid-elementor-addon') . '</strong>',
 			'<a href="' . esc_url( $notice_url ) . '">' . $notice_title . '</a>',
 			self::MINIMUM_ELEMENTOR_VERSION
 		);
@@ -201,9 +201,9 @@ final class Dynamic_Elementor_Post_Grid {
 	public function admin_notice_minimum_php_version() {
 		$notice = sprintf(
 			/* translators: requires version: 1: Dynamic Post Grid , 2: php version */
-			esc_html__('"%1$s" requires "%2$s" version %3$s or greater.', 'dynamic-post-grid'),
-			'<strong>' . esc_html__('Dynamic Post Grid Elementor Addon', 'dynamic-post-grid') . '</strong>',
-			'<strong>' . esc_html__('PHP', 'dynamic-post-grid') . '</strong>',
+			esc_html__('"%1$s" requires "%2$s" version %3$s or greater.', 'dynamic-post-grid-elementor-addon'),
+			'<strong>' . esc_html__('Dynamic Post Grid Elementor Addon', 'dynamic-post-grid-elementor-addon') . '</strong>',
+			'<strong>' . esc_html__('PHP', 'dynamic-post-grid-elementor-addon') . '</strong>',
 			self::MINIMUM_PHP_VERSION
 		);
 	

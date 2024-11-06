@@ -12,7 +12,7 @@ $filter_tax = !empty( $settings['filter_type'] ) ? $settings['filter_type'] : 'c
             ));
 
             if( is_array( $depg_terms ) && count( $depg_terms ) > 0 ){
-                $isotpe_button = '<button class="depg-isotope-filter-btn active-filter" data-filter="*">'. __( 'Show All', 'dynamic-post-grid' ) .'</button>';
+                $isotpe_button = '<button class="depg-isotope-filter-btn active-filter" data-filter="*">'. __( 'Show All', 'dynamic-post-grid-elementor-addon' ) .'</button>';
                 foreach( $depg_terms as $term ){
                     $isotpe_button .= sprintf( '<button class="depg-isotope-filter-btn" data-filter=".%s">%s</button></button>', esc_attr( $term->slug ),  esc_html( $term->name ) );
                 }
