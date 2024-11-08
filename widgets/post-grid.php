@@ -109,6 +109,7 @@ class Post_Grid_Widget extends Widget_Base {
 		$this->dpga_style_box_options();
 		$this->dpga_style_image_options();
 
+		$this->dpga_style_cat_options();
 		$this->dpga_style_title_options();
 		$this->dpga_style_meta_options();
 		$this->dpga_style_term_options();
@@ -187,6 +188,10 @@ class Post_Grid_Widget extends Widget_Base {
 						'title' => esc_html__('Layout 9', 'dynamic-post-grid'),
 						'url' => DPGEA_URL .'/assets/icons/grid-9.svg',
 					],
+					'10' => [
+						'title' => esc_html__('Layout 10', 'dynamic-post-grid'),
+						'url' => DPGEA_URL .'/assets/icons/grid-10.svg',
+					],
 				],
 				'default' => '1',
 				'condition' => [
@@ -252,7 +257,7 @@ class Post_Grid_Widget extends Widget_Base {
 				'options' => [
 					'1' => [
 						'title' => esc_html__('Layout 1', 'dynamic-post-grid'),
-						'url' => DPGEA_URL .'/assets/icons/slider-style-3.svg',
+						'url' => DPGEA_URL .'/assets/icons/slider-style-1.svg',
 					],
 					'2' => [
 						'title' => esc_html__('Layout 2', 'dynamic-post-grid'),
@@ -260,7 +265,11 @@ class Post_Grid_Widget extends Widget_Base {
 					],
 					'3' => [
 						'title' => esc_html__('Layout 3', 'dynamic-post-grid'),
-						'url' => DPGEA_URL .'/assets/icons/slider-style-1.svg',
+						'url' => DPGEA_URL .'/assets/icons/slider-style-3.svg',
+					],
+					'4' => [
+						'title' => esc_html__('Layout 4', 'dynamic-post-grid'),
+						'url' => DPGEA_URL .'/assets/icons/slider-style-4.svg',
 					],
 				],
 				'condition' => [
@@ -1228,6 +1237,101 @@ class Post_Grid_Widget extends Widget_Base {
 	}
 
 	/**
+	 * Style > Catecategory.
+	 */
+	private function dpga_style_cat_options() {
+		// Tab.
+		$this->start_controls_section(
+			'section_grid_cate_style',
+			[
+				'label'     => __( 'Catecategory', 'dynamic-post-grid' ),
+				'tab'       => Controls_Manager::TAB_STYLE,
+			]
+		);
+
+		// Catecategory typography.
+		$this->add_group_control(
+			Group_Control_Typography::get_type(),
+			[
+				'name'     => 'grid_cat_style_typography',
+				'global' => [
+					'default' => Global_Typography::TYPOGRAPHY_PRIMARY,
+				],
+				'selector' => '{{WRAPPER}} .depg-grid-layout-10 .post-grid-text-wrap .degp-term-meta > a',
+			]
+		);
+
+		$this->start_controls_tabs( 'grid_cat_color_style' );
+
+		// Normal tab.
+		$this->start_controls_tab(
+			'grid_cat_style_normal',
+			array(
+				'label' => esc_html__( 'Normal', 'dynamic-post-grid' ),
+			)
+		);
+
+		// Catecategory color.
+		$this->add_control(
+			'grid_cat_style_color',
+			[
+				'type'      => Controls_Manager::COLOR,
+				'label'     => __( 'Color', 'dynamic-post-grid' ),
+
+				'selectors' => [
+					'{{WRAPPER}} .depg-grid-layout-10 .post-grid-text-wrap .degp-term-meta > a' => 'color: {{VALUE}};',
+					'{{WRAPPER}} .depg-grid-layout-10 .post-grid-text-wrap .degp-term-meta a::after' => 'background: {{VALUE}};',
+				],
+			]
+		);
+
+		$this->end_controls_tab();
+
+		// Hover tab.
+		$this->start_controls_tab(
+			'grid_cat_style_hover',
+			array(
+				'label' => esc_html__( 'Hover', 'dynamic-post-grid' ),
+			)
+		);
+
+		// Catecategory hover color.
+		$this->add_control(
+			'grid_cat_style_hover_color',
+			array(
+				'type'      => Controls_Manager::COLOR,
+				'label'     => esc_html__( 'Color', 'dynamic-post-grid' ),
+				'global' => [
+					'default' => Global_Colors::COLOR_PRIMARY,
+				],
+				'selectors' => array(
+					'{{WRAPPER}} .depg-grid-layout-10 .post-grid-text-wrap .degp-term-meta > a:hover' => 'color: {{VALUE}};',
+				),
+			)
+		);
+
+		$this->end_controls_tab();
+
+		$this->end_controls_tabs();
+
+		// catecategory margin.
+		$this->add_responsive_control(
+			'grid_cat_style_margin',
+			[
+				'label'      => __( 'Margin', 'dynamic-post-grid' ),
+				'type'       => Controls_Manager::DIMENSIONS,
+				'size_units' => [ 'px' ],
+				'selectors'  => [
+					'{{WRAPPER}} .depg-grid-layout-10 .post-grid-text-wrap .degp-term-meta' => 'margin: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+				],
+			]
+		);
+
+		$this->end_controls_section();
+	}
+
+
+	/**
 	 * Style > Title.
 	 */
 	private function dpga_style_title_options() {
@@ -1252,6 +1356,8 @@ class Post_Grid_Widget extends Widget_Base {
 							   {{WRAPPER}} .depg-list-container .post-grid-text-wrap .dwl-post-title > a,
 							   {{WRAPPER}} .depg-title-wrap .dwl-post-title > a,
 							   {{WRAPPER}} .depg-slider-container .post-grid-text-wrap .dwl-post-title > a,
+							   {{WRAPPER}} .depg-grid-layout-9 .post-grid-inner-style-9 .dwl-post-title > a,
+							   {{WRAPPER}} .depg-grid-layout-9 .post-grid-title-meta .dwl-post-title > a,
 							   {{WRAPPER}} .degp-overlay-post-content-wrap .dwl-post-title > a',
 			]
 		);
@@ -1278,6 +1384,8 @@ class Post_Grid_Widget extends Widget_Base {
 					 {{WRAPPER}} .depg-list-container .post-grid-text-wrap .dwl-post-title > a,
 					 {{WRAPPER}} .depg-title-wrap .dwl-post-title > a,
 					 {{WRAPPER}} .degp-overlay-post-content-wrap .dwl-post-title > a,
+					 {{WRAPPER}} .depg-grid-layout-9 .post-grid-inner-style-9 .dwl-post-title > a,
+					 {{WRAPPER}} .depg-grid-layout-9 .post-grid-title-meta .dwl-post-title > a,
 					 {{WRAPPER}} .depg-slider-container .post-grid-text-wrap .dwl-post-title > a' => 'color: {{VALUE}};',
 				],
 			]
@@ -1307,6 +1415,9 @@ class Post_Grid_Widget extends Widget_Base {
 					 {{WRAPPER}} .depg-list-container .post-grid-text-wrap .dwl-post-title > a:hover,
 					 {{WRAPPER}} .depg-title-wrap .dwl-post-title > a:hover,
 					 {{WRAPPER}} .degp-overlay-post-content-wrap .dwl-post-title > a:hover,
+					 {{WRAPPER}} .depg-grid-layout-10 .post-grid-text-wrap .dwl-post-title > a:hover,
+					 {{WRAPPER}} .depg-grid-layout-9 .post-grid-inner-style-9 .dwl-post-title > a:hover,
+					 {{WRAPPER}} .depg-grid-layout-9 .post-grid-title-meta .dwl-post-title > a:hover,
 					 {{WRAPPER}} .depg-slider-container .post-grid-text-wrap .dwl-post-title > a:hover' => 'color: {{VALUE}};',
 				),
 			)
@@ -1326,6 +1437,8 @@ class Post_Grid_Widget extends Widget_Base {
 				'selectors'  => [
 					'{{WRAPPER}} .depg-grid-container .post-grid-text-wrap .dwl-post-title > a,
 					 {{WRAPPER}} .depg-list-container .post-grid-text-wrap .dwl-post-title > a,
+					 {{WRAPPER}} .depg-grid-layout-9 .post-grid-inner-style-9 .dwl-post-title,
+					 {{WRAPPER}} .depg-grid-layout-9 .post-grid-title-meta .dwl-post-title,
 					 {{WRAPPER}} .degp-overlay-post-content-wrap .dwl-post-title > a,
 					 {{WRAPPER}} .depg-slider-container .post-grid-text-wrap .dwl-post-title > a' => 'margin: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
 				],
@@ -1358,6 +1471,7 @@ class Post_Grid_Widget extends Widget_Base {
 				],
 				'selector' => '{{WRAPPER}} .post-grid-meta span,
 				{{WRAPPER}}  .depg-list-date,
+				{{WRAPPER}}  .depg-slider-container.depg-slider-layout-4 .depg-post-slider .fa-user:before,
 				{{WRAPPER}} .degp-meta-data a',
 			]
 		);
@@ -1373,6 +1487,9 @@ class Post_Grid_Widget extends Widget_Base {
 					'{{WRAPPER}} .post-grid-meta a' => 'color: {{VALUE}};',
 					'{{WRAPPER}} .degp-meta-data a' => 'color: {{VALUE}};',
 					'{{WRAPPER}} .depg-list-date-date' => 'color: {{VALUE}};',
+					'{{WRAPPER}} .depg-slider-container.depg-slider-layout-4 .depg-post-slider .fa-user:before' => 'color: {{VALUE}};',
+					'{{WRAPPER}} .depg-grid-layout-9 article:hover .post-grid-title-meta-wraper .post-grid-meta span' => 'color: {{VALUE}};',
+					'{{WRAPPER}} .depg-grid-layout-10 .post-grid-meta .author-wrap' => 'border-color: {{VALUE}};',
 				],
 			]
 		);
@@ -1542,7 +1659,8 @@ class Post_Grid_Widget extends Widget_Base {
 				'selector'  => '{{WRAPPER}} .post-grid-text-wrap .post-grid-excerpt p,
 					{{WRAPPER}} .post-grid-inner .post-grid-excerpt,
 					{{WRAPPER}} .post-grid-text-wrap .post-grid-excerpt,
-					{{WRAPPER}} .degp-overlay-post-content-wrap .post-grid-excerpt',
+					{{WRAPPER}} .degp-overlay-post-content-wrap .post-grid-excerpt,
+					{{WRAPPER}} .depg-slider-container.depg-slider-layout-4 .post-slider-excerpt-wrap p',
 									
 			]
 		);
@@ -1561,6 +1679,7 @@ class Post_Grid_Widget extends Widget_Base {
 					'{{WRAPPER}} .post-grid-inner .post-grid-excerpt' => 'color: {{VALUE}};',
 					'{{WRAPPER}} .post-grid-text-wrap .post-grid-excerpt' => 'color: {{VALUE}};',
 					'{{WRAPPER}} .degp-overlay-post-content-wrap .post-grid-excerpt' => 'color: {{VALUE}};',
+					'{{WRAPPER}} .depg-slider-container.depg-slider-layout-4 .post-slider-excerpt-wrap p' => 'color: {{VALUE}};',
 				],
 			]
 		);
@@ -1577,6 +1696,7 @@ class Post_Grid_Widget extends Widget_Base {
 					'{{WRAPPER}} .post-grid-text-wrap .post-grid-excerpt' => 'margin: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
 					'{{WRAPPER}} .post-grid-inner .post-grid-excerpt' => 'margin: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
 					'{{WRAPPER}} .degp-overlay-post-content-wrap .post-grid-excerpt' => 'margin: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+					'{{WRAPPER}} .depg-slider-container.depg-slider-layout-4 .post-slider-excerpt-wrap' => 'margin: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
 				],
 			]
 		);
@@ -1610,6 +1730,7 @@ class Post_Grid_Widget extends Widget_Base {
 				],
 				'selector'  => '{{WRAPPER}} .depg-grid-container .post-grid-text-wrap .read-more-btn-outline,
 								{{WRAPPER}} .depg-list-container .post-grid-text-wrap .read-more-btn-outline,
+								{{WRAPPER}} .depg-slider-container.depg-slider-layout-4 .post-slider-excerpt-wrap a,
 								{{WRAPPER}} .depg-slider-container .post-grid-text-wrap .read-more-btn-outline',
 			]
 		);
@@ -1637,6 +1758,7 @@ class Post_Grid_Widget extends Widget_Base {
 					'{{WRAPPER}} .depg-grid-container .post-grid-text-wrap .read-more-btn-outline' => 'color: {{VALUE}};',
 					'{{WRAPPER}} .depg-list-container .post-grid-text-wrap .read-more-btn-outline' => 'color: {{VALUE}};',
 					'{{WRAPPER}} .depg-slider-container .post-grid-text-wrap .read-more-btn-outline' => 'color: {{VALUE}};',
+					'{{WRAPPER}} .depg-slider-container.depg-slider-layout-4 .post-slider-excerpt-wrap a' => 'color: {{VALUE}};',
 				],
 			]
 		);
@@ -1651,6 +1773,7 @@ class Post_Grid_Widget extends Widget_Base {
 					'{{WRAPPER}} .depg-grid-container .post-grid-text-wrap .read-more-btn-outline' => 'background-color: {{VALUE}};',
 					'{{WRAPPER}} .depg-list-container .dpg-row .read-more-btn-outline' => 'background-color: {{VALUE}};',
 					'{{WRAPPER}} .depg-slider-container .read-more-btn-outline' => 'background-color: {{VALUE}};',
+					'{{WRAPPER}} .depg-slider-container.depg-slider-layout-4 .post-slider-excerpt-wrap a' => 'background-color: {{VALUE}};',
 				],
 			]
 		);
@@ -1665,6 +1788,7 @@ class Post_Grid_Widget extends Widget_Base {
 					'{{WRAPPER}} .depg-grid-container .post-grid-text-wrap .read-more-btn-outline' => 'border-color: {{VALUE}};',
 					'{{WRAPPER}} .depg-list-container .dpg-row .read-more-btn-outline' => 'border-color: {{VALUE}};',
 					'{{WRAPPER}} .depg-slider-container .read-more-btn-outline' => 'border-color: {{VALUE}};',
+					'{{WRAPPER}} .depg-slider-container.depg-slider-layout-4 .post-slider-excerpt-wrap a' => 'border-color: {{VALUE}};',
 				],
 			]
 		);
@@ -1692,6 +1816,7 @@ class Post_Grid_Widget extends Widget_Base {
 					'{{WRAPPER}} .depg-grid-container .post-grid-text-wrap .read-more-btn-outline:hover' => 'color: {{VALUE}};',
 					'{{WRAPPER}} .depg-list-container .dpg-row .read-more-btn-outline:hover' => 'color: {{VALUE}};',
 					'{{WRAPPER}} .depg-slider-container .read-more-btn-outline:hover' => 'color: {{VALUE}};',
+					'{{WRAPPER}} .depg-slider-container.depg-slider-layout-4 .post-slider-excerpt-wrap a:hover' => 'color: {{VALUE}};',
 				),
 			)
 		);
@@ -1706,6 +1831,7 @@ class Post_Grid_Widget extends Widget_Base {
 					'{{WRAPPER}} .depg-grid-container .post-grid-text-wrap .read-more-btn-outline:hover' => 'background-color: {{VALUE}};',
 					'{{WRAPPER}} .depg-list-container .dpg-row .read-more-btn-outline:hover' => 'background-color: {{VALUE}};',
 					'{{WRAPPER}} .depg-slider-container .read-more-btn-outline:hover' => 'background-color: {{VALUE}};',
+					'{{WRAPPER}} .depg-slider-container.depg-slider-layout-4 .post-slider-excerpt-wrap a:hover' => 'background-color: {{VALUE}};',
 				],
 			]
 		);
@@ -1720,6 +1846,7 @@ class Post_Grid_Widget extends Widget_Base {
 					'{{WRAPPER}} .depg-grid-container .post-grid-text-wrap .read-more-btn-outline:hover' => 'border-color: {{VALUE}};',
 					'{{WRAPPER}} .depg-list-container .dpg-row .read-more-btn-outline:hover' => 'border-color: {{VALUE}};',
 					'{{WRAPPER}} .depg-slider-container .read-more-btn-outline:hover' => 'border-color: {{VALUE}};',
+					'{{WRAPPER}} .depg-slider-container.depg-slider-layout-4 .post-slider-excerpt-wrap a:hover' => 'border-color: {{VALUE}};',
 				],
 			]
 		);
@@ -1740,6 +1867,7 @@ class Post_Grid_Widget extends Widget_Base {
 					'{{WRAPPER}} .depg-grid-container .post-grid-text-wrap .read-more-btn-outline' => 'border-style: solid; border-width: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}}',
 					'{{WRAPPER}} .depg-list-container .dpg-row .read-more-btn-outline' => 'border-style: solid; border-width: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}}',
 					'{{WRAPPER}} .depg-slider-container .read-more-btn-outline' => 'border-style: solid; border-width: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}}',
+					'{{WRAPPER}} .depg-slider-container.depg-slider-layout-4 .post-slider-excerpt-wrap a' => 'border-style: solid; border-width: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}}',
 				],
 			]
 		);
@@ -1763,6 +1891,7 @@ class Post_Grid_Widget extends Widget_Base {
 					'{{WRAPPER}} .depg-grid-container .post-grid-text-wrap .read-more-btn-outline' => 'border-radius: {{SIZE}}{{UNIT}}',
 					'{{WRAPPER}} .depg-list-container .dpg-row .read-more-btn-outline' => 'border-radius: {{SIZE}}{{UNIT}}',
 					'{{WRAPPER}} .depg-slider-container .read-more-btn-outline' => 'border-radius: {{SIZE}}{{UNIT}}',
+					'{{WRAPPER}} .depg-slider-container.depg-slider-layout-4 .post-slider-excerpt-wrap a' => 'border-radius: {{SIZE}}{{UNIT}}',
 				),
 			)
 		);
@@ -1778,6 +1907,7 @@ class Post_Grid_Widget extends Widget_Base {
 					'{{WRAPPER}} .depg-grid-container .post-grid-text-wrap .read-more-btn-outline' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}}',
 					'{{WRAPPER}} .depg-list-container .dpg-row .read-more-btn-outline' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}}',
 					'{{WRAPPER}} .depg-slider-container .read-more-btn-outline' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}}',
+					'{{WRAPPER}} .depg-slider-container.depg-slider-layout-4 .post-slider-excerpt-wrap a' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}}',
 				),
 			)
 		);
@@ -1793,6 +1923,7 @@ class Post_Grid_Widget extends Widget_Base {
 					'{{WRAPPER}} .depg-grid-container .post-grid-text-wrap .read-more-btn-outline' => 'margin: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}}',
 					'{{WRAPPER}} .depg-list-container .dpg-row .read-more-btn-outline' => 'margin: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}}',
 					'{{WRAPPER}} .depg-slider-container .read-more-btn-outline' => 'margin: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}}',
+					'{{WRAPPER}} .depg-slider-container.depg-slider-layout-4 .post-slider-excerpt-wrap a' => 'margin: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}}',
 				],
 			]
 		);
@@ -1822,6 +1953,15 @@ class Post_Grid_Widget extends Widget_Base {
 		$list_style = !empty( $settings['list_style'] ) ? $settings['list_style'] : '';
 		$slider_style = !empty( $settings['slider_style'] ) ? $settings['slider_style'] : '';
 
+		if( !empty( $layout_type ) ){
+
+			if('slider' == $layout_type && $settings['slider_style'] == '4' ){
+				$columns_desktop = 1;
+			}
+		}
+
+		//print_r($settings['columns']);
+		
 		$layout_style_class = '';
 		$layout_wrapper_class = 'dpg-row';
 
@@ -1843,10 +1983,17 @@ class Post_Grid_Widget extends Widget_Base {
 
 		?>
 		<div class="depg-main <?php echo esc_attr( $layout_style_class ); ?>">
-			<div class="<?php echo esc_attr( $layout_wrapper_class ); ?>" 
-			data-column = "<?php echo esc_attr($columns_desktop); ?>"
-			data-tablet-column = "<?php echo esc_attr($columns_tablet); ?>"
-			data-mobile-column = "<?php echo esc_attr($columns_mobile); ?>"
+			<div class="<?php echo esc_attr( $layout_wrapper_class ); ?>"
+				<?php if('slider' == $layout_type && $settings['slider_style'] == '4' ): ?>
+					data-column = "<?php echo esc_attr('1'); ?>"
+					data-tablet-column = "<?php echo esc_attr('1'); ?>"
+					data-mobile-column = "<?php echo esc_attr('1'); ?>"
+				<?php else:?>
+					data-column = "<?php echo esc_attr($columns_desktop); ?>"
+					data-tablet-column = "<?php echo esc_attr($columns_tablet); ?>"
+					data-mobile-column = "<?php echo esc_attr($columns_mobile); ?>"
+				<?php endif; ?> 
+				
 			<?php if('slider' == $layout_type): ?>
 				data-arrows = "<?php echo esc_attr($slider_arrows); ?>" 
 				data-dots = "<?php echo esc_attr($slider_dots); ?>"  
@@ -1964,13 +2111,6 @@ class Post_Grid_Widget extends Widget_Base {
 				$depg_get_all_posts = new \WP_Query( $query_args );
 
 				if ( $depg_get_all_posts->have_posts() ) :
-					// $layout_file = __DIR__ . "/layouts/{$layout_type}/{$layout_type}-layout-{$grid_style}.php";
-				
-					// if( file_exists( $layout_file ) ){
-					// 	include_once( $layout_file );
-					// }
-					
-					
 
 					if( 'grid'  == $layout_type ){
 						include_once( __DIR__ . "/layouts/grid/grid-layout-{$grid_style}.php" );
@@ -2110,6 +2250,54 @@ class Post_Grid_Widget extends Widget_Base {
 		<?php
 
 	}
+	
+	protected function render_author_date() {
+
+		$settings = $this->get_settings();
+
+		$meta_data = $settings['meta_data'];
+
+		if ( empty( $meta_data ) ) {
+			return;
+		}
+
+		?>
+		<div class="post-grid-meta">
+			<div class="author-wrap">
+				<?php
+					if ( in_array( 'author', $meta_data ) ) { ?>
+
+							<span class="post-author"><i class="fa-regular fa-user"></i></span>
+
+						<?php
+					}
+				?>
+			</div>
+			<div class="author-date-wrap">
+				<?php
+
+					if ( in_array( 'author', $meta_data ) ) { ?>
+
+							<span class="post-author"><?php the_author(); ?></span>
+
+						<?php
+					}
+
+
+					if ( in_array( 'date', $meta_data ) ) { ?>
+
+							<span class="post-date" <?php Helper::markup( array( "context" => "entry_time") ) ?> ><time datetime="<?php echo esc_attr( get_the_date( DATE_W3C ) ); ?>"><?php echo esc_html( get_the_date( get_option( 'date_format' ) ) ); ?></time></span>
+
+						<?php
+					}
+
+				?>
+			</div>
+			
+		</div>
+		<?php
+
+	}
 
 	protected function render_terms( $post_id, $term_to_show = 2, $term = 'category' ){
 		if( empty( $post_id ) ){
@@ -2154,6 +2342,31 @@ class Post_Grid_Widget extends Widget_Base {
 		<div class="post-grid-excerpt" <?php Helper::markup( array( "context" => "entry_content") ) ?>>
 			<?php echo esc_html( $excerpt_words ); ?>
 		</div>
+		<?php
+	
+	}
+
+	protected function render_excerpt_slider_layout_4( $default_length = 25 ) {
+		if( empty( $default_length ) ){
+			return false;
+		}
+
+		$settings = $this->get_settings();
+		$show_excerpt = $settings['show_excerpt'];
+		$excerpt_length = !empty( $settings['excerpt_length'] ) ? absint( $settings['excerpt_length'] ) : $default_length;
+		
+		if ( 'yes' !== $show_excerpt ) {
+			return;
+		}
+	
+		$excerpt = get_the_excerpt();
+		$excerpt_words = wp_trim_words($excerpt, $excerpt_length);
+	
+		?>
+			<div class="post-grid-excerpt" <?php Helper::markup( array( "context" => "entry_content") ) ?>>
+				<p>“<?php echo esc_html( $excerpt_words ); ?>”</p>
+				<?php $this->render_readmore() ?>
+			</div>
 		<?php
 	
 	}

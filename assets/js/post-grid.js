@@ -6,24 +6,28 @@ let dynamicpgPosts = function($scope, $){
     function postSlider(){
         const slider = $('.depg-post-slider:not(.slick-initialized)');
 
+
         if( ! slider ){
             return false;
         }
 
         slider.each(function() {
+            
+            let $this = $(this);
 
-            $(this).slick({
-                slidesToShow: slider.attr('data-column') ?? 2,
-                dots: slider.attr('data-dots') ? true : false,
+            $this.slick({
+                
+                slidesToShow: $this.attr('data-column') ?? 2,
+                dots: $this.attr('data-dots') ? true : false,
                 dotsClass: 'dpg-slider-dots',
-                autoplaySpeed: slider.attr('data-speed') ?? 4000,
-                autoplay: Boolean( slider.attr('data-autoplay') ),
-                arrows: slider.attr('data-arrows') ? true : false,
+                autoplaySpeed: $this.attr('data-speed') ?? 4000,
+                autoplay: Boolean( $this.attr('data-autoplay') ),
+                arrows: $this.attr('data-arrows') ? true : false,
                 responsive: [
                     {
                         breakpoint: 991,
                         settings: {
-                            slidesToShow: slider.attr('data-tablet-column') ?? 1,
+                            slidesToShow: $this.attr('data-tablet-column') ?? 1,
                         }
                     },
                     {
