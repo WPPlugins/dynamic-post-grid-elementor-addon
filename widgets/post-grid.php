@@ -2232,9 +2232,9 @@ class Post_Grid_Widget extends Widget_Base {
 		$tag_variable = in_array ( $settings['title_tag'], $accepted_tags ) ? $settings['title_tag'] : 'h3';
 
 		?>
-		<<?php echo esc_attr($tag_variable); ?> class="dwl-post-title" <?php Helper::markup( array( "context" => "title") ) ?>>
+		<<?php echo esc_attr(strtolower($tag_variable)); ?> class="dwl-post-title" <?php Helper::markup( array( "context" => "title") ) ?>>
 			<a href="<?php the_permalink(); ?>" <?php Helper::markup( array( "context" => "url") ) ?>><?php the_title(); ?></a>
-		</<?php echo esc_attr($tag_variable); ?>>
+		</<?php echo esc_attr(strtolower($tag_variable)); ?>>
 		<?php
 	}
 
