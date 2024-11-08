@@ -3,7 +3,7 @@ Contributors: maidulcu,dynamicweblab
 Tags: post grid, blog post grid, post grid for elementor, elementor addons, post grids
 Requires at least: 5.0
 Tested up to: 6.6.2
-Stable tag: 1.0.6
+Stable tag: 1.0.7
 Requires PHP: 5.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -74,6 +74,9 @@ It comes with 3 layouts.
 3. Slider Layout 1
 
 == Changelog ==
+
+= 1.0.6 =
+* [Security] Fix render_title security issue 
 
 = 1.0.6 =
 * [Security] Fix XSS issue 

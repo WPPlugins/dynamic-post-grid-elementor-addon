@@ -1944,13 +1944,6 @@ class Post_Grid_Widget extends Widget_Base {
 		$slider_autoplay = !empty($settings['enable_autoplay']) && $settings['enable_autoplay'] ? true : false;
 
 
-		//$layout_type = !empty( $settings['layout_type'] ) ? esc_attr($settings['layout_type']) : 'grid';
-		//$grid_style = !empty( $settings['grid_style']  ) ? esc_attr($settings['grid_style']) : '';
-		//$list_style = !empty( $settings['list_style'] ) ? esc_attr($settings['list_style']) : '';
-		//$slider_style = !empty( $settings['slider_style'] ) ? esc_attr($settings['slider_style']) : '';
-
-		//$filter_style = esc_attr($settings['filter_style']);
-
 		if( !empty( esc_attr($settings['layout_type']) ) ){
 
 			if('slider' == esc_attr($settings['layout_type']) && $settings['slider_style'] == '4' ){
@@ -2129,7 +2122,7 @@ class Post_Grid_Widget extends Widget_Base {
 						
 						if (file_exists($path . $templateName)) {
 
-							include_once ( $path . $templateName );
+							include ( $path . $templateName );
 				
 						}
 
@@ -2142,7 +2135,7 @@ class Post_Grid_Widget extends Widget_Base {
 							include ( $path . $templateName );
 				
 						}
-						//include_once( __DIR__ . "/layouts/slider/slider-layout-{$settings['slider_style']}.php" );
+				
 					}elseif( 'filter' ==  esc_attr($settings['layout_type']) ){
 
 						$templateName = sanitize_file_name( esc_attr($settings['layout_type']) . '-layout-' . esc_attr($settings['filter_style']) . '.php' );
@@ -2225,10 +2218,23 @@ class Post_Grid_Widget extends Widget_Base {
 			return;
 		}
 
+		$accepted_tags = [
+			'h1' => 'H1',
+			'h2' => 'H2',
+			'h3' => 'H3',
+			'h4' => 'H4',
+			'h5' => 'H5',
+			'h6' => 'H6',
+			'div' => 'div',
+			'span' => 'span',
+			'p' => 'p',
+		];
+		$tag_variable = in_array ( $settings['title_tag'], $accepted_tags ) ? $settings['title_tag'] : 'h3';
+
 		?>
-		<<?php echo esc_attr($settings['title_tag']); ?> class="dwl-post-title" <?php Helper::markup( array( "context" => "title") ) ?>>
+		<<?php echo esc_attr($tag_variable); ?> class="dwl-post-title" <?php Helper::markup( array( "context" => "title") ) ?>>
 			<a href="<?php the_permalink(); ?>" <?php Helper::markup( array( "context" => "url") ) ?>><?php the_title(); ?></a>
-		</<?php echo esc_attr($settings['title_tag']); ?>>
+		</<?php echo esc_attr($tag_variable); ?>>
 		<?php
 	}
 
