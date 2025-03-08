@@ -2118,53 +2118,55 @@ class Post_Grid_Widget extends Widget_Base
 					$contentSettings['columns_mobile'] = $settings['columns_mobile'];
 				}
 
-				$path = stripslashes(__DIR__ . '/layouts/' . esc_attr($settings['layout_type']) . '/');
+				
 
 				$depg_get_all_posts = new \WP_Query($query_args);
 
 				if ($depg_get_all_posts->have_posts()):
 
-					//load layout
-					if ('grid' == esc_attr($settings['layout_type'])) {
+	
+					// Define allowed layout types for security
+					$allowed_layouts = ['grid', 'list', 'slider', 'filter'];
 
-						$templateName = sanitize_file_name(esc_attr($settings['layout_type']) . '-layout-' . esc_attr($settings['grid_style']) . '.php');
+					// Validate and sanitize layout type
+					$layout_type = isset($settings['layout_type']) ? sanitize_key($settings['layout_type']) : '';
 
-						if (file_exists($path . $templateName)) {
+					if (in_array($layout_type, $allowed_layouts, true)) {
+						// Define base layouts directory
+						$basePath = realpath(__DIR__ . '/layouts');
 
-							include($path . $templateName);
+						// Construct the full path securely
+						$path = realpath($basePath . '/' . $layout_type);
 
+						// Validate that $path is within the base layouts directory
+						if ($path && strpos($path, $basePath) === 0 && is_dir($path)) {
+							// Ensure the path ends with a slash for consistency
+							$path = trailingslashit($path);
+
+							// Construct the style key dynamically
+							$style_key = "{$layout_type}_style";
+
+							if (!empty($settings[$style_key])) {
+								// Sanitize style value
+								$layout_style = sanitize_key($settings[$style_key]);
+
+								// Generate the template file name safely
+								$templateName = sanitize_file_name("{$layout_type}-layout-{$layout_style}.php");
+
+								// Ensure the template file exists and is within the allowed directory
+								$template_path = realpath($path . $templateName);
+
+								if ($template_path && strpos($template_path, $path) === 0 && file_exists($template_path)) {
+									include $template_path;
+								} else {
+									error_log("Security Warning: Invalid template inclusion attempt - " . esc_html($templateName));
+								}
+							}
+						} else {
+							error_log("Security Warning: Invalid layout path attempted - " . esc_html($layout_type));
 						}
-
-					} elseif ('list' == esc_attr($settings['layout_type'])) {
-
-						$templateName = sanitize_file_name(esc_attr($settings['layout_type']) . '-layout-' . esc_attr($settings['list_style']) . '.php');
-
-						if (file_exists($path . $templateName)) {
-
-							include($path . $templateName);
-
-						}
-
-					} elseif ('slider' == esc_attr($settings['layout_type'])) {
-
-						$templateName = sanitize_file_name(esc_attr($settings['layout_type']) . '-layout-' . esc_attr($settings['slider_style']) . '.php');
-
-						if (file_exists($path . $templateName)) {
-
-							include($path . $templateName);
-
-						}
-
-					} elseif ('filter' == esc_attr($settings['layout_type'])) {
-
-						$templateName = sanitize_file_name(esc_attr($settings['layout_type']) . '-layout-' . esc_attr($settings['filter_style']) . '.php');
-
-						if (file_exists($path . $templateName)) {
-
-							include($path . $templateName);
-
-						}
-
+					} else {
+						error_log("Security Warning: Unauthorized layout type - " . esc_html($layout_type));
 					}
 
 				endif;
