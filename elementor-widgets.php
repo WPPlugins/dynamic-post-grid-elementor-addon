@@ -61,6 +61,8 @@ class Post_Grid_Main {
 		wp_register_script( 'depg-main' , plugins_url( '/assets/js/post-grid.js', __FILE__ ), array('jquery'), DPGEA_VERSION, true );
 
 	}
+
+
 	/**
 	 * Registers Custom controls.
 	 *
