@@ -27,9 +27,10 @@ public static function hasPro() {
  * @return boolean
  */
 public static function getProLabel() {
-    if(!class_exists( 'DynamicPostGridPro' )){
-        return '<span class="dynamic-post-grid-pro-label">'.__( 'Pro', 'dynamic-post-grid-elementor-addon' ).'</span>';
+    if ( ! class_exists( 'DynamicPostGridPro' ) ) {
+        return '<span class="dynamic-post-grid-pro-label">' . __( 'Pro', 'dynamic-post-grid-elementor-addon' ) . '</span>';
     }
+    return '';
 }
 
 /**
@@ -369,7 +370,7 @@ public static function getOrderBy() {
 
         foreach( $attributes as $key => $value )
         {
-            $markup .= $key . '=' . $value . ' ';
+            $markup .= sprintf('%s="%s" ', esc_attr($key), esc_attr($value));
         }
 
         $markup = apply_filters( 'depg_markup_helper_output', $markup, $args );

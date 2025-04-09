@@ -3,8 +3,8 @@
  * Plugin Name: Dynamic Post Grid Elementor Addon
  * Requires Plugins: elementor
  * Description: Elementor page builder addon to display posts in a grid. Useful for generating post grid from your blog posts with multiple options.
- * Version: 1.2.0
- * Author: Dynamic Web Lab
+ * Version: 1.2.1
+ * Author: DynamicWebLab
  * Author URI: https://dynamicweblab.com/
  * Text Domain: dynamic-post-grid-elementor-addon
  * License: GPLv2 or later
@@ -13,7 +13,7 @@
 
 if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 
-define( 'DPGEA_VERSION', '1.2.0' );
+define( 'DPGEA_VERSION', '1.2.1' );
 define( 'DPGEA_SLUG', 'dynamic-post-grid' );
 define( 'DPGEA_URL', rtrim( plugin_dir_url( __FILE__ ), '/' ) );
 define( 'DPGEA_URI', rtrim( plugin_dir_path( __FILE__ ), '/' ) );

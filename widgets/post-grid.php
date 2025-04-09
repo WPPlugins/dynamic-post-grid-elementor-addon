@@ -2313,13 +2313,13 @@ class Post_Grid_Widget extends Widget_Base
 			}
 
 			if (in_array('tags', $meta_data)) {
-
+	
 				$tag_list = get_the_tag_list('', ', ');
-
+	
 				if ($tag_list) {
-					printf('<span class="post-tags" <i class="fa-solid fa-tags"></i> %s</span>', wp_kses_post($tag_list)); // WPCS: XSS OK.
+					printf('<span class="post-tags"><i class="fa-solid fa-tags"></i> %s</span>', wp_kses_post($tag_list)); // WPCS: XSS OK.
 				}
-
+	
 			}
 
 			if (in_array('comments', $meta_data)) { ?>
