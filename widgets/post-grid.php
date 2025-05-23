@@ -6,8 +6,11 @@ use Elementor\Controls_Manager;
 use Elementor\Group_Control_Typography;
 use Elementor\Group_Control_Box_Shadow;
 use Elementor\Group_Control_Image_Size;
+use Elementor\Group_Control_Background;
+use Elementor\Group_Control_Border;
 use Elementor\Core\Kits\Documents\Tabs\Global_Colors;
 use Elementor\Core\Kits\Documents\Tabs\Global_Typography;
+use DPG\Includes\Layout_Loader;
 
 if (!defined('ABSPATH'))
 	exit; // Exit if accessed directly
@@ -120,6 +123,9 @@ class Post_Grid_Widget extends Widget_Base
 		$this->dpga_style_box_options();
 		$this->dpga_style_image_options();
 
+		$this->dpga_style_price_options();
+		$this->dpga_style_button_options();
+		$this->dpga_style_rating_options();
 		$this->dpga_style_cat_options();
 		$this->dpga_style_title_options();
 		$this->dpga_style_meta_options();
@@ -552,7 +558,78 @@ class Post_Grid_Widget extends Widget_Base
 				'separator' => 'before',
 			]
 		);
+		
+		$this->add_control(
+			'show_price',
+			[
+				'label' => __('Show Price (WooCommerce)', 'dynamic-post-grid-elementor-addon'),
+				'type' => Controls_Manager::SWITCHER,
+				'label_on' => __('Show', 'dynamic-post-grid-elementor-addon'),
+				'label_off' => __('Hide', 'dynamic-post-grid-elementor-addon'),
+				'default' => 'yes',
+				'separator' => 'before',
+				'condition' => [
+					'post_type' => 'product',
+				],
+			]
+		);
+		
+		$this->add_control(
+			'show_add_to_cart',
+			[
+				'label' => __('Show Add to Cart (WooCommerce)', 'dynamic-post-grid-elementor-addon'),
+				'type' => Controls_Manager::SWITCHER,
+				'label_on' => __('Show', 'dynamic-post-grid-elementor-addon'),
+				'label_off' => __('Hide', 'dynamic-post-grid-elementor-addon'),
+				'default' => 'yes',
+				'condition' => [
+					'post_type' => 'product',
+				],
+			]
+		);
 
+		$this->add_control(
+			'show_rating',
+			[
+				'label' => __('Show Rating (WooCommerce)', 'dynamic-post-grid-elementor-addon'),
+				'type' => Controls_Manager::SWITCHER,
+				'label_on' => __('Show', 'dynamic-post-grid-elementor-addon'),
+				'label_off' => __('Hide', 'dynamic-post-grid-elementor-addon'),
+				'default' => 'yes',
+				'condition' => [
+					'post_type' => 'product',
+				],
+			]
+		);
+
+		$this->add_control(
+			'show_sale_badge',
+			[
+				'label' => __('Show Sale Badge (WooCommerce)', 'dynamic-post-grid-elementor-addon'),
+				'type' => Controls_Manager::SWITCHER,
+				'label_on' => __('Show', 'dynamic-post-grid-elementor-addon'),
+				'label_off' => __('Hide', 'dynamic-post-grid-elementor-addon'),
+				'default' => 'yes',
+				'condition' => [
+					'post_type' => 'product',
+				],
+			]
+		);
+		
+		$this->add_control(
+			'show_featured_badge',
+			[
+				'label' => __('Show Featured Badge (WooCommerce)', 'dynamic-post-grid-elementor-addon'),
+				'type' => Controls_Manager::SWITCHER,
+				'label_on' => __('Show', 'dynamic-post-grid-elementor-addon'),
+				'label_off' => __('Hide', 'dynamic-post-grid-elementor-addon'),
+				'default' => 'yes',
+				'condition' => [
+					'post_type' => 'product',
+				],
+			]
+		);
+		
 		$this->add_control(
 			'read_more_text',
 			[
@@ -1255,7 +1332,7 @@ class Post_Grid_Widget extends Widget_Base
 		$this->start_controls_section(
 			'section_grid_cate_style',
 			[
-				'label' => __('Catecategory', 'dynamic-post-grid-elementor-addon'),
+				'label' => __('Category', 'dynamic-post-grid-elementor-addon'),
 				'tab' => Controls_Manager::TAB_STYLE,
 			]
 		);
@@ -1268,7 +1345,8 @@ class Post_Grid_Widget extends Widget_Base
 				'global' => [
 					'default' => Global_Typography::TYPOGRAPHY_PRIMARY,
 				],
-				'selector' => '{{WRAPPER}} .depg-grid-layout-10 .post-grid-text-wrap .degp-term-meta > a',
+				'selector' => '{{WRAPPER}} .depg-grid-layout-10 .post-grid-text-wrap .degp-term-meta > a,
+						   {{WRAPPER}} .dpg-product-categories a',
 			]
 		);
 
@@ -1290,7 +1368,7 @@ class Post_Grid_Widget extends Widget_Base
 				'label' => __('Color', 'dynamic-post-grid-elementor-addon'),
 
 				'selectors' => [
-					'{{WRAPPER}} .depg-grid-layout-10 .post-grid-text-wrap .degp-term-meta > a' => 'color: {{VALUE}};',
+					'{{WRAPPER}} .depg-grid-layout-10 .post-grid-text-wrap .degp-term-meta > a, {{WRAPPER}} .dpg-product-categories a' => 'color: {{VALUE}};',
 					'{{WRAPPER}} .depg-grid-layout-10 .post-grid-text-wrap .degp-term-meta a::after' => 'background: {{VALUE}};',
 					'{{WRAPPER}} .depg-grid-layout-11 .degp-term-meta > a' => 'color: {{VALUE}};',
 					'{{WRAPPER}} .depg-grid-layout-11 .degp-term-meta a::after' => 'background: {{VALUE}};',
@@ -1318,7 +1396,7 @@ class Post_Grid_Widget extends Widget_Base
 					'default' => Global_Colors::COLOR_PRIMARY,
 				],
 				'selectors' => array(
-					'{{WRAPPER}} .depg-grid-layout-10 .post-grid-text-wrap .degp-term-meta > a:hover' => 'color: {{VALUE}};',
+					'{{WRAPPER}} .depg-grid-layout-10 .post-grid-text-wrap .degp-term-meta > a:hover, {{WRAPPER}} .dpg-product-categories a:hover' => 'color: {{VALUE}};',
 					'{{WRAPPER}} .depg-grid-layout-11 .degp-term-meta > a:hover' => 'color: {{VALUE}};',
 				),
 			)
@@ -1337,6 +1415,262 @@ class Post_Grid_Widget extends Widget_Base
 				'size_units' => ['px'],
 				'selectors' => [
 					'{{WRAPPER}} .depg-grid-layout-10 .post-grid-text-wrap .degp-term-meta' => 'margin: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+				],
+			]
+		);
+
+		$this->end_controls_section();
+	}
+
+	/**
+	 * Style > price.
+	 */
+	private function dpga_style_price_options()
+	{
+		// Tab.
+		$this->start_controls_section(
+			'section_grid_price_style',
+			[
+				'label' => __('Price', 'dynamic-post-grid-elementor-addon'),
+				'tab' => Controls_Manager::TAB_STYLE,
+				'condition' => array(
+					'post_type' => 'product',
+				)
+			]
+		);
+
+		// Price typography.
+		$this->add_group_control(
+			Group_Control_Typography::get_type(),
+			[
+				'name' => 'grid_price_style_typography',
+				'global' => [
+					'default' => Global_Typography::TYPOGRAPHY_PRIMARY,
+				],
+				'selector' => '{{WRAPPER}} .woocommerce-Price-amount',
+			]
+		);
+
+		// Price color.
+		$this->add_control(
+			'grid_price_style_color',
+			[
+				'type' => Controls_Manager::COLOR,
+				'label' => __('Color', 'dynamic-post-grid-elementor-addon'),
+				'selectors' => [
+					'{{WRAPPER}} .woocommerce-Price-amount' => 'color: {{VALUE}};',
+				],
+			]
+		);
+
+		$this->end_controls_section();
+	}
+
+	/**
+	 * Style > Button.
+	 */
+
+	 private function dpga_style_button_options()
+	{
+		// shop now button
+		$this->start_controls_section(
+			'shop_now_button',
+			[
+				'label' => esc_html__( 'Button', 'dynamic-post-grid-elementor-addon'),
+				'tab' => Controls_Manager::TAB_STYLE,
+				'condition' => array(
+					'post_type' => 'product',
+				)
+			]
+		);
+
+		$this->add_control(
+			'posts_button_heading',
+			[
+				'label' => __( 'Button', 'dynamic-post-grid-elementor-addon'),
+				'type' => Controls_Manager::HEADING,
+			]
+		);
+
+		$this->start_controls_tabs( 'tabs_button_style' );
+
+		$this->start_controls_tab(
+			'tab_button_normal',
+			[
+				'label' => __( 'Normal', 'dynamic-post-grid-elementor-addon' ),
+			]
+		);
+
+		$this->add_control(
+			'button_text_color',
+			[
+				'label' => __( 'Text Color', 'dynamic-post-grid-elementor-addon' ),
+				'type' => Controls_Manager::COLOR,
+				'default' => '',
+				'selectors' => [
+					'{{WRAPPER}} .dpg-product-add-to-cart a' => 'fill: {{VALUE}}; color: {{VALUE}};',
+				],
+			]
+		);
+
+		$this->add_group_control(
+			Group_Control_Background::get_type(),
+			[
+				'name' => 'background',
+				'label' => __( 'Background', 'dynamic-post-grid-elementor-addon' ),
+				'types' => [ 'classic', 'gradient' ],
+				'exclude' => [ 'image' ],
+				'selector' => '{{WRAPPER}} .dpg-product-add-to-cart a',
+				'fields_options' => [
+					'background' => [
+						'default' => 'classic',
+					],
+				],
+			]
+		);
+
+		$this->end_controls_tab();
+
+		$this->start_controls_tab(
+			'tab_button_hover',
+			[
+				'label' => __( 'Hover', 'dynamic-post-grid-elementor-addon' ),
+			]
+		);
+
+		$this->add_control(
+			'hover_color',
+			[
+				'label' => __( 'Text Color', 'dynamic-post-grid-elementor-addon' ),
+				'type' => Controls_Manager::COLOR,
+				'selectors' => [
+					'{{WRAPPER}} .dpg-product-add-to-cart a:hover, {{WRAPPER}} .dpg-product-add-to-cart a:focus' => 'color: {{VALUE}};',
+					'{{WRAPPER}} .dpg-product-add-to-cart a:hover svg, {{WRAPPER}} .dpg-product-add-to-cart a:focus svg' => 'fill: {{VALUE}};',
+				],
+			]
+		);
+
+		$this->add_group_control(
+			Group_Control_Background::get_type(),
+			[
+				'name' => 'button_background_hover',
+				'label' => __( 'Background', 'dynamic-post-grid-elementor-addon' ),
+				'types' => [ 'classic', 'gradient' ],
+				'exclude' => [ 'image' ],
+				'selector' => '{{WRAPPER}} .dpg-product-add-to-cart a:hover, {{WRAPPER}} .dpg-product-add-to-cart a:focus',
+				'fields_options' => [
+					'background' => [
+						'default' => 'classic',
+					],
+				],
+			]
+		);
+
+		$this->add_control(
+			'button_hover_border_color',
+			[
+				'label' => __( 'Border Color', 'dynamic-post-grid-elementor-addon' ),
+				'type' => Controls_Manager::COLOR,
+				'condition' => [
+					'border_border!' => '',
+				],
+				'selectors' => [
+					'{{WRAPPER}} .dpg-product-add-to-cart a:hover, {{WRAPPER}} .dpg-product-add-to-cart a:focus' => 'border-color: {{VALUE}};',
+				],
+			]
+		);
+
+		$this->add_control(
+			'hover_animation',
+			[
+				'label' => __( 'Hover Animation', 'dynamic-post-grid-elementor-addon' ),
+				'type' => Controls_Manager::HOVER_ANIMATION,
+			]
+		);
+
+		$this->end_controls_tab();
+
+		$this->end_controls_tabs();
+
+		$this->add_group_control(
+			Group_Control_Border::get_type(),
+			[
+				'name' => 'border',
+				'selector' => '{{WRAPPER}} .dpg-product-add-to-cart a',
+				'separator' => 'before',
+			]
+		);
+
+		$this->add_control(
+			'border_radius',
+			[
+				'label' => __( 'Border Radius', 'dynamic-post-grid-elementor-addon' ),
+				'type' => Controls_Manager::DIMENSIONS,
+				'size_units' => [ 'px', '%', 'em' ],
+				'selectors' => [
+					'{{WRAPPER}} .dpg-product-add-to-cart a' => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+				],
+			]
+		);
+
+		$this->add_group_control(
+			Group_Control_Box_Shadow::get_type(),
+			[
+				'name' => 'button_box_shadow',
+				'selector' => '{{WRAPPER}} .dpg-product-add-to-cart a',
+			]
+		);
+
+		$this->add_group_control(
+			Group_Control_Typography::get_type(),
+			[
+				'name' => 'button_typography',
+				'selector' => '{{WRAPPER}} .dpg-product-add-to-cart a',
+			]
+		);
+
+		$this->add_responsive_control(
+			'text_padding',
+			[
+				'label' => __( 'Padding', 'dynamic-post-grid-elementor-addon' ),
+				'type' => Controls_Manager::DIMENSIONS,
+				'size_units' => [ 'px', 'em', '%' ],
+				'selectors' => [
+					'{{WRAPPER}} .dpg-product-add-to-cart a' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+				],
+				'separator' => 'before',
+			]
+		);
+
+		$this->end_controls_section();
+	}
+
+	/**
+	 * Style > Button.
+	 */
+	private function dpga_style_rating_options()
+	{
+		// Tab.
+		$this->start_controls_section(
+			'section_grid_rating_style',
+			[
+				'label' => __('Rating', 'dynamic-post-grid-elementor-addon'),
+				'tab' => Controls_Manager::TAB_STYLE,
+				'condition' => array(
+					'post_type' => 'product',
+				)
+				
+			]
+		);
+
+		// Title color.
+		$this->add_control(
+			'grid_rating_style_color',
+			[
+				'label' => __( 'Color', 'dynamic-post-grid-elementor-addon' ),
+				'type' => Controls_Manager::COLOR,
+				'selectors' => [
+					'{{WRAPPER}} .custom-star-rating i' => 'color: {{VALUE}};',
 				],
 			]
 		);
@@ -1369,6 +1703,7 @@ class Post_Grid_Widget extends Widget_Base
 				],
 				'selector' => '{{WRAPPER}} .depg-grid-container .post-grid-text-wrap .dwl-post-title > a,
 							   {{WRAPPER}} .depg-list-container .post-grid-text-wrap .dwl-post-title > a,
+							   {{WRAPPER}} .depg-slider-container .post-slider-excerpt-wrap .dwl-post-title > a,
 							   {{WRAPPER}} .depg-title-wrap .dwl-post-title > a,
 							   {{WRAPPER}} .depg-slider-container .post-grid-text-wrap .dwl-post-title > a,
 							   {{WRAPPER}} .depg-grid-layout-9 .post-grid-inner-style-9 .dwl-post-title > a,
@@ -1397,6 +1732,7 @@ class Post_Grid_Widget extends Widget_Base
 				'selectors' => [
 					'{{WRAPPER}} .depg-grid-container .post-grid-text-wrap .dwl-post-title > a,
 					 {{WRAPPER}} .depg-list-container .post-grid-text-wrap .dwl-post-title > a,
+					 {{WRAPPER}} .depg-slider-container .post-slider-excerpt-wrap .dwl-post-title > a,
 					 {{WRAPPER}} .depg-title-wrap .dwl-post-title > a,
 					 {{WRAPPER}} .degp-overlay-post-content-wrap .dwl-post-title > a,
 					 {{WRAPPER}} .depg-grid-layout-9 .post-grid-inner-style-9 .dwl-post-title > a,
@@ -1488,7 +1824,8 @@ class Post_Grid_Widget extends Widget_Base
 				'selector' => '{{WRAPPER}} .post-grid-meta span,
 				{{WRAPPER}}  .depg-list-date,
 				{{WRAPPER}}  .depg-slider-container.depg-slider-layout-4 .depg-post-slider .fa-user:before,
-				{{WRAPPER}} .degp-meta-data a',
+				{{WRAPPER}} .degp-meta-data a,
+				{{WRAPPER}} .dpg-badge',
 			]
 		);
 
@@ -1676,6 +2013,7 @@ class Post_Grid_Widget extends Widget_Base
 				],
 				'selector' => '{{WRAPPER}} .post-grid-text-wrap .post-grid-excerpt p,
 					{{WRAPPER}} .post-grid-inner .post-grid-excerpt,
+					{{WRAPPER}} .depg-grid-layout-4 .dpg-product-short-description p,
 					{{WRAPPER}} .post-grid-text-wrap .post-grid-excerpt,
 					{{WRAPPER}} .degp-overlay-post-content-wrap .post-grid-excerpt,
 					{{WRAPPER}} .depg-slider-container.depg-slider-layout-4 .post-slider-excerpt-wrap p',
@@ -1693,7 +2031,7 @@ class Post_Grid_Widget extends Widget_Base
 					'default' => Global_Colors::COLOR_TEXT,
 				],
 				'selectors' => [
-					'{{WRAPPER}} .post-grid-text-wrap .post-grid-excerpt p' => 'color: {{VALUE}};',
+					'{{WRAPPER}} .post-grid-text-wrap .post-grid-excerpt p, {{WRAPPER}} .depg-grid-layout-4 .dpg-product-short-description p' => 'color: {{VALUE}};',
 					'{{WRAPPER}} .post-grid-inner .post-grid-excerpt' => 'color: {{VALUE}};',
 					'{{WRAPPER}} .post-grid-text-wrap .post-grid-excerpt' => 'color: {{VALUE}};',
 					'{{WRAPPER}} .degp-overlay-post-content-wrap .post-grid-excerpt' => 'color: {{VALUE}};',
@@ -1710,7 +2048,7 @@ class Post_Grid_Widget extends Widget_Base
 				'type' => Controls_Manager::DIMENSIONS,
 				'size_units' => ['px'],
 				'selectors' => [
-					'{{WRAPPER}} .post-grid-text-wrap .post-grid-excerpt p' => 'margin: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+					'{{WRAPPER}} .post-grid-text-wrap .post-grid-excerpt p, ' => 'margin: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
 					'{{WRAPPER}} .post-grid-text-wrap .post-grid-excerpt' => 'margin: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
 					'{{WRAPPER}} .post-grid-inner .post-grid-excerpt' => 'margin: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
 					'{{WRAPPER}} .degp-overlay-post-content-wrap .post-grid-excerpt' => 'margin: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
@@ -1951,6 +2289,161 @@ class Post_Grid_Widget extends Widget_Base
 	}
 
 	/**
+ * Build WP_Query arguments from widget settings.
+ *
+ * @param array $settings The widget settings.
+ * @return array The query arguments.
+ */
+private function build_query_args($settings) {
+    $post_type = !empty($settings['post_type']) ? $settings['post_type'] : 'post';
+    $posts_per_page = !empty($settings['per_page']) ? absint($settings['per_page']) : get_option('posts_per_page');
+    $post_status = !empty($settings['status']) ? $settings['status'] : 'publish';
+    $paged = get_query_var('paged') ? absint(get_query_var('paged')) : 1;
+
+    $query_args = [
+        'post_type'      => $post_type,
+        'posts_per_page' => $posts_per_page,
+        'status'         => $post_status,
+        'paged'          => $paged,
+    ];
+
+    if (!empty($settings['orderby'])) {
+        $query_args['orderby'] = $settings['orderby'];
+    }
+
+    if (!empty($settings['order'])) {
+        $query_args['order'] = $settings['order'];
+    }
+
+    if (!empty($settings['offset'])) {
+        $query_args['offset'] = absint($settings['offset']);
+    }
+
+    if (!empty($settings['relation'])) {
+        $query_args['tax_relation'] = $settings['relation'];
+    }
+
+    if (!empty($settings['post_categories'])) {
+        $query_args['tax_query'][] = [
+            'taxonomy' => 'category',
+            'field'    => 'term_id',
+            'terms'    => $settings['post_categories'],
+        ];
+    }
+
+    if (!empty($settings['post_tags'])) {
+        $query_args['tax_query'][] = [
+            'taxonomy' => 'post_tag',
+            'field'    => 'term_id',
+            'terms'    => $settings['post_tags'],
+        ];
+    }
+
+    if (!empty($settings['date_range']) && strpos($settings['date_range'], 'to')) {
+        $date_range = explode('to', $settings['date_range']);
+        $query_args['date_query'] = [
+            [
+                'after'     => trim($date_range[0]),
+                'before'    => trim($date_range[1]),
+                'inclusive' => true,
+            ],
+        ];
+    }
+
+    if (!empty($settings['post_keyword'])) {
+        $query_args['s'] = $settings['post_keyword'];
+    }
+
+    if (!empty($settings['include'])) {
+        $included_ids = array_map('trim', explode(',', $settings['include']));
+        $query_args['post__in'] = array_unique($included_ids);
+    }
+
+    return $query_args;
+}
+
+	/**
+	 * Prepare layout content settings.
+	 *
+	 * @param array $settings The widget settings.
+	 * @return array The structured content settings.
+	 */
+	private function build_content_settings($settings) {
+		$contentSettings = [];
+	
+		$map = [
+			'show_image',
+			'show_title',
+			'show_excerpt',
+			'show_read_more',
+			'show_price',
+			'show_add_to_cart',
+			'show_rating',
+			'show_sale_badge',
+			'show_featured_badge',
+		];
+	
+		foreach ($map as $key) {
+			if (!empty($settings[$key]) && $settings[$key] === 'yes') {
+				$contentSettings[$key] = true;
+			}
+		}
+	
+		if (!empty($settings['columns'])) {
+			$contentSettings['columns'] = $settings['columns'];
+		}
+		if (!empty($settings['columns_tablet'])) {
+			$contentSettings['columns_tablet'] = $settings['columns_tablet'];
+		}
+		if (!empty($settings['columns_mobile'])) {
+			$contentSettings['columns_mobile'] = $settings['columns_mobile'];
+		}
+	
+		return $contentSettings;
+	}
+
+	/**
+	 * Get layout container and wrapper class names based on layout type.
+	 *
+	 * @param array $settings The widget settings.
+	 * @return array Associative array with 'layout_style_class' and 'layout_wrapper_class'.
+	 */
+	private function get_layout_classes(array $settings): array {
+		$columns_desktop = !empty($settings['columns']) ? $settings['columns'] : 2;
+		$layout_type = !empty($settings['layout_type']) ? $settings['layout_type'] : 'grid';
+	
+		switch ($layout_type) {
+			case 'grid':
+				$layout_style_class = ' depg-grid-container depg-grid-layout-' . $settings['grid_style'];
+				$layout_wrapper_class = 'dpg-row dpg-row-cols-' . $columns_desktop;
+				break;
+	
+			case 'list':
+				$layout_style_class = ' depg-list-container depg-list-layout-' . esc_attr($settings['list_style']);
+				$layout_wrapper_class = 'dpg-row';
+				break;
+	
+			case 'slider':
+				$layout_style_class = ' depg-slider-container slider-column-' . $columns_desktop . ' depg-slider-layout-' . esc_attr($settings['slider_style']);
+				$layout_wrapper_class = 'depg-post-slider';
+				break;
+	
+			case 'filter':
+				$layout_style_class = ' depg-filter-container filter-column-' . $columns_desktop;
+				$layout_wrapper_class = 'depg-post-filter-wrap';
+				break;
+	
+			default:
+				$layout_style_class = '';
+				$layout_wrapper_class = 'dpg-row';
+		}
+	
+		return [
+			'layout_style_class'   => $layout_style_class,
+			'layout_wrapper_class' => $layout_wrapper_class,
+		];
+	}
+	/**
 	 * Render widget output on the frontend.
 	 *
 	 * Written in PHP and used to generate the final HTML.
@@ -1963,8 +2456,6 @@ class Post_Grid_Widget extends Widget_Base
 		// Get settings.
 		$settings = $this->get_settings();
 
-		$contentSettings = [];
-
 		$columns_desktop = !empty($settings['columns']) ? $settings['columns'] : 2;
 
 		$columns_tablet = !empty($settings['columns_tablet']) ? $settings['columns_tablet'] : 1;
@@ -1975,7 +2466,7 @@ class Post_Grid_Widget extends Widget_Base
 		$slider_autoplay = !empty($settings['enable_autoplay']) && $settings['enable_autoplay'] ? true : false;
 
 
-		if (!empty(esc_attr($settings['layout_type']))) {
+		if (!empty($settings['layout_type'])) {
 
 			if ('slider' == esc_attr($settings['layout_type']) && $settings['slider_style'] == '4') {
 				$columns_desktop = 1;
@@ -1984,24 +2475,9 @@ class Post_Grid_Widget extends Widget_Base
 
 		//print_r($settings['columns']);
 
-		$layout_style_class = '';
-		$layout_wrapper_class = 'dpg-row';
-
-		if (!empty(esc_attr($settings['layout_type']))) {
-			if ('grid' == esc_attr($settings['layout_type'])) {
-				$layout_style_class = ' depg-grid-container depg-grid-layout-' . $settings['grid_style'];
-				$layout_wrapper_class = 'dpg-row dpg-row-cols-' . $columns_desktop;
-			} elseif ('list' == esc_attr($settings['layout_type'])) {
-				$layout_style_class = ' depg-list-container depg-list-layout-' . esc_attr($settings['list_style']);
-				$layout_wrapper_class = 'dpg-row';
-			} elseif ('slider' == esc_attr($settings['layout_type'])) {
-				$layout_style_class = ' depg-slider-container slider-column-' . $columns_desktop . ' depg-slider-layout-' . esc_attr($settings['slider_style']);
-				$layout_wrapper_class = 'depg-post-slider';
-			} elseif ('filter' == esc_attr($settings['layout_type'])) {
-				$layout_style_class = ' depg-filter-container filter-column-' . $columns_desktop;
-				$layout_wrapper_class = 'depg-post-filter-wrap';
-			}
-		}
+		$layout_classes = $this->get_layout_classes($settings);
+		$layout_style_class = $layout_classes['layout_style_class'];
+		$layout_wrapper_class = $layout_classes['layout_wrapper_class'];
 
 		?>
 		<div class="depg-main <?php echo esc_attr($layout_style_class); ?>">
@@ -2022,102 +2498,10 @@ class Post_Grid_Widget extends Widget_Base
 				$offset_posts = [];
 				$excluded_ids = [];
 
-				$query_args = array(
-					'post_type' => esc_attr($post_type),
-					'posts_per_page' => absint($posts_per_page),
-					'status' => esc_attr($post_status),
-					'paged' => absint($paged),
-				);
 
-				// Order by.
-				if (!empty($settings['orderby'])) {
-					$query_args['orderby'] = esc_attr($settings['orderby']);
-				}
+				$contentSettings = $this->build_content_settings($settings);
 
-				// Order .
-				if (!empty($settings['order'])) {
-					$query_args['order'] = esc_attr($settings['order']);
-				}
-
-				// Order .
-				if (!empty($settings['offset'])) {
-					$query_args['offset'] = absint($settings['offset']);
-				}
-
-				//relation
-				if (!empty($settings['relation'])) {
-					$query_args['tax_relation'] = esc_attr($settings['relation']);
-				}
-
-				//category
-				if (isset($settings['post_categories']) && !empty($settings['post_categories'])) {
-
-					$query_args['tax_query'][] = [
-						'taxonomy' => 'category',
-						'field' => 'term_id',
-						'terms' => esc_attr($settings['post_categories']),
-					];
-				}
-
-				//Tags
-				if (isset($settings['post_tags']) && !empty($settings['post_tags'])) {
-
-					$query_args['tax_query'][] = [
-						'taxonomy' => 'post_tag',
-						'field' => 'term_id',
-						'terms' => esc_attr($settings['post_tags']),
-					];
-				}
-
-				// Date query.
-				if (isset($settings['date_range'])) {
-					if (strpos($settings['date_range'], 'to')) {
-						$date_range = explode('to', $settings['date_range']);
-						$query_args['date_query'] = [
-							[
-								'after' => trim($date_range[0]),
-								'before' => trim($date_range[1]),
-								'inclusive' => true,
-							],
-						];
-					}
-				}
-
-				//keyword
-				if (isset($settings['post_keyword']) && !empty($settings['post_keyword'])) {
-					$query_args['s'] = $settings['post_keyword'];
-				}
-
-				if ($settings['include']) {
-					$included_ids = explode(',', $settings['include']);
-					$included_ids = array_map('trim', $included_ids);
-					$query_args['post__in'] = array_unique($included_ids);
-				}
-
-				//Settings
-				if (!empty($settings['show_image']) and $settings['show_image'] == 'yes') {
-					$contentSettings['show_image'] = true;
-				}
-				if (!empty($settings['show_title']) and $settings['show_title'] == 'yes') {
-					$contentSettings['show_title'] = true;
-				}
-				if (!empty($settings['show_excerpt'] and $settings['show_excerpt'] == 'yes')) {
-					$contentSettings['show_excerpt'] = true;
-				}
-				if (!empty($settings['show_read_more'] and $settings['show_read_more'] == 'yes')) {
-					$contentSettings['show_read_more'] = true;
-				}
-
-				if (!empty($settings['columns'])) {
-					$contentSettings['columns'] = $settings['columns'];
-				}
-				if (!empty($settings['columns_tablet'])) {
-					$contentSettings['columns_tablet'] = $settings['columns_tablet'];
-				}
-				if (!empty($settings['columns_mobile'])) {
-					$contentSettings['columns_mobile'] = $settings['columns_mobile'];
-				}
-
+				$query_args = $this->build_query_args($settings);
 				
 
 				$depg_get_all_posts = new \WP_Query($query_args);
@@ -2125,49 +2509,23 @@ class Post_Grid_Widget extends Widget_Base
 				if ($depg_get_all_posts->have_posts()):
 
 	
-					// Define allowed layout types for security
-					$allowed_layouts = ['grid', 'list', 'slider', 'filter'];
-
-					// Validate and sanitize layout type
-					$layout_type = isset($settings['layout_type']) ? sanitize_key($settings['layout_type']) : '';
-
-					if (in_array($layout_type, $allowed_layouts, true)) {
-						// Define base layouts directory
-						$basePath = realpath(__DIR__ . '/layouts');
-
-						// Construct the full path securely
-						$path = realpath($basePath . '/' . $layout_type);
-
-						// Validate that $path is within the base layouts directory
-						if ($path && strpos($path, $basePath) === 0 && is_dir($path)) {
-							// Ensure the path ends with a slash for consistency
-							$path = trailingslashit($path);
-
-							// Construct the style key dynamically
-							$style_key = "{$layout_type}_style";
-
-							if (!empty($settings[$style_key])) {
-								// Sanitize style value
-								$layout_style = sanitize_key($settings[$style_key]);
-
-								// Generate the template file name safely
-								$templateName = sanitize_file_name("{$layout_type}-layout-{$layout_style}.php");
-
-								// Ensure the template file exists and is within the allowed directory
-								$template_path = realpath($path . $templateName);
-
-								if ($template_path && strpos($template_path, $path) === 0 && file_exists($template_path)) {
-									include $template_path;
-								} else {
-									error_log("Security Warning: Invalid template inclusion attempt - " . esc_html($templateName));
-								}
-							}
-						} else {
-							error_log("Security Warning: Invalid layout path attempted - " . esc_html($layout_type));
-						}
-					} else {
-						error_log("Security Warning: Unauthorized layout type - " . esc_html($layout_type));
-					}
+				$layout_type = isset($settings['layout_type']) ? sanitize_key($settings['layout_type']) : '';
+				$style_key = "{$layout_type}_style";
+				$layout_style = isset($settings[$style_key]) ? $settings[$style_key] : '1';
+				$template_path = Layout_Loader::get_template_path($layout_type, $layout_style, $post_type);
+				
+				if ($template_path) {
+					$layout_data = [
+						'query'           => $depg_get_all_posts,
+						'settings'        => $settings,
+						'contentSettings' => $contentSettings,
+						'widget'          => $this,
+					];
+					//echo $template_path;
+					require $template_path;
+				} else {
+				    error_log("Invalid template path: $layout_type / $layout_style / $post_type");
+				}
 
 				endif;
 

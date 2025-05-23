@@ -424,18 +424,8 @@ public static function getOrderBy() {
 	 * @return string[]|\WP_Post_Type[]
 	 */
 	public static function get_post_types() {
-		// $post_types = get_post_types(
-		// 	[
-		// 		'public'            => true,
-		// 		'show_in_nav_menus' => true,
-		// 	],
-		// 	'objects'
-		// );
-		// $post_types = wp_list_pluck( $post_types, 'label', 'name' );
 
-        // return $post_types;
-
-		return [ 'post' => 'Post', 'page' => 'Page' ];
+		return [ 'post' => 'Post', 'page' => 'Page', 'product' => 'Product' ];
 		
 	}
 

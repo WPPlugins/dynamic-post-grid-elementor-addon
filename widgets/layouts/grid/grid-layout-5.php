@@ -33,7 +33,6 @@ while ( $depg_get_all_posts->have_posts() ) :
                     <a href="<?php echo esc_url( get_term_link( $categories[0]->term_id ) );?>"><?php echo esc_html( $categories[0]->name );?></a>
                 </div>
             </div>
-           
         </article>
 
         <?php

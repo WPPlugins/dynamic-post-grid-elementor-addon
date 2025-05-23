@@ -1,5 +1,9 @@
 <?php 
 use DEPG\Helper;
+/** @var WP_Query $query */
+/** @var array $settings */
+/** @var array $contentSettings */
+extract( $layout_data );
 
 if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 

@@ -1,18 +1,19 @@
 === Dynamic Post Grid Elementor Addon ===
 Contributors: maidulcu,dynamicweblab
-Tags: post grid, blog post grid, post grid for elementor, elementor addons, post grids
+Tags: elementor post grid, post grid for WooCommerce, custom post grid layouts, blog and product slider, dynamic content addon
 Requires at least: 5.0
 Tested up to: 6.7.2
-Stable tag: 1.2.1
+Stable tag: 1.2.2
 Requires PHP: 5.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Post Grid Elementor Addon offers various options such as grid, list & slider. Create any kind of News, Magazine, and Blogging sites.
+Post Grid Elementor Addon provides flexible layout options including grid, list, and slider styles—perfect for News, Magazine, Blog, and WooCommerce product showcase sites.
 
 == Description ==
 
 Dynamic Post Grid Plugin is user-friendly and can be used as an Elementor Add-on. This Post Grid Plugin allows you to create 3 different styles: **Grid, List, and Slider** view effortlessly.
+It now supports WooCommerce product grids with price, rating, badges, and add-to-cart functionality.
 
 [Grid Demo](https://dynamicweblab.com/demo/plugins/post-grid-demo/") | [List Demo](https://dynamicweblab.com/demo/plugins/post-list-demo/) | [Slider Demo](https://dynamicweblab.com/demo/plugins/post-slider-demo/)
 
@@ -22,13 +23,11 @@ https://www.youtube.com/watch?v=S0aYj4m4wc0
 
 🏆 **Dynamic Post Grid Elementor Add-on** 🏆
 
-Dynamic Post Grid Elementor Add-on is a powerful plugin designed to enhance the functionality of the Elementor page builder. With its intuitive interface and robust features, this widget empowers users to create dynamic and visually stunning post grids effortlessly.
-The addon for Elementor provides a sophisticated and versatile interface for presenting your blog posts and content.
+Dynamic Post Grid Elementor Add-on is a powerful and flexible plugin built to enhance your Elementor-powered website. Whether you’re showcasing blog posts, custom post types, or WooCommerce products, this add-on provides the tools you need to create beautifully styled grids, lists, and sliders — no coding required.
 
-Designed with both beginners and professional developers in mind, this addon requires no coding knowledge, yet offers a fully customizable experience for a truly professional web design. Elevate your blogging site with this next-generation blogging architect, which is structured to capture more traffic and boost your website's performance.
+With an intuitive interface and performance-optimized codebase, the plugin is perfect for bloggers, developers, and online store owners alike. Easily display recent articles, feature specific post categories, or highlight your best-selling products with pricing, ratings, and add-to-cart buttons.
 
-Developed using the highest standards for WordPress, the Dynamic Post Grid add-on is fully compatible with the latest versions of PHP, CSS, JavaScript, HTML5, and the WordPress core. Rather than slowing down your website, this plugin serves as an intelligent tool that boosts your online presence.</br>
-
+Engineered to the latest WordPress and WooCommerce standards, the Dynamic Post Grid add-on is fully responsive, lightweight, and compatible with PHP 8+, HTML5, CSS3, and JavaScript best practices. Whether you’re building a magazine, portfolio, blog, or eCommerce site, this plugin adapts to your content strategy and layout needs — all within the Elementor interface.
 
 🏆 **Dynamic Post Grid Layout Styles** 🏆
 
@@ -44,6 +43,7 @@ This powerful plugin puts you in control of your content curation. Fetch any pos
 * **Instant Results, Every Time:** This focuses on the benefit of speed (getting what you need quickly).
 * **Made for Page Builder:** Display any post types to page builder easily. Smart Post Show is made to work with Page Builders like Elementor page builder.
 * **Your Content, Optimized for Every Screen:** This positions responsiveness as a key feature of the plugin.
+* **WooCommerce Support:** Display your products in Grid, List, or Slider layouts with built-in WooCommerce data like price, rating, and cart button.
 
 
 == Installation ==
@@ -74,6 +74,14 @@ It comes with 3 layouts.
 3. Slider Layout 1
 
 == Changelog ==
+
+= 1.2.2 =
+* [Feature] Added WooCommerce product grid support with layout template.
+* [Feature] Converted all post grid layouts to support product layouts conditionally.
+* [Performance] CSS improvements for better rendering.
+
+= 1.2.1 =
+* [Security] Update layout code for security
 
 = 1.2.0 =
 * [Security] Update layout code for security

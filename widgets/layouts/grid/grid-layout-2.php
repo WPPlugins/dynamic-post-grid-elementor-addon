@@ -5,8 +5,8 @@ if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 
 while ( $depg_get_all_posts->have_posts() ) :
 
-    $depg_get_all_posts->the_post(); ?>
-
+    $depg_get_all_posts->the_post(); 
+    ?>
         <article id="depg-post-<?php echo esc_attr($depg_get_all_posts->post->ID); ?>" <?php post_class(Helper::get_layout_class( $columns_desktop, $columns_tablet, $columns_mobile ).' mb-5'); ?>>
          
             <div class="post-grid-inner">
@@ -20,11 +20,10 @@ while ( $depg_get_all_posts->have_posts() ) :
                     <?php $this->render_readmore('read-more-btn-outline'); ?>
                 </div>
 
-                </div><!-- .post-grid-inner -->
+            </div><!-- .post-grid-inner -->
            
         </article>
-
-        <?php
+    <?php
 
 endwhile; 
 
