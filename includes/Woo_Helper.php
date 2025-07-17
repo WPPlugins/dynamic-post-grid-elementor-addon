@@ -161,4 +161,34 @@ class Woo_Helper {
 
         return $output;
     }
+
+
+    public static function custom_loop_add_to_cart_icon( $button, $product ) {
+        if ( ! $product || ! $product->is_purchasable() || ! $product->is_in_stock() ) {
+            $button_text = $product->add_to_cart_text();
+            return '<a href="' . esc_url( get_permalink( $product->get_id() ) ) . '" class="button product_type_' . esc_attr( $product->get_type() ) . '">
+                <span class="woocommerce-button-text">' . esc_html( $button_text ) . '</span> <i class="fa-solid fa-eye"></i>
+            </a>';
+        }
+
+        $product_id = $product->get_id();
+        $url        = esc_url( $product->add_to_cart_url() );
+        $name       = esc_html( $product->get_name() );
+        $sku        = esc_attr( $product->get_sku() );
+        $classes    = implode( ' ', array_filter([
+            'button',
+            'product_type_' . $product->get_type(),
+            $product->is_in_stock() ? 'add_to_cart_button' : '',
+            $product->supports( 'ajax_add_to_cart' ) ? 'ajax_add_to_cart' : '',
+        ]) );
+        
+        $button_text = $product->add_to_cart_text();
+
+        return '
+                <a href="' . $url . '" data-quantity="1" class="' . esc_attr($classes) . '" data-product_id="' . $product_id . '" data-product_sku="' . $sku . '" rel="nofollow" data-success_message="&ldquo;' . $name . '&rdquo; has been added to your cart">
+                    <span class="woocommerce-button-text">' . esc_html($button_text) . '</span> <i class="fa-solid fa-cart-shopping"></i>
+                </a>';
+    }
+
+
 }

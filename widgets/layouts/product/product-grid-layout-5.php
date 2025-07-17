@@ -18,13 +18,13 @@ while ( $query->have_posts() ) : $query->the_post();
                 <div class="depg-thumbnail-overlay"></div>
                 <div class="dpg-product-thumbnail post-grid-thumbnail">
                     <a href="<?php the_permalink(); ?>">
-                        <?php echo $product->get_image( 'woocommerce_thumbnail', [ 'loading' => 'lazy' ] ); ?>
+                        <?php echo wp_kses_post($product->get_image( 'woocommerce_thumbnail', [ 'loading' => 'lazy' ])); ?>
                     </a>
                 </div>
                 <div class="depg-title-wrap">
                     <?php if ( ! empty( $settings['show_price'] ) ) : ?>
                         <div class="dpg-product-price">
-                            <?php echo Woo_Helper::get_price_html( $product ); ?>
+                            <?php echo wp_kses_post(Woo_Helper::get_price_html($product)); ?>
                         </div>
                     <?php endif; ?>
                     <?php $this->render_title(); ?>
@@ -42,7 +42,7 @@ while ( $query->have_posts() ) : $query->the_post();
                 </div>
 
                 <div class="degp-term-meta">
-                    <?php echo Woo_Helper::display_product_categories( $terms ); ?>
+                    <?php echo wp_kses_post(Woo_Helper::display_product_categories($terms)); ?>
                 </div>
             </div>
         </article>

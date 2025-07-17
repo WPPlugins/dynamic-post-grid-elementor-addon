@@ -19,11 +19,11 @@ while ( $query->have_posts() ) : $query->the_post();
                 <div class="post-grid-inner-style-<?php echo esc_attr($settings['grid_style']) ?>">
                     <div class="post-grid-thumbnail" <?php Helper::markup(array("context" => "image")) ?>>
                         <a href="<?php the_permalink(); ?>">
-                            <?php echo $product->get_image( 'woocommerce_thumbnail', [ 'loading' => 'lazy' ] ); ?>
+                            <?php echo wp_kses_post($product->get_image( 'woocommerce_thumbnail', [ 'loading' => 'lazy' ] )); ?>
                         </a>
                     </div>
                     <div class="post-grid-title-meta-wraper">
-                        <?php echo Woo_Helper::display_product_categories( $terms ); ?>
+                        <?php echo wp_kses_post(Woo_Helper::display_product_categories( $terms )); ?>
                     </div>
                     <div class="post-grid-text-wrap">
                         <h3 class="dpg-product-title dwl-post-title">
@@ -31,18 +31,18 @@ while ( $query->have_posts() ) : $query->the_post();
                         </h3>
                         <?php if ( ! empty( $settings['show_price'] ) ) : ?>
                             <div class="dpg-product-price">
-                                <?php echo Woo_Helper::get_price_html( $product ); ?>
+                                <?php echo wp_kses_post(Woo_Helper::get_price_html( $product )); ?>
                             </div>
                         <?php endif; ?>
                         <div class="depg-product-sub-content-wrap">
                             <?php if ( !empty( $settings['show_rating'] ) ) : ?>
                                 <div class="dpg-product-rating">
-                                    <?php echo Woo_Helper::get_rating_star_icon_html( $product ); ?>
+                                    <?php echo wp_kses_post(Woo_Helper::get_rating_star_icon_html( $product )); ?>
                                 </div>
                             <?php endif; ?>
                             <?php if ( ! empty( $settings['show_excerpt'] ) ) : ?>
                                 <div class="dpg-product-short-description post-grid-excerpt">
-                                    <?php echo apply_filters( 'woocommerce_short_description', $product->get_short_description() ); ?>
+                                    <?php echo wp_kses_post(apply_filters( 'woocommerce_short_description', $product->get_short_description())); ?>
                                 </div>
                             <?php endif; ?>
                         </div>

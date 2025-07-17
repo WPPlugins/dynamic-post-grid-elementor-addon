@@ -20,7 +20,7 @@ while ( $query->have_posts() ) : $query->the_post();
             <div class="dpg-product-badges">
                 <?php
                 if ( ! empty( $contentSettings['show_sale_badge'] ) ) {
-                    echo Woo_Helper::get_sale_badge( $product );
+                    echo wp_kses_post(Woo_Helper::get_sale_badge($product));
                 }
                 if ( ! empty( $contentSettings['show_featured_badge'] ) && Woo_Helper::is_featured( $product ) ) {
                     echo '<span class="dpg-badge dpg-featured-badge">' . esc_html__( 'Featured', 'dynamic-post-grid-elementor-addon' ) . '</span>';
@@ -30,7 +30,7 @@ while ( $query->have_posts() ) : $query->the_post();
         <?php endif; ?>
         <div class="dpg-product-thumbnail post-grid-thumbnail">
             <a href="<?php the_permalink(); ?>">
-                <?php echo $product->get_image( 'woocommerce_thumbnail', [ 'loading' => 'lazy' ] ); ?>
+                <?php echo wp_kses_post($product->get_image( 'woocommerce_thumbnail', [ 'loading' => 'lazy' ])); ?>
             </a>
         </div>
 
@@ -38,7 +38,7 @@ while ( $query->have_posts() ) : $query->the_post();
             
             <?php if ( ! empty( $settings['show_price'] ) ) : ?>
                 <div class="dpg-product-price">
-                    <?php echo Woo_Helper::get_price_html( $product ); ?>
+                    <?php echo wp_kses_post(Woo_Helper::get_price_html( $product )); ?>
                 </div>
             <?php endif; ?>
 
@@ -46,7 +46,7 @@ while ( $query->have_posts() ) : $query->the_post();
 
             <?php if (!empty( $settings['show_excerpt']) && !empty($product->get_short_description())) : ?>
                 <div class="dpg-product-short-description post-grid-excerpt">
-                    <?php echo apply_filters( 'woocommerce_short_description', $product->get_short_description() ); ?>
+                    <?php echo wp_kses_post(apply_filters( 'woocommerce_short_description', $product->get_short_description())); ?>
                 </div>
             <?php endif; ?>
 
@@ -58,7 +58,7 @@ while ( $query->have_posts() ) : $query->the_post();
 
             <?php if ( ! empty( $settings['show_rating'] ) && !empty(Woo_Helper::get_rating_star_icon_html( $product )) ) : ?>
                 <div class="dpg-product-rating">
-                    <?php echo Woo_Helper::get_rating_star_icon_html( $product ); ?>
+                    <?php echo wp_kses_post(Woo_Helper::get_rating_star_icon_html( $product )); ?>
                 </div>
             <?php endif; ?>
 

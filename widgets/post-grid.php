@@ -936,7 +936,9 @@ class Post_Grid_Widget extends Widget_Base
 				'type' => Controls_Manager::SELECT2,
 				'multiple' => true,
 				'options' => $this->get_all_taxonomy(),
-
+				'condition' => [
+					'post_type' => 'post',
+				]
 			]
 		);
 
@@ -949,7 +951,39 @@ class Post_Grid_Widget extends Widget_Base
 				'type' => Controls_Manager::SELECT2,
 				'multiple' => true,
 				'options' => $this->get_all_taxonomy('post_tag'),
+				'condition' => [
+					'post_type' => 'post',
+				]
+			]
+		);
 
+		// product categories
+		$this->add_control(
+			'product_categories',
+			[
+				'label' => __('Categories', 'dynamic-post-grid-elementor-addon'),
+				'label_block' => true,
+				'type' => Controls_Manager::SELECT2,
+				'multiple' => true,
+				'options' => $this->get_all_taxonomy("product_cat"),
+				'condition' => [
+					'post_type' => 'product'
+				]
+			]
+		);
+
+		// product Tags
+		$this->add_control(
+			'product_tags',
+			[
+				'label' => __('Tags', 'dynamic-post-grid-elementor-addon'),
+				'label_block' => true,
+				'type' => Controls_Manager::SELECT2,
+				'multiple' => true,
+				'options' => $this->get_all_taxonomy("product_tag"),
+				'condition' => [
+					'post_type' => 'product'
+				]
 			]
 		);
 
@@ -2298,15 +2332,25 @@ class Post_Grid_Widget extends Widget_Base
 private function build_query_args($settings) {
     $post_type = !empty($settings['post_type']) ? $settings['post_type'] : 'post';
     $posts_per_page = !empty($settings['per_page']) ? absint($settings['per_page']) : get_option('posts_per_page');
-    $post_status = !empty($settings['status']) ? $settings['status'] : 'publish';
+    // $post_status = !empty($settings['status']) ? $settings['status'] : 'publish';
+
     $paged = get_query_var('paged') ? absint(get_query_var('paged')) : 1;
 
     $query_args = [
         'post_type'      => $post_type,
         'posts_per_page' => $posts_per_page,
-        'status'         => $post_status,
+        // 'status'         => $post_status,
         'paged'          => $paged,
     ];
+
+
+	 // Support multiple post statuses
+    if (!empty($settings['status'])) {
+        $statuses = is_array($settings['status']) ? $settings['status'] : array_map('trim', explode(',', $settings['status']));
+        $query_args['post_status'] = $statuses;
+    } else {
+        $query_args['post_status'] = 'publish';
+    }
 
     if (!empty($settings['orderby'])) {
         $query_args['orderby'] = $settings['orderby'];
@@ -2331,6 +2375,7 @@ private function build_query_args($settings) {
             'terms'    => $settings['post_categories'],
         ];
     }
+	
 
     if (!empty($settings['post_tags'])) {
         $query_args['tax_query'][] = [
@@ -2339,6 +2384,24 @@ private function build_query_args($settings) {
             'terms'    => $settings['post_tags'],
         ];
     }
+
+	if (!empty($settings['product_categories'])) {
+		$query_args['tax_query'][] = [
+			'taxonomy' => 'product_cat',
+			'field'    => 'term_id',
+			'terms'    => $settings['product_categories'],
+		];
+	}
+
+	if (!empty($settings['product_tags'])) {
+		$query_args['tax_query'][] = [
+			'taxonomy' => 'product_tag',
+			'field'    => 'term_id',
+			'terms'    => $settings['product_tags'],
+		];
+	}
+
+
 
     if (!empty($settings['date_range']) && strpos($settings['date_range'], 'to')) {
         $date_range = explode('to', $settings['date_range']);

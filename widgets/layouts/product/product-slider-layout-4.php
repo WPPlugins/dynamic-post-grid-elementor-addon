@@ -26,27 +26,27 @@ while ( $query->have_posts() ) : $query->the_post();
                         
                         <?php $this->render_title(); ?>
 
-                        <?php if ( !empty( $settings['show_price'] ) && !empty(Woo_Helper::get_price_html( $product )) ) : ?>
+                        <?php if ( !empty( $settings['show_price'] ) && !empty(Woo_Helper::get_price_html($product))) : ?>
                             <div class="dpg-product-price">
-                                <?php echo Woo_Helper::get_price_html( $product ); ?>
+                                <?php echo wp_kses_post(Woo_Helper::get_price_html($product)); ?>
                             </div>
                         <?php endif; ?>
 
                         <?php if ( !empty( $settings['show_rating'] ) && !empty(Woo_Helper::get_rating_star_icon_html( $product )) ) : ?>
                             <div class="dpg-product-rating">
-                                <?php echo Woo_Helper::get_rating_star_icon_html( $product ); ?>
+                                <?php echo wp_kses_post(Woo_Helper::get_rating_star_icon_html($product)); ?>
                             </div>
                         <?php endif; ?>
 
                         <?php if ( !empty( $settings['show_excerpt'] ) ) : ?>
                             <div class="dpg-product-short-description">
-                                <?php echo apply_filters( 'woocommerce_short_description', $product->get_description() ); ?>
+                                <?php echo wp_kses_post(apply_filters( 'woocommerce_short_description', $product->get_description())); ?>
                             </div>
                         <?php endif; ?>
 
                         <?php if ( !empty( $contentSettings['show_stock_status'] ) ) : ?>
                             <div class="dpg-stock-status <?php echo $product->is_in_stock() ? 'in-stock' : 'out-of-stock'; ?>">
-                                <?php echo $product->is_in_stock() ? esc_html__( 'In stock', 'dynamic-post-grid-elementor-addon' ) : esc_html__( 'Out of stock', 'dynamic-post-grid-elementor-addon' ); ?>
+                                <?php echo wp_kses_post($product->is_in_stock() ? esc_html__( 'In stock', 'dynamic-post-grid-elementor-addon' ) : esc_html__( 'Out of stock', 'dynamic-post-grid-elementor-addon' )); ?>
                             </div>
                         <?php endif; ?>
 

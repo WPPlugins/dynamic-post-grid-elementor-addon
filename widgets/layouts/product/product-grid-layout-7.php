@@ -17,7 +17,7 @@ while ( $query->have_posts() ) : $query->the_post();
             <div class="depg-thubnail-wrap">
                 <div class="dpg-product-thumbnail">
                     <a href="<?php the_permalink(); ?>">
-                        <?php echo $product->get_image( 'woocommerce_thumbnail', [ 'loading' => 'lazy' ] ); ?>
+                        <?php echo wp_kses_post($product->get_image( 'woocommerce_thumbnail', [ 'loading' => 'lazy' ])); ?>
                     </a>
                 </div>
                 <div class="depg-title-wrap">
@@ -40,7 +40,7 @@ while ( $query->have_posts() ) : $query->the_post();
                         <div class="dpg-product-badges">
                             <?php
                             if ( ! empty( $contentSettings['show_sale_badge'] ) ) {
-                                echo Woo_Helper::get_sale_badge( $product );
+                                echo wp_kses_post(Woo_Helper::get_sale_badge( $product ));
                             }
                             if ( ! empty( $contentSettings['show_featured_badge'] ) && Woo_Helper::is_featured( $product ) ) {
                                 echo '<span class="dpg-badge dpg-featured-badge">' . esc_html__( 'Featured', 'dynamic-post-grid-elementor-addon' ) . '</span>';
@@ -53,12 +53,12 @@ while ( $query->have_posts() ) : $query->the_post();
                     </h3>
                     <?php if ( ! empty( $settings['show_price'] ) ) : ?>
                         <div class="dpg-product-price">
-                            <?php echo Woo_Helper::get_price_html( $product ); ?>
+                            <?php echo wp_kses_post(Woo_Helper::get_price_html( $product )); ?>
                         </div>
                     <?php endif; ?>
                     <?php if ( ! empty( $settings['show_excerpt'] ) ) : ?>
                         <div class="dpg-product-short-description post-grid-excerpt">
-                            <?php echo apply_filters( 'woocommerce_short_description', $product->get_short_description() ); ?>
+                            <?php echo wp_kses_post(apply_filters( 'woocommerce_short_description', $product->get_short_description())); ?>
                         </div>
                     <?php endif; ?>
                     <?php if ( ! empty( $settings['show_add_to_cart'] ) ) : ?>

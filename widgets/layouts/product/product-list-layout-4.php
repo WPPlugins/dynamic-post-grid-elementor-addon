@@ -20,7 +20,7 @@
                     <div class="post-list-image-wrap">
                         <?php $this->render_thumbnail(); ?>
                         <div class="post-grid-title-meta-wraper">
-                            <?php echo Woo_Helper::display_product_categories( $terms ); ?>
+                            <?php echo wp_kses_post(Woo_Helper::display_product_categories( $terms )); ?>
                         </div>
                     </div>
 
@@ -28,13 +28,13 @@
                         <?php $this->render_title(); ?>
                         <?php if ( ! empty( $settings['show_price'] ) ) : ?>
                             <div class="dpg-product-price">
-                                <?php echo Woo_Helper::get_price_html( $product ); ?>
+                                <?php echo wp_kses_post(Woo_Helper::get_price_html( $product )); ?>
                             </div>
                         <?php endif; ?>
     
                         <?php if (!empty( $settings['show_excerpt']) && !empty($product->get_short_description())) : ?>
                             <div class="dpg-product-short-description post-grid-excerpt">
-                                <?php echo apply_filters( 'woocommerce_short_description', $product->get_short_description() ); ?>
+                                <?php echo wp_kses_post(apply_filters( 'woocommerce_short_description', $product->get_short_description())); ?>
                             </div>
                         <?php endif; ?>
                         

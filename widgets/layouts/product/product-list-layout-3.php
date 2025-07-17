@@ -31,11 +31,11 @@ while ( $query->have_posts() ) : $query->the_post();
                 <div class="dpg-col-sm-7">
                     <div class="post-grid-text-wrap">
                         <div class="post-grid-title-meta-wraper">
-                            <?php echo Woo_Helper::display_product_categories( $terms ); ?>
+                            <?php echo wp_kses_post(Woo_Helper::display_product_categories($terms)); ?>
                         </div>
                         <?php if ( !empty( $settings['show_price'] ) && !empty(Woo_Helper::get_price_html( $product )) ) : ?>
                             <div class="dpg-product-price">
-                                <?php echo Woo_Helper::get_price_html( $product ); ?>
+                                <?php echo wp_kses_post(Woo_Helper::get_price_html($product)); ?>
                             </div>
                         <?php endif; ?>
                         <?php $this->render_title(); ?>
