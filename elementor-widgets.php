@@ -49,10 +49,8 @@ class Post_Grid_Main {
 
 	public function widget_styles() {
 
-		wp_register_style( 'depg-slick-style' , plugins_url( '/assets/vendors/slick/slick.css', __FILE__ ), array(), '1.8.0' );		
 		wp_register_style( 'depg-slick-style' , plugins_url( '/assets/vendors/slick/slick.css', __FILE__ ), array(), '1.8.0' );
 		wp_register_style( 'depg-slick-theme' , plugins_url( '/assets/vendors/slick/slick-theme.css', __FILE__ ), array(), '1.8.0' );		
-		wp_register_style( 'depg-slick-style' , plugins_url( '/assets/vendors/slick/slick-theme.css', __FILE__ ), array(), '1.8.0' );
 		wp_register_style( 'depg-grid' , plugins_url( '/assets/css/dwl-grid.css', __FILE__ ), array(), DPGEA_VERSION );
 		wp_register_style( 'depg-fontawesome' , plugins_url( '/font/fontawesome/css/all.min.css', __FILE__ ), array(), '6.5.1' );
 		wp_register_style( 'depg-main' , plugins_url( '/assets/css/main.css', __FILE__ ), array(), DPGEA_VERSION );

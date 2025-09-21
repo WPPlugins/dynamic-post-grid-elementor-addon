@@ -3,7 +3,7 @@ Contributors: maidulcu
 Tags: elementor post grid, post grid for WooCommerce, custom post grid layouts, blog and product slider, dynamic content addon
 Requires at least: 5.0
 Tested up to: 6.7.2
-Stable tag: 1.2.5
+Stable tag: 1.2.6
 Requires PHP: 5.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -78,6 +78,12 @@ It comes with 3 layouts.
 3. Slider Layout 1
 
 == Changelog ==
+
+= 1.2.6 =
+* [Fix] Restore Slick core stylesheet registration to prevent missing slider styles.
+* [Fix] Respect taxonomy relation setting and harden term markup escaping.
+* [Fix] Correct category metadata and author/date links across grid layouts.
+* [Fix] Contain WooCommerce add-to-cart filter within widget lifecycle.
 
 = 1.2.5 =
 * [Feature] Bug fix: Add to Cart button Icon overwrite fix.

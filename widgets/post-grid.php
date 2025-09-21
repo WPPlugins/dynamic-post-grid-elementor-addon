@@ -2376,70 +2376,77 @@ private function build_query_args($settings) {
 
     $paged = get_query_var('paged') ? absint(get_query_var('paged')) : 1;
 
-    $query_args = [
-        'post_type'      => $post_type,
-        'posts_per_page' => $posts_per_page,
-        // 'status'         => $post_status,
-        'paged'          => $paged,
-    ];
+	    $query_args = [
+	        'post_type'      => $post_type,
+	        'posts_per_page' => $posts_per_page,
+	        // 'status'         => $post_status,
+	        'paged'          => $paged,
+	    ];
 
 
-	 // Support multiple post statuses
-    if (!empty($settings['status'])) {
-        $statuses = is_array($settings['status']) ? $settings['status'] : array_map('trim', explode(',', $settings['status']));
-        $query_args['post_status'] = $statuses;
-    } else {
-        $query_args['post_status'] = 'publish';
-    }
+		 // Support multiple post statuses
+	    if (!empty($settings['status'])) {
+	        $statuses = is_array($settings['status']) ? $settings['status'] : array_map('trim', explode(',', $settings['status']));
+	        $query_args['post_status'] = $statuses;
+	    } else {
+	        $query_args['post_status'] = 'publish';
+	    }
 
-    if (!empty($settings['orderby'])) {
-        $query_args['orderby'] = $settings['orderby'];
-    }
+	    if (!empty($settings['orderby'])) {
+	        $query_args['orderby'] = $settings['orderby'];
+	    }
 
-    if (!empty($settings['order'])) {
-        $query_args['order'] = $settings['order'];
-    }
+	    if (!empty($settings['order'])) {
+	        $query_args['order'] = $settings['order'];
+	    }
 
-    if (!empty($settings['offset'])) {
-        $query_args['offset'] = absint($settings['offset']);
-    }
+	    if (!empty($settings['offset'])) {
+	        $query_args['offset'] = absint($settings['offset']);
+	    }
 
-    if (!empty($settings['relation'])) {
-        $query_args['tax_relation'] = $settings['relation'];
-    }
+	    $tax_query = [];
+	    $tax_relation = 'OR';
+	    if (!empty($settings['relation']) && in_array($settings['relation'], ['AND', 'OR'], true)) {
+	        $tax_relation = $settings['relation'];
+	    }
 
-    if (!empty($settings['post_categories'])) {
-        $query_args['tax_query'][] = [
-            'taxonomy' => 'category',
-            'field'    => 'term_id',
-            'terms'    => $settings['post_categories'],
-        ];
-    }
-	
+	    if (!empty($settings['post_categories'])) {
+	        $tax_query[] = [
+	            'taxonomy' => 'category',
+	            'field'    => 'term_id',
+	            'terms'    => $settings['post_categories'],
+	        ];
+	    }
+		
 
-    if (!empty($settings['post_tags'])) {
-        $query_args['tax_query'][] = [
-            'taxonomy' => 'post_tag',
-            'field'    => 'term_id',
-            'terms'    => $settings['post_tags'],
-        ];
-    }
+	    if (!empty($settings['post_tags'])) {
+	        $tax_query[] = [
+	            'taxonomy' => 'post_tag',
+	            'field'    => 'term_id',
+	            'terms'    => $settings['post_tags'],
+	        ];
+	    }
 
-	if (!empty($settings['product_categories'])) {
-		$query_args['tax_query'][] = [
-			'taxonomy' => 'product_cat',
-			'field'    => 'term_id',
-			'terms'    => $settings['product_categories'],
-		];
-	}
+		if (!empty($settings['product_categories'])) {
+			$tax_query[] = [
+				'taxonomy' => 'product_cat',
+				'field'    => 'term_id',
+				'terms'    => $settings['product_categories'],
+			];
+		}
 
-	if (!empty($settings['product_tags'])) {
-		$query_args['tax_query'][] = [
-			'taxonomy' => 'product_tag',
-			'field'    => 'term_id',
-			'terms'    => $settings['product_tags'],
-		];
-	}
+		if (!empty($settings['product_tags'])) {
+			$tax_query[] = [
+				'taxonomy' => 'product_tag',
+				'field'    => 'term_id',
+				'terms'    => $settings['product_tags'],
+			];
+		}
+
+		if (!empty($tax_query)) {
+			$tax_query['relation'] = $tax_relation;
+			$query_args['tax_query'] = $tax_query;
+		}
 
 
 
@@ -2863,19 +2870,31 @@ private function build_query_args($settings) {
 
 		$get_the_terms = get_the_terms($post_id, $term);
 
-		if (!is_array($get_the_terms)) {
+		if (!is_array($get_the_terms) || is_wp_error($get_the_terms)) {
 			return false;
 		}
 
 		$terms = array_slice($get_the_terms, 0, $term_to_show);
+		$links = [];
 
-		$terms_html = '<div class="degp-term-meta">';
-		foreach ($terms as $term) {
-			$terms_html .= '<a href="' . get_term_link($term->term_id) . '">' . esc_html($term->name) . '</a>';
+		foreach ($terms as $term_item) {
+			$term_link = get_term_link($term_item);
+			if (is_wp_error($term_link)) {
+				continue;
+			}
+
+			$links[] = sprintf(
+				'<a href="%s">%s</a>',
+				esc_url($term_link),
+				esc_html($term_item->name)
+			);
 		}
-		$terms_html .= '</div>';
 
-		echo wp_kses_post($terms_html);
+		if (empty($links)) {
+			return false;
+		}
+
+		printf('<div class="degp-term-meta">%s</div>', implode('', $links));
 
 	}
 

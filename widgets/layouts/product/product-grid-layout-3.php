@@ -11,11 +11,17 @@ while ( $query->have_posts() ) : $query->the_post();
     if ( ! $product || ! is_a( $product, 'WC_Product' ) ) {
         continue;
     }
-    add_filter( 'woocommerce_loop_add_to_cart_link', [ Woo_Helper::class, 'custom_loop_add_to_cart_icon' ], 10, 2 );
-    Woo_Helper::$current_settings = [
-        'view_product_icon' => isset( $settings['view_product_icon'] ) ? $settings['view_product_icon'] : '',
-        'add_to_cart_icon'  => isset( $settings['add_to_cart_icon'] ) ? $settings['add_to_cart_icon'] : '',
-    ];
+    Woo_Helper::$current_settings = [];
+    $customize_add_to_cart = ! empty( $settings['show_add_to_cart'] ) && 'yes' === $settings['show_add_to_cart'];
+
+    if ( $customize_add_to_cart ) {
+        Woo_Helper::$current_settings = [
+            'view_product_icon' => isset( $settings['view_product_icon'] ) ? $settings['view_product_icon'] : '',
+            'add_to_cart_icon'  => isset( $settings['add_to_cart_icon'] ) ? $settings['add_to_cart_icon'] : '',
+        ];
+
+        add_filter( 'woocommerce_loop_add_to_cart_link', [ Woo_Helper::class, 'custom_loop_add_to_cart_icon' ], 10, 2 );
+    }
 ?>
 
 <article id="depg-post-<?php echo esc_attr($depg_get_all_posts->post->ID); ?>" <?php post_class(Helper::get_layout_class( $columns_desktop, $columns_tablet, $columns_mobile ) . ' mb-5'. ' dpg-product-item-'. esc_attr( $settings["layout_type"])); ?>>
@@ -68,13 +74,11 @@ while ( $query->have_posts() ) : $query->the_post();
                 <?php endif; ?>
             </div>
         </div>
-        <?php if ( ! empty( $settings['show_add_to_cart'] ) ) : ?>
+        <?php if ( $customize_add_to_cart ) : ?>
             <div class="dpg-product-add-to-cart">
                 <?php if ( function_exists( 'woocommerce_template_loop_add_to_cart' ) ) {
                     woocommerce_template_loop_add_to_cart();
-                } 
-                remove_filter( 'woocommerce_loop_add_to_cart_link', [ Woo_Helper::class, 'custom_loop_add_to_cart_icon' ], 10, 2 );
-                Woo_Helper::$current_settings = [];
+                }
                 ?>
             </div>
         <?php endif; ?>
@@ -86,6 +90,10 @@ while ( $query->have_posts() ) : $query->the_post();
 
 
 <?php
+    if ( $customize_add_to_cart ) {
+        remove_filter( 'woocommerce_loop_add_to_cart_link', [ Woo_Helper::class, 'custom_loop_add_to_cart_icon' ], 10, 2 );
+        Woo_Helper::$current_settings = [];
+    }
 endwhile;
 wp_reset_postdata();
 ?>
