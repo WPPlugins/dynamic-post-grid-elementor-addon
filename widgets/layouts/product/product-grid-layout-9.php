@@ -40,7 +40,11 @@ while ( $query->have_posts() ) : $query->the_post();
                             <?php echo Woo_Helper::get_price_html( $product ); ?>
                         </div>
                     <?php endif; ?>
-                    <?php $this->render_excerpt(); ?>
+                    <?php if (!empty( $settings['show_excerpt']) && !empty($product->get_short_description())) : ?>
+                        <div class="dpg-product-short-description post-grid-excerpt">
+                            <?php echo apply_filters( 'woocommerce_short_description', $product->get_short_description() ); ?>
+                        </div>
+                    <?php endif; ?>
                     <?php if ( ! empty( $settings['show_add_to_cart'] ) ) : ?>
                         <div class="dpg-product-add-to-cart">
                             <?php if ( function_exists( 'woocommerce_template_loop_add_to_cart' ) ) {

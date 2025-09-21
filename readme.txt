@@ -1,21 +1,23 @@
-=== Dynamic Post Grid Elementor Addon ===
-Contributors: maidulcu,dynamicweblab
+=== Post and Product Grid for Elementor – Blog & WooCommerce Layout Addon ===
+Contributors: maidulcu
 Tags: elementor post grid, post grid for WooCommerce, custom post grid layouts, blog and product slider, dynamic content addon
 Requires at least: 5.0
 Tested up to: 6.7.2
-Stable tag: 1.2.2
+Stable tag: 1.2.3
 Requires PHP: 5.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Post Grid Elementor Addon provides flexible layout options including grid, list, and slider styles—perfect for News, Magazine, Blog, and WooCommerce product showcase sites.
+Build advanced post and product layouts for Elementor with dynamic grids, lists, and sliders. Perfect for blogs, news sites, magazines, portfolios, and WooCommerce shops.
 
 == Description ==
 
 Dynamic Post Grid Plugin is user-friendly and can be used as an Elementor Add-on. This Post Grid Plugin allows you to create 3 different styles: **Grid, List, and Slider** view effortlessly.
 It now supports WooCommerce product grids with price, rating, badges, and add-to-cart functionality.
 
-[Grid Demo](https://dynamicweblab.com/demo/plugins/post-grid-demo/") | [List Demo](https://dynamicweblab.com/demo/plugins/post-list-demo/) | [Slider Demo](https://dynamicweblab.com/demo/plugins/post-slider-demo/)
+[Post Grid Demo](https://dynamicweblab.com/demo/plugins/post-grid-demo/") | [Post List Demo](https://dynamicweblab.com/demo/plugins/post-list-demo/) | [Post Slider Demo](https://dynamicweblab.com/demo/plugins/post-slider-demo/)
+
+[Product Grid Demo](https://projects.dynamicweblab.com/demo-plugins/product-grid-demo/") | [Product List Demo](https://projects.dynamicweblab.com/demo-plugins/product-list-demo/) | [Product Slider Demo](https://projects.dynamicweblab.com/demo-plugins/product-slider-demo/)
 
 🏆 **How To install Dynamic Post Grid Elementor Addon:**
 
@@ -74,6 +76,10 @@ It comes with 3 layouts.
 3. Slider Layout 1
 
 == Changelog ==
+
+= 1.2.3 =
+* [Feature] Product Grid Bug Fix
+* [style]CSS Update
 
 = 1.2.2 =
 * [Feature] Added WooCommerce product grid support with layout template.

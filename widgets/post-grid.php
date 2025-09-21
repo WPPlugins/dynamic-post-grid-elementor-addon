@@ -124,7 +124,7 @@ class Post_Grid_Widget extends Widget_Base
 		$this->dpga_style_image_options();
 
 		$this->dpga_style_price_options();
-		$this->dpga_style_button_options();
+		// $this->dpga_style_button_options();
 		$this->dpga_style_rating_options();
 		$this->dpga_style_cat_options();
 		$this->dpga_style_title_options();
@@ -2027,14 +2027,15 @@ class Post_Grid_Widget extends Widget_Base
 			[
 				'type' => Controls_Manager::COLOR,
 				'label' => __('Color', 'dynamic-post-grid-elementor-addon'),
-				'global' => [
-					'default' => Global_Colors::COLOR_TEXT,
-				],
+				// 'global' => [
+				// 	'default' => Global_Colors::COLOR_TEXT,
+				// ],
 				'selectors' => [
 					'{{WRAPPER}} .post-grid-text-wrap .post-grid-excerpt p, {{WRAPPER}} .depg-grid-layout-4 .dpg-product-short-description p' => 'color: {{VALUE}};',
 					'{{WRAPPER}} .post-grid-inner .post-grid-excerpt' => 'color: {{VALUE}};',
 					'{{WRAPPER}} .post-grid-text-wrap .post-grid-excerpt' => 'color: {{VALUE}};',
 					'{{WRAPPER}} .degp-overlay-post-content-wrap .post-grid-excerpt' => 'color: {{VALUE}};',
+					'{{WRAPPER}} .depg-main.depg-grid-layout-7 .dpg-product-short-description p' => 'color: {{VALUE}};',
 					'{{WRAPPER}} .depg-slider-container.depg-slider-layout-4 .post-slider-excerpt-wrap p' => 'color: {{VALUE}};',
 				],
 			]
