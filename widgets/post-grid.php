@@ -1519,6 +1519,44 @@ class Post_Grid_Widget extends Widget_Base
 		);
 
 		$this->add_control(
+			'view_product_icon',
+			[
+				'label'   => esc_html__( 'View Product Icon', 'your-textdomain' ),
+				'type'    => \Elementor\Controls_Manager::ICONS,
+				'default' => [
+					'value'   => 'fas fa-eye', 
+					'library' => 'fa-solid',
+				],
+				'recommended' => [
+					'fa-solid' => [
+						'eye',
+						'search',
+						'link',
+					],
+				],
+			]
+		);
+
+		$this->add_control(
+			'add_to_cart_icon',
+			[
+				'label'   => esc_html__( 'Add to Cart Icon', 'your-textdomain' ),
+				'type'    => \Elementor\Controls_Manager::ICONS,
+				'default' => [
+					'value'   => 'fas fa-cart-shopping',
+					'library' => 'fa-solid',
+				],
+				'recommended' => [
+					'fa-solid' => [
+						'cart-shopping',
+						'bag-shopping',
+						'shopping-basket',
+					],
+				],
+			]
+		);
+
+		$this->add_control(
 			'posts_button_heading',
 			[
 				'label' => __( 'Button', 'dynamic-post-grid-elementor-addon'),
@@ -1677,6 +1715,8 @@ class Post_Grid_Widget extends Widget_Base
 		);
 
 		$this->end_controls_section();
+
+		
 	}
 
 	/**

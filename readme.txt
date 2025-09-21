@@ -3,7 +3,7 @@ Contributors: maidulcu
 Tags: elementor post grid, post grid for WooCommerce, custom post grid layouts, blog and product slider, dynamic content addon
 Requires at least: 5.0
 Tested up to: 6.7.2
-Stable tag: 1.2.4
+Stable tag: 1.2.5
 Requires PHP: 5.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -15,7 +15,7 @@ Build advanced post and product layouts for Elementor with dynamic grids, lists,
 Dynamic Post Grid Plugin is user-friendly and can be used as an Elementor Add-on. This Post Grid Plugin allows you to create 3 different styles: **Grid, List, and Slider** view effortlessly.
 It now supports WooCommerce product grids with price, rating, badges, and add-to-cart functionality.
 
-[Post Grid Demo](https://projects.dynamicweblab.com/demo-plugins/post-grid-demo/") | [Post List Demo](https://projects.dynamicweblab.com/demo-plugins/post-list-demo/) | [Post Slider Demo](https://projects.dynamicweblab.com/demo-plugins/post-slider-demo/)
+[Post Grid Demo](https://dynamicweblab.com/demo/plugins/post-grid-demo/") | [Post List Demo](https://dynamicweblab.com/demo/plugins/post-list-demo/) | [Post Slider Demo](https://dynamicweblab.com/demo/plugins/post-slider-demo/)
 
 [WooCommerce Product Grid Demo](https://projects.dynamicweblab.com/demo-plugins/product-grid-demo/") | [WooCommerce Product List Demo](https://projects.dynamicweblab.com/demo-plugins/product-list-demo/) | [WooCommerce Product Slider Demo](https://projects.dynamicweblab.com/demo-plugins/product-slider-demo/) 
 
@@ -78,6 +78,9 @@ It comes with 3 layouts.
 3. Slider Layout 1
 
 == Changelog ==
+
+= 1.2.5 =
+* [Feature] Bug fix: Add to Cart button Icon overwrite fix.
 
 = 1.2.4 =
 * [Feature] Bug fix: Resolved issues with category, tag, and status-based filtering.

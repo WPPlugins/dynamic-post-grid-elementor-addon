@@ -342,6 +342,7 @@
   font-weight: 400;
 }
 
+.depg-main.depg-grid-layout-3 .fas,
 .depg-main.depg-grid-layout-3 .fa-solid {
   padding-left: 10px;
   font-size: 16px;
@@ -352,7 +353,7 @@
   margin-bottom: 0px;
 }
 
-
+.depg-main.depg-grid-layout-3 .dpg-product-add-to-cart a:hover .fas,
 .depg-main.depg-grid-layout-3 .dpg-product-add-to-cart a:hover .fa-solid{
   display: block;
   color: #ffffff;

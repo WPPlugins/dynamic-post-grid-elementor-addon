@@ -12,6 +12,10 @@ while ( $query->have_posts() ) : $query->the_post();
         continue;
     }
     add_filter( 'woocommerce_loop_add_to_cart_link', [ Woo_Helper::class, 'custom_loop_add_to_cart_icon' ], 10, 2 );
+    Woo_Helper::$current_settings = [
+        'view_product_icon' => isset( $settings['view_product_icon'] ) ? $settings['view_product_icon'] : '',
+        'add_to_cart_icon'  => isset( $settings['add_to_cart_icon'] ) ? $settings['add_to_cart_icon'] : '',
+    ];
 ?>
 
 <article id="depg-post-<?php echo esc_attr($depg_get_all_posts->post->ID); ?>" <?php post_class(Helper::get_layout_class( $columns_desktop, $columns_tablet, $columns_mobile ) . ' mb-5'. ' dpg-product-item-'. esc_attr( $settings["layout_type"])); ?>>
@@ -68,7 +72,10 @@ while ( $query->have_posts() ) : $query->the_post();
             <div class="dpg-product-add-to-cart">
                 <?php if ( function_exists( 'woocommerce_template_loop_add_to_cart' ) ) {
                     woocommerce_template_loop_add_to_cart();
-                } ?>
+                } 
+                remove_filter( 'woocommerce_loop_add_to_cart_link', [ Woo_Helper::class, 'custom_loop_add_to_cart_icon' ], 10, 2 );
+                Woo_Helper::$current_settings = [];
+                ?>
             </div>
         <?php endif; ?>
     </div><!-- .post-grid-inner -->
