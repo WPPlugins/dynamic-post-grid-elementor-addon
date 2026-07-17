@@ -2971,7 +2971,6 @@ private function build_query_args($settings) {
 
 	}
 
-
 	/**
 	 * Renders the "Read More" button for the post grid.
 	 *

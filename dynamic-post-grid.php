@@ -1,9 +1,8 @@
 <?php
 /**
  * Plugin Name: Dynamic Post Grid Elementor Addon
- * Requires Plugins: elementor
- * Description: Elementor page builder addon to display posts in a grid. Useful for generating post grid from your blog posts with multiple options.
- * Version: 1.2.6
+ * Description: Elementor page builder addon to display posts in a grid. Includes a standalone Shortcode Builder with drag-and-drop layout blocks and style presets.
+ * Version: 1.3.0
  * Author: DynamicWebLab
  * Author URI: https://dynamicweblab.com/
  * Text Domain: dynamic-post-grid-elementor-addon
@@ -13,7 +12,7 @@
 
 if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 
-define( 'DPGEA_VERSION', '1.2.6' );
+define( 'DPGEA_VERSION', '1.3.0' );
 define( 'DPGEA_SLUG', 'dynamic-post-grid' );
 define( 'DPGEA_URL', rtrim( plugin_dir_url( __FILE__ ), '/' ) );
 define( 'DPGEA_URI', rtrim( plugin_dir_path( __FILE__ ), '/' ) );
@@ -63,9 +62,6 @@ final class Dynamic_Elementor_Post_Grid {
 	 */
 	public function __construct() {
 
-		// Load translation
-		add_action( 'init', array( $this, 'i18n' ) );
-
 		// Init Plugin
 		add_action( 'plugins_loaded', array( $this, 'init' ) );
 	}
@@ -98,32 +94,37 @@ final class Dynamic_Elementor_Post_Grid {
 	public function init() {
 
 		$this->define_constants();
-		
-		// Check if Elementor installed and activated
+
+		// Load translation
+		load_plugin_textdomain( 'dynamic-post-grid-elementor-addon' );
+
+		// Always load the standalone Shortcode Builder and its admin UI — works without Elementor.
+		require_once( __DIR__ . '/inc/helper.php' );
+		require_once( __DIR__ . '/includes/shortcode.php' );
+
+		if ( is_admin() ) {
+			require_once( __DIR__ . '/inc/admin.php' );
+			\DEPG_Admin::instance();
+		}
+
+		// Elementor-specific files — only load when Elementor is active.
 		if ( ! did_action( 'elementor/loaded' ) ) {
-			add_action( 'admin_notices', array( $this, 'admin_notice_missing_main_plugin' ) );
 			return;
 		}
 
-		// Check for required Elementor version
 		if ( ! version_compare( ELEMENTOR_VERSION, self::MINIMUM_ELEMENTOR_VERSION, '>=' ) ) {
 			add_action( 'admin_notices', array( $this, 'admin_notice_minimum_elementor_version' ) );
 			return;
 		}
 
-		// Check for required PHP version
 		if ( version_compare( PHP_VERSION, self::MINIMUM_PHP_VERSION, '<' ) ) {
 			add_action( 'admin_notices', array( $this, 'admin_notice_minimum_php_version' ) );
 			return;
 		}
 
-
-		// Once we get here, We have passed all validation checks so we can safely include our plugin
-		require_once( __DIR__ . '/inc/helper.php' );
 		require_once( __DIR__ . '/includes/Woo_Helper.php' );
 		require_once( __DIR__ . '/includes/Layout_Loader.php' );
 		require_once( __DIR__ . '/elementor-widgets.php' );
-		require_once( __DIR__ . '/inc/admin.php' );
 		
 	}
 
