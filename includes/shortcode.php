@@ -16,6 +16,8 @@ class DEPG_Shortcode {
 	public function __construct() {
 		add_shortcode( 'depg_grid', [ $this, 'render_shortcode' ] );
 		add_action( 'wp_enqueue_scripts', [ $this, 'enqueue_assets' ] );
+		add_action( 'wp_ajax_depg_filter_grid', [ $this, 'ajax_filter_grid' ] );
+		add_action( 'wp_ajax_nopriv_depg_filter_grid', [ $this, 'ajax_filter_grid' ] );
 	}
 
 	public function enqueue_assets() {
@@ -24,6 +26,15 @@ class DEPG_Shortcode {
 			wp_enqueue_style( 'depg-main', DEPG_URL . '/assets/css/main.css', [ 'depg-grid' ], DPGEA_VERSION );
 		}
 		wp_enqueue_style( 'depg-sc-output', DEPG_URL . '/assets/css/shortcode-output.css', [ 'depg-main' ], DPGEA_VERSION );
+
+		wp_register_style( 'swiper', 'https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css', [], '11' );
+		wp_register_script( 'swiper', 'https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js', [], '11', true );
+
+		wp_enqueue_script( 'depg-filter', DEPG_URL . '/assets/js/depg-filter.js', [ 'jquery' ], DPGEA_VERSION, true );
+		wp_localize_script( 'depg-filter', 'DEPG_FILTER', [
+			'ajaxUrl' => admin_url( 'admin-ajax.php' ),
+			'nonce'   => wp_create_nonce( 'depg_filter_nonce' ),
+		] );
 	}
 
 	public function render_shortcode( $atts ) {
@@ -35,6 +46,9 @@ class DEPG_Shortcode {
 			'per_page'  => 0,
 			'orderby'   => '',
 			'order'     => '',
+			'filter'    => '',
+			'filter_tax'=> '',
+			'load_more' => '',
 		], $atts, 'depg_grid' );
 
 		$post_id = absint( $atts['id'] );
@@ -55,29 +69,87 @@ class DEPG_Shortcode {
 		$blocks      = $settings['blocks'];
 		$categories = $settings['categories'] ?? [];
 
+		$slider_settings = null;
+		$card_blocks = [];
+		foreach ( $blocks as $block ) {
+			if ( ( $block['type'] ?? '' ) === 'slider' ) {
+				if ( is_null( $slider_settings ) ) {
+					$slider_settings = $block['settings'] ?? [];
+				}
+			} else {
+				$card_blocks[] = $block;
+			}
+		}
+		if ( empty( $card_blocks ) ) {
+			$card_blocks = $blocks;
+		}
+
 		if ( is_string( $categories ) ) {
 			$categories = array_map( 'trim', explode( ',', $categories ) );
 		}
 		$categories = array_filter( array_map( 'absint', (array) $categories ) );
 
+		$show_filters = $atts['filter'] !== '' ? in_array( $atts['filter'], [ 'yes', '1', 'true' ], true ) : ! empty( $settings['show_filter'] );
+		$show_load_more = $atts['load_more'] !== '' ? in_array( $atts['load_more'], [ 'yes', '1', 'true' ], true ) : ! empty( $settings['show_load_more'] );
+		$show_load_more = $show_load_more && ! $slider_settings;
+
+		$filter_tax = $atts['filter_tax'] ? sanitize_key( $atts['filter_tax'] ) : '';
+		if ( $show_filters && ! $filter_tax ) {
+			$post_taxonomies = get_object_taxonomies( $post_type, 'names' );
+			$filter_tax = ! empty( $post_taxonomies ) ? $post_taxonomies[0] : 'category';
+		}
+
+		if ( $show_filters && ! empty( $filter_tax ) && taxonomy_exists( $filter_tax ) ) {
+			$filter_terms = get_terms( [
+				'taxonomy'   => $filter_tax,
+				'hide_empty' => true,
+			] );
+
+			if ( ! empty( $categories ) ) {
+				$filter_terms = array_filter( $filter_terms, function( $term ) use ( $categories ) {
+					return in_array( $term->term_id, $categories );
+				} );
+			}
+
+			if ( empty( $filter_terms ) ) {
+				$show_filters = false;
+			}
+		} else {
+			$show_filters = false;
+		}
+
+		$paged = max( 1, get_query_var( 'paged' ) );
+
 		$query_args = [
 			'post_type'      => $post_type,
 			'posts_per_page' => $per_page,
+			'paged'          => $paged,
 			'orderby'        => $orderby,
 			'order'          => $order,
 			'post_status'    => 'publish',
 		];
 
+		$tax_query = [];
+
 		if ( ! empty( $categories ) ) {
 			$taxonomies = get_object_taxonomies( $post_type, 'names' );
 			if ( ! empty( $taxonomies ) ) {
-				$query_args['tax_query'] = [
-					[
-						'taxonomy' => $taxonomies[0],
-						'field'    => 'term_id',
-						'terms'    => $categories,
-					],
+				$tax_query[] = [
+					'taxonomy' => $taxonomies[0],
+					'field'    => 'term_id',
+					'terms'    => $categories,
 				];
+			}
+		}
+
+		if ( ! empty( $tax_query ) ) {
+			$query_args['tax_query'] = $tax_query;
+		}
+
+		if ( $slider_settings ) {
+			$query_args['posts_per_page'] = intval( $slider_settings['slides_per_view'] ?? 1 ) * 3 + 5;
+			if ( $per_page > 0 ) {
+				$query_args['posts_per_page'] = max( intval( $slider_settings['slides_per_view'] ?? 1 ) * 3, $per_page );
 			}
 		}
 
@@ -90,30 +162,129 @@ class DEPG_Shortcode {
 		$column_class = $this->get_column_class( $columns );
 		$unique_id    = 'depg-sc-' . uniqid();
 
+		$output = '';
+
+		if ( $show_filters ) {
+			$output .= '<div class="depg-filter-bar" data-depg-sc-id="' . esc_attr( $post_id ) . '" data-depg-tax="' . esc_attr( $filter_tax ) . '">';
+			$output .= '<button type="button" class="depg-filter-btn is-active" data-term-id="0">' . esc_html__( 'All', 'dynamic-post-grid-elementor-addon' ) . '</button>';
+			foreach ( $filter_terms as $term ) {
+				$output .= '<button type="button" class="depg-filter-btn" data-term-id="' . esc_attr( $term->term_id ) . '">' . esc_html( $term->name ) . '</button>';
+			}
+			$output .= '</div>';
+		}
+
+		$output .= '<div class="depg-grid-content" id="depg-content-' . esc_attr( $unique_id ) . '" data-depg-sc-id="' . esc_attr( $post_id ) . '">';
+
+		if ( $slider_settings ) {
+			$output .= $this->render_slider( $query, $card_blocks, $slider_settings, $unique_id );
+		} else {
+			$output .= $this->render_grid( $query, $card_blocks, $column_class, $unique_id );
+
+			if ( $show_load_more ) {
+				$max_page = $query->max_num_pages;
+				if ( $paged < $max_page ) {
+					$remaining = max( 0, (int) $query->found_posts - ( $per_page * $paged ) );
+					$output .= '<div class="depg-grid-footer"><button type="button" class="depg-load-more" data-page="' . esc_attr( $paged ) . '" data-max-page="' . esc_attr( $max_page ) . '">'
+						. esc_html( sprintf( __( 'Load More (%d remaining)', 'dynamic-post-grid-elementor-addon' ), $remaining ) )
+						. '</button></div>';
+				}
+			}
+		}
+
+		$output .= '</div>';
+
+		wp_reset_postdata();
+		return $output;
+	}
+
+	private function render_grid( $query, $blocks, $column_class, $unique_id ) {
 		ob_start();
 		?>
 		<div class="depg-main depg-sc-grid" id="<?php echo esc_attr( $unique_id ); ?>">
 			<div class="depg-container">
 				<div class="dpg-row">
+					<?php $this->render_grid_items( $query, $blocks, $column_class ); ?>
+				</div>
+			</div>
+		</div>
+		<?php
+		return ob_get_clean();
+	}
+
+	private function render_grid_items( $query, $blocks, $column_class ) {
+		while ( $query->have_posts() ) : $query->the_post(); ?>
+			<div class="<?php echo esc_attr( $column_class ); ?>">
+				<div class="depg-grid-item depg-sc-card">
+					<?php $this->render_blocks( $blocks ); ?>
+				</div>
+			</div>
+		<?php endwhile;
+	}
+
+	private function render_slider( $query, $blocks, $slider_settings, $unique_id ) {
+		$slides = absint( $slider_settings['slides_per_view'] ?? 1 );
+		$autoplay = ! empty( $slider_settings['autoplay'] );
+		$autoplay_speed = absint( $slider_settings['autoplay_speed'] ?? 3000 );
+		$loop = ! empty( $slider_settings['loop'] );
+		$arrows = ! empty( $slider_settings['arrows'] );
+		$dots = ! empty( $slider_settings['dots'] );
+
+		$slider_id = $unique_id . '-slider';
+
+		wp_enqueue_style( 'swiper' );
+		wp_enqueue_script( 'swiper' );
+
+		ob_start();
+		?>
+		<div class="depg-main depg-sc-slider-wrap" id="<?php echo esc_attr( $unique_id ); ?>">
+			<div class="swiper depg-sc-slider" id="<?php echo esc_attr( $slider_id ); ?>">
+				<div class="swiper-wrapper">
 					<?php while ( $query->have_posts() ) : $query->the_post(); ?>
-						<div class="<?php echo esc_attr( $column_class ); ?>">
-							<div class="depg-grid-item depg-sc-card">
+						<div class="swiper-slide">
+							<div class="depg-sc-card">
 								<?php $this->render_blocks( $blocks ); ?>
 							</div>
 						</div>
 					<?php endwhile; ?>
 				</div>
+				<?php if ( $arrows ) : ?>
+					<div class="swiper-button-prev"></div>
+					<div class="swiper-button-next"></div>
+				<?php endif; ?>
+				<?php if ( $dots ) : ?>
+					<div class="swiper-pagination"></div>
+				<?php endif; ?>
 			</div>
 		</div>
+		<script>
+		(function(){
+			var el = document.getElementById('<?php echo esc_js( $slider_id ); ?>');
+			if (el && typeof Swiper !== 'undefined') {
+				new Swiper(el, <?php echo wp_json_encode( [
+					'slidesPerView' => $slides,
+					'spaceBetween'  => 16,
+					'autoplay'      => $autoplay ? [ 'delay' => $autoplay_speed, 'disableOnInteraction' => false ] : false,
+					'loop'          => $loop,
+					'navigation'    => $arrows ? [ 'nextEl' => '#' . $slider_id . ' .swiper-button-next', 'prevEl' => '#' . $slider_id . ' .swiper-button-prev' ] : false,
+					'pagination'    => $dots ? [ 'el' => '#' . $slider_id . ' .swiper-pagination', 'clickable' => true ] : false,
+					'breakpoints'   => [
+						'640'  => [ 'slidesPerView' => min( $slides, 2 ) ],
+						'1024' => [ 'slidesPerView' => $slides ],
+					],
+					'roundLengths'  => true,
+					'watchSlidesProgress' => true,
+				] ); ?>);
+			}
+		})();
+		</script>
 		<?php
-		wp_reset_postdata();
-
 		return ob_get_clean();
 	}
 
 	private function render_blocks( $blocks ) {
 		foreach ( $blocks as $block ) {
 			$type = $block['type'] ?? '';
+			if ( 'slider' === $type ) continue;
 			$block_settings = $block['settings'] ?? [];
 			$this->render_block( $type, $block_settings );
 		}
@@ -150,6 +321,18 @@ class DEPG_Shortcode {
 				break;
 			case 'terms':
 				$this->render_block_terms( $settings );
+				break;
+			case 'button':
+				$this->render_block_button( $settings );
+				break;
+			case 'price':
+				$this->render_block_price( $settings );
+				break;
+			case 'rating':
+				$this->render_block_rating( $settings );
+				break;
+			case 'custom_field':
+				$this->render_block_custom_field( $settings );
 				break;
 		}
 	}
@@ -255,6 +438,190 @@ class DEPG_Shortcode {
 			4 => 'dpg-col-lg-3 dpg-col-md-6 dpg-col-12',
 		];
 		return $map[ $columns ] ?? $map[3];
+	}
+
+	private function render_block_button( $settings ) {
+		$text = $settings['text'] ?? __( 'Click Here', 'dynamic-post-grid-elementor-addon' );
+		$url = ! empty( $settings['url'] ) ? $settings['url'] : get_permalink();
+		$target = ! empty( $settings['target'] ) ? $settings['target'] : '_self';
+		?>
+		<a class="depg-block-button" href="<?php echo esc_url( $url ); ?>" target="<?php echo esc_attr( $target ); ?>"><?php echo esc_html( $text ); ?></a>
+		<?php
+	}
+
+	private function render_block_price( $settings ) {
+		if ( ! class_exists( 'WooCommerce' ) ) return;
+		$product = wc_get_product( get_the_ID() );
+		if ( ! $product ) return;
+		$price_html = $product->get_price_html();
+		if ( ! $price_html ) return;
+		$prefix = $settings['prefix'] ?? '';
+		$suffix = $settings['suffix'] ?? '';
+		?>
+		<div class="depg-block-price">
+			<?php if ( $prefix ) : ?>
+				<span class="depg-price-prefix"><?php echo esc_html( $prefix ); ?> </span>
+			<?php endif; ?>
+			<?php echo $price_html; ?>
+			<?php if ( $suffix ) : ?>
+				<span class="depg-price-suffix"> <?php echo esc_html( $suffix ); ?></span>
+			<?php endif; ?>
+		</div>
+		<?php
+	}
+
+	private function render_block_rating( $settings ) {
+		if ( ! class_exists( 'WooCommerce' ) ) return;
+		$product = wc_get_product( get_the_ID() );
+		if ( ! $product ) return;
+		$rating_html = wc_get_rating_html( $product->get_average_rating() );
+		if ( ! $rating_html ) return;
+		$show_count = ! empty( $settings['show_count'] );
+		$count = $product->get_rating_count();
+		?>
+		<div class="depg-block-rating">
+			<?php echo $rating_html; ?>
+			<?php if ( $show_count && $count ) : ?>
+				<span class="depg-rating-count">(<?php echo esc_html( $count ); ?>)</span>
+			<?php endif; ?>
+		</div>
+		<?php
+	}
+
+	private function render_block_custom_field( $settings ) {
+		$key = $settings['key'] ?? '';
+		if ( empty( $key ) ) return;
+		$value = get_post_meta( get_the_ID(), $key, true );
+		if ( '' === $value ) return;
+		$label = $settings['label'] ?? '';
+		?>
+		<div class="depg-block-custom-field">
+			<?php if ( $label ) : ?>
+				<span class="depg-cf-label"><?php echo esc_html( $label ); ?> </span>
+			<?php endif; ?>
+			<span class="depg-cf-value"><?php echo esc_html( $value ); ?></span>
+		</div>
+		<?php
+	}
+
+	public function ajax_filter_grid() {
+		if ( ! wp_verify_nonce( $_POST['nonce'] ?? '', 'depg_filter_nonce' ) ) {
+			wp_send_json_error( 'Invalid nonce' );
+		}
+
+		$post_id  = absint( $_POST['sc_id'] ?? 0 );
+		$term_id  = absint( $_POST['term_id'] ?? 0 );
+		$taxonomy = sanitize_key( $_POST['taxonomy'] ?? '' );
+		$page     = max( 1, absint( $_POST['page'] ?? 1 ) );
+		$load_more = ! empty( $_POST['load_more'] );
+
+		if ( ! $post_id || 'depg_sc' !== get_post_type( $post_id ) ) {
+			wp_send_json_error( 'Invalid shortcode' );
+		}
+
+		$settings = get_post_meta( $post_id, '_depg_sc_settings', true );
+		if ( ! $settings || empty( $settings['blocks'] ) ) {
+			wp_send_json_error( 'No layout' );
+		}
+
+		$post_type = $settings['post_type'] ?? 'post';
+		$columns   = $settings['columns'] ?? 3;
+		$per_page  = $settings['per_page'] ?? 6;
+		$orderby   = $settings['orderby'] ?? 'date';
+		$order     = $settings['order'] ?? 'DESC';
+		$blocks    = $settings['blocks'];
+		$categories = $settings['categories'] ?? [];
+
+		if ( is_string( $categories ) ) {
+			$categories = array_map( 'trim', explode( ',', $categories ) );
+		}
+		$categories = array_filter( array_map( 'absint', (array) $categories ) );
+
+		$slider_settings = null;
+		$card_blocks = [];
+		foreach ( $blocks as $block ) {
+			if ( ( $block['type'] ?? '' ) === 'slider' ) {
+				if ( is_null( $slider_settings ) ) {
+					$slider_settings = $block['settings'] ?? [];
+				}
+			} else {
+				$card_blocks[] = $block;
+			}
+		}
+		if ( empty( $card_blocks ) ) {
+			$card_blocks = $blocks;
+		}
+
+		$query_args = [
+			'post_type'      => $post_type,
+			'posts_per_page' => $per_page,
+			'paged'          => $page,
+			'orderby'        => $orderby,
+			'order'          => $order,
+			'post_status'    => 'publish',
+		];
+
+		$tax_query = [];
+
+		if ( ! empty( $categories ) ) {
+			$post_taxonomies = get_object_taxonomies( $post_type, 'names' );
+			if ( ! empty( $post_taxonomies ) ) {
+				$tax_query[] = [
+					'taxonomy' => $post_taxonomies[0],
+					'field'    => 'term_id',
+					'terms'    => $categories,
+				];
+			}
+		}
+
+		if ( $term_id && $taxonomy ) {
+			$tax_query[] = [
+				'taxonomy' => $taxonomy,
+				'field'    => 'term_id',
+				'terms'    => $term_id,
+			];
+		}
+
+		if ( ! empty( $tax_query ) ) {
+			$query_args['tax_query'] = $tax_query;
+		}
+
+		if ( $slider_settings ) {
+			$query_args['posts_per_page'] = intval( $slider_settings['slides_per_view'] ?? 1 ) * 3 + 5;
+			if ( $per_page > 0 ) {
+				$query_args['posts_per_page'] = max( intval( $slider_settings['slides_per_view'] ?? 1 ) * 3, $per_page );
+			}
+		}
+
+		$query = new WP_Query( $query_args );
+
+		if ( $load_more && ! $slider_settings ) {
+			$column_class = $this->get_column_class( $columns );
+			ob_start();
+			$this->render_grid_items( $query, $card_blocks, $column_class );
+			wp_reset_postdata();
+			wp_send_json_success( [
+				'items'     => ob_get_clean(),
+				'page'      => $page,
+				'max_page'  => $query->max_num_pages,
+				'remaining' => max( 0, (int) $query->found_posts - ( $per_page * $page ) ),
+			] );
+		}
+
+		ob_start();
+		if ( ! $query->have_posts() ) {
+			echo '<p>' . esc_html__( 'No posts found.', 'dynamic-post-grid-elementor-addon' ) . '</p>';
+		} elseif ( $slider_settings ) {
+			$unique_id = 'depg-ajax-' . uniqid();
+			echo $this->render_slider( $query, $card_blocks, $slider_settings, $unique_id );
+		} else {
+			$column_class = $this->get_column_class( $columns );
+			$unique_id = 'depg-ajax-' . uniqid();
+			echo $this->render_grid( $query, $card_blocks, $column_class, $unique_id );
+		}
+		wp_reset_postdata();
+
+		wp_send_json_success( [ 'html' => ob_get_clean() ] );
 	}
 }
 

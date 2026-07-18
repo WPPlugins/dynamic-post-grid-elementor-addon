@@ -3,7 +3,7 @@ Contributors: maidulcu
 Tags: elementor post grid, post grid for WooCommerce, custom post grid layouts, blog and product slider, dynamic content addon, shortcode builder
 Requires at least: 5.0
 Tested up to: 7.0.2
-Stable tag: 1.3.0
+Stable tag: 1.5.0
 Requires PHP: 5.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -21,6 +21,9 @@ Dynamic Post Grid is a powerful and flexible plugin for displaying posts, pages,
 * **WooCommerce Ready** — Display products with price, ratings, add-to-cart buttons, and sale badges.
 * **9 Block Types** — Thumbnail, title, meta, excerpt, read more, terms, divider, spacer, and custom HTML.
 * **Style Presets** — 8 built-in layout presets plus save and reuse your own custom presets.
+* **AJAX Filtering** — Category filter buttons that reload the grid without page refresh.
+* **Load More Pagination** — AJAX-powered load more button for paginated grids.
+* **Reset to Default** — One-click reset to the default layout block configuration.
 
 🏆 **Elementor Widget**
 
@@ -30,7 +33,7 @@ The core Elementor widget provides grid, list, and slider views with 7 layout va
 
 Create post grids without Elementor using the built-in `[depg_grid]` shortcode. Navigate to **Grid Shortcodes** in your WordPress admin, create a new shortcode, and use the visual builder to design your layout:
 
-1. **Query Settings** — Choose post type, columns, posts per page, order, and category filters.
+1. **Post Query** — Choose post type, columns, posts per page, order, and category filters.
 2. **Layout Builder** — Drag blocks from the palette into the canvas. Reorder by dragging. Each block has its own settings panel.
 3. **Style Presets** — Load a preset to start with a pre-built layout, or save your current layout as a reusable preset.
 4. **Copy Shortcode** — Copy the generated `[depg_grid id="123"]` shortcode and paste it anywhere.
@@ -71,6 +74,9 @@ There are 3 layout styles with 7 total variations — Grid (3 variations), List 
 * **No Coding Required** — Everything is configurable through the admin UI.
 * **Visual Block Builder** — Drag-and-drop layout builder for the shortcode editor.
 * **Style Presets** — Start with pre-built layouts or save your own.
+* **AJAX Category Filtering** — Category filter buttons that reload the grid without page refresh.
+* **Load More Pagination** — AJAX-powered load more button for paginated grids.
+* **Reset to Default** — One-click reset to the default layout block configuration.
 * **Category Filtering** — Filter posts by category in both the Elementor widget and shortcode builder.
 * **Custom Post Type Support** — Works with any registered post type.
 * **WooCommerce Ready** — Product grids with prices, ratings, and cart buttons.
@@ -101,7 +107,7 @@ Yes. You can pass any of these attributes to override the saved settings:
 
 `[depg_grid id="123" layout="post" columns="2" per_page="12" orderby="title" order="ASC"]`
 
-Available attributes: `id` (required), `layout` (post type slug), `columns` (1-4), `per_page` (number of posts), `orderby` (date, title, ID, modified, rand, menu_order), `order` (ASC or DESC).
+Available attributes: `id` (required), `layout` (post type slug), `columns` (1-4), `per_page` (number of posts), `orderby` (date, title, ID, modified, rand, menu_order), `order` (ASC or DESC), `filter` (yes/1/true to show category filter buttons), `filter_tax` (taxonomy slug for filters), `load_more` (yes/1/true to show Load More button).
 
 = Can I save my own layout presets? =
 
@@ -124,12 +130,32 @@ The Elementor widget provides 3 layout styles with 7 total variations (Grid: 3, 
 1. Elementor Grid Layout 1
 2. Elementor List Layout 1
 3. Elementor Slider Layout 1
-4. Shortcode Builder — Query Settings and Block Palette
+4. Shortcode Builder — Post Query and Block Palette
 5. Shortcode Builder — Layout Canvas with Blocks
 6. Style Presets Dropdown
 7. Frontend Shortcode Output — Full Card Preset
 
 == Changelog ==
+
+= 1.5.0 =
+* [Feature] AJAX category filtering — add category filter buttons to any grid that reload posts without page refresh.
+* [Feature] Load More pagination — AJAX-powered load more button with remaining post count for paginated grids.
+* [Feature] Reset to Default — one-click reset in the layout builder restores the default block configuration.
+* [Feature] New `filter`, `filter_tax`, and `load_more` shortcode attributes.
+* [Feature] Frontend filter and load more settings now configurable from the Shortcode Builder UI.
+* [UI] Redesigned Post Query section with modern flexbox form grid layout (no more table layout).
+* [UI] Renamed "Query Settings" to "Post Query" for clarity.
+* [Fix] Removed unused auto-preset detection that cleared the dropdown on block changes.
+
+= 1.4.0 =
+* [Feature] Slider carousel block — wrap post grids in a Swiper 11 carousel with configurable slides per view (1-4), autoplay, loop, arrows, and dots.
+* [Feature] Button block — customizable button text, optional custom URL (falls back to post permalink), and target selection (_self/_blank).
+* [Feature] Price block — displays WooCommerce product price with optional prefix/suffix text.
+* [Feature] Rating block — displays WooCommerce star rating with optional review count.
+* [Feature] Custom Field block — display any post meta value with an optional label.
+* [Fix] Shortcode builder now works without Elementor — admin and shortcode files load independently.
+* [Fix] Meta block date checkbox label was missing an opening tag in the JS palette template.
+* [UI] New block type palette icons for slider, button, price, rating, and custom field.
 
 = 1.3.0 =
 * [Feature] Standalone Shortcode Builder — create custom post grids without Elementor using the [depg_grid] shortcode.
@@ -216,6 +242,12 @@ The Elementor widget provides 3 layout styles with 7 total variations (Grid: 3, 
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.5.0 =
+AJAX filtering, Load More pagination, Reset to Default, and a modernized admin form layout.
+
+= 1.4.0 =
+New block types: Slider carousel (Swiper), Button, Price, Rating, and Custom Field. The shortcode builder now loads independently of Elementor.
 
 = 1.3.0 =
 Major update — new standalone Shortcode Builder with drag-and-drop blocks, style presets, and WooCommerce support. No changes required for existing Elementor widget users.

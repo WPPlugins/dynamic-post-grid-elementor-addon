@@ -136,3 +136,239 @@
 		font-size: 1rem;
 	}
 }
+
+/* Button block */
+.depg-sc-card .depg-block-button {
+	display: inline-block;
+	margin: 12px 16px 16px;
+	padding: 8px 20px;
+	font-size: .8125rem;
+	font-weight: 600;
+	color: #fff;
+	background: #2563eb;
+	border: none;
+	border-radius: 6px;
+	text-decoration: none;
+	transition: background .15s, transform .15s;
+	align-self: flex-start;
+	cursor: pointer;
+}
+
+.depg-sc-card .depg-block-button:hover {
+	background: #1d4ed8;
+	transform: translateY(-1px);
+}
+
+/* Price block */
+.depg-block-price {
+	padding: 8px 16px 0;
+	font-size: 1.125rem;
+	font-weight: 700;
+	color: #059669;
+}
+
+.depg-block-price .depg-price-prefix,
+.depg-block-price .depg-price-suffix {
+	font-size: .8125rem;
+	font-weight: 400;
+	color: #6b7280;
+}
+
+.depg-block-price del {
+	font-size: .9375rem;
+	font-weight: 400;
+	color: #9ca3af;
+	margin-right: 6px;
+}
+
+.depg-block-price ins {
+	text-decoration: none;
+}
+
+/* Rating block */
+.depg-block-rating {
+	padding: 6px 16px 0;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.depg-block-rating .star-rating {
+	display: inline-block;
+	overflow: hidden;
+	position: relative;
+	width: 6.5em;
+	height: 1.2em;
+	font-size: .8125rem;
+	line-height: 1.2;
+	color: #f59e0b;
+}
+
+.depg-block-rating .star-rating::before {
+	content: '\2605\2605\2605\2605\2605';
+	opacity: .25;
+	position: absolute;
+	left: 0;
+	top: 0;
+	letter-spacing: 2px;
+}
+
+.depg-block-rating .star-rating span {
+	overflow: hidden;
+	position: absolute;
+	left: 0;
+	top: 0;
+	padding-top: 1.5em;
+}
+
+.depg-block-rating .star-rating span::before {
+	content: '\2605\2605\2605\2605\2605';
+	position: absolute;
+	left: 0;
+	top: 0;
+	color: #f59e0b;
+	letter-spacing: 2px;
+}
+
+.depg-rating-count {
+	font-size: .8125rem;
+	color: #6b7280;
+}
+
+/* Custom Field block */
+.depg-block-custom-field {
+	padding: 6px 16px 0;
+	font-size: .875rem;
+	color: #4b5563;
+}
+
+.depg-cf-label {
+	font-weight: 600;
+	color: #374151;
+}
+
+/* Slider block */
+.depg-sc-slider-wrap {
+	position: relative;
+}
+
+.depg-sc-slider {
+	padding-bottom: 40px;
+	overflow: hidden;
+}
+
+.depg-sc-slider .swiper-slide {
+	height: auto;
+}
+
+.depg-sc-slider .depg-sc-card {
+	margin: 0;
+	height: 100%;
+}
+
+.depg-sc-slider .swiper-button-prev,
+.depg-sc-slider .swiper-button-next {
+	width: 36px;
+	height: 36px;
+	border-radius: 50%;
+	background: #fff;
+	box-shadow: 0 2px 6px rgba(0,0,0,.12);
+	transition: box-shadow .15s, transform .15s;
+}
+
+.depg-sc-slider .swiper-button-prev::after,
+.depg-sc-slider .swiper-button-next::after {
+	font-size: 14px;
+	font-weight: 700;
+	color: #374151;
+}
+
+.depg-sc-slider .swiper-button-prev:hover,
+.depg-sc-slider .swiper-button-next:hover {
+	box-shadow: 0 4px 12px rgba(0,0,0,.18);
+	transform: scale(1.05);
+}
+
+.depg-sc-slider .swiper-pagination {
+	position: relative;
+	bottom: 0 !important;
+	margin-top: 12px;
+}
+
+.depg-sc-slider .swiper-pagination-bullet {
+	background: #d1d5db;
+	opacity: 1;
+	transition: background .15s, transform .15s;
+}
+
+.depg-sc-slider .swiper-pagination-bullet-active {
+	background: #2563eb;
+	transform: scale(1.2);
+}
+
+/* ── AJAX Filter Bar ── */
+.depg-filter-bar {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-bottom: 24px;
+}
+
+.depg-filter-btn {
+	padding: 8px 18px;
+	font-size: .875rem;
+	font-weight: 500;
+	color: #374151;
+	background: #f3f4f6;
+	border: 1px solid #e5e7eb;
+	border-radius: 6px;
+	cursor: pointer;
+	transition: background .15s, color .15s, border-color .15s;
+}
+
+.depg-filter-btn:hover {
+	background: #e5e7eb;
+	border-color: #d1d5db;
+}
+
+.depg-filter-btn.is-active {
+	color: #fff;
+	background: #2563eb;
+	border-color: #2563eb;
+}
+
+.depg-grid-content.depg-loading {
+	opacity: .5;
+	pointer-events: none;
+	transition: opacity .2s;
+}
+
+/* ── Load More ── */
+.depg-grid-footer {
+	text-align: center;
+	margin-top: 24px;
+}
+
+.depg-load-more {
+	display: inline-block;
+	padding: 10px 28px;
+	font-size: .875rem;
+	font-weight: 600;
+	color: #fff;
+	background: #2563eb;
+	border: none;
+	border-radius: 6px;
+	cursor: pointer;
+	transition: background .15s, transform .15s;
+}
+
+.depg-load-more:hover {
+	background: #1d4ed8;
+	transform: translateY(-1px);
+}
+
+.depg-load-more:disabled {
+	opacity: .6;
+	cursor: default;
+	transform: none;
+}

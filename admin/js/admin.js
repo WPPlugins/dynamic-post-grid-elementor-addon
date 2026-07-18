@@ -11,7 +11,12 @@
             'terms':      'Terms',
             'divider':    'Divider',
             'spacer':     'Spacer',
-            'custom_html':'Custom HTML'
+            'custom_html':'Custom HTML',
+            'button':     'Button',
+            'price':      'Price',
+            'rating':     'Rating',
+            'custom_field':'Custom Field',
+            'slider':     'Slider'
         },
         blockIcons: {
             'thumbnail':  'format-image',
@@ -22,7 +27,12 @@
             'terms':      'category',
             'divider':    'minus',
             'spacer':     'image-flip-vertical',
-            'custom_html':'editor-code'
+            'custom_html':'editor-code',
+            'button':     'button',
+            'price':      'money-alt',
+            'rating':     'star-filled',
+            'custom_field':'admin-settings',
+            'slider':     'slides'
         },
         blockSettingsHtml: {
             'thumbnail':  '<label>Image Size: <select name="_block_size"><option value="thumbnail">Thumbnail</option><option value="medium" selected>Medium</option><option value="large">Large</option><option value="full">Full</option></select></label><label><input type="checkbox" name="_block_disable_link" value="1" /> Disable link</label>',
@@ -33,7 +43,12 @@
             'terms':      '<label>Taxonomy: <input type="text" name="_block_taxonomy" value="" class="regular-text" placeholder="Auto-detect" /></label><label>Limit: <input type="number" name="_block_limit" value="0" class="small-text" min="0" /></label><label>Separator: <input type="text" name="_block_separator" value=", " class="small-text" /></label>',
             'spacer':     '<label>Height (px): <input type="number" name="_block_height" value="20" class="small-text" min="1" /></label>',
             'custom_html':'<label>HTML Content: <textarea name="_block_content" rows="4" class="large-text"></textarea></label>',
-            'divider':    '<p style="color:#999;margin:4px 0;">No settings for this block.</p>'
+            'divider':    '<p style="color:#999;margin:4px 0;">No settings for this block.</p>',
+            'button':     '<label>Button Text: <input type="text" name="_block_text" value="Click Here" class="regular-text" /></label><label>Custom URL (leave empty to link to post): <input type="url" name="_block_url" value="" class="regular-text" placeholder="https://" /></label><label>Open in: <select name="_block_target"><option value="_self" selected>Same tab</option><option value="_blank">New tab</option></select></label>',
+            'price':      '<label>Text before price: <input type="text" name="_block_prefix" value="" class="regular-text" placeholder="e.g. From:" /></label><label>Text after price: <input type="text" name="_block_suffix" value="" class="regular-text" placeholder="e.g. incl. VAT" /></label>',
+            'rating':     '<label><input type="checkbox" name="_block_show_count" value="1" /> Show review count</label>',
+            'custom_field':'<label>Meta Key: <input type="text" name="_block_key" value="" class="regular-text" placeholder="e.g. _price" /></label><label>Display Label (optional): <input type="text" name="_block_label" value="" class="regular-text" placeholder="e.g. Price:" /></label>',
+            'slider':     '<p style="color:#999;margin:0 0 8px;font-size:12px;">Add this block to turn the layout into a carousel slider. Place it first in the block list.</p><label>Slides per view: <select name="_block_slides_per_view"><option value="1" selected>1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></label><label><input type="checkbox" name="_block_autoplay" value="1" checked /> Auto-play</label><label>Auto-play speed (ms): <input type="number" name="_block_autoplay_speed" value="3000" class="small-text" min="500" step="500" /></label><label><input type="checkbox" name="_block_loop" value="1" checked /> Loop (infinite scroll)</label><label><input type="checkbox" name="_block_arrows" value="1" checked /> Navigation arrows</label><label><input type="checkbox" name="_block_dots" value="1" checked /> Pagination dots</label>'
         }
     };
 
@@ -101,6 +116,10 @@
             }
         });
 
+        $('#depg-reset-default').on('click', function () {
+            DEPG_LayoutBuilder.rebuildFromJSON(DEPG_PRESETS.defaultBlocks);
+        });
+
         DEPG_LayoutBuilder.updateBlocks();
     };
 
@@ -163,7 +182,12 @@
             'terms':      { 'taxonomy': '_block_taxonomy', 'limit': '_block_limit', 'separator': '_block_separator' },
             'spacer':     { 'height': '_block_height' },
             'custom_html':{ 'content': '_block_content' },
-            'divider':    {}
+            'divider':    {},
+            'button':     { 'text': '_block_text', 'url': '_block_url', 'target': '_block_target' },
+            'price':      { 'prefix': '_block_prefix', 'suffix': '_block_suffix' },
+            'rating':     { 'show_count': '_block_show_count' },
+            'custom_field':{ 'key': '_block_key', 'label': '_block_label' },
+            'slider':     { 'slides_per_view': '_block_slides_per_view', 'autoplay': '_block_autoplay', 'autoplay_speed': '_block_autoplay_speed', 'loop': '_block_loop', 'arrows': '_block_arrows', 'dots': '_block_dots' }
         };
 
         var type = $block.data('type');
@@ -218,6 +242,7 @@
     };
 
     DEPG_LayoutBuilder.refreshPresetDropdown = function (userPresets) {
+        DEPG_PRESETS.user = userPresets;
         var $select = $('#depg-preset-select');
         var currentVal = $select.val();
         var builtin = DEPG_PRESETS.builtin;
@@ -295,7 +320,12 @@
             'terms':      { '_block_taxonomy': 'taxonomy', '_block_limit': 'limit', '_block_separator': 'separator' },
             'spacer':     { '_block_height': 'height' },
             'custom_html':{ '_block_content': 'content' },
-            'divider':    {}
+            'divider':    {},
+            'button':     { '_block_text': 'text', '_block_url': 'url', '_block_target': 'target' },
+            'price':      { '_block_prefix': 'prefix', '_block_suffix': 'suffix' },
+            'rating':     { '_block_show_count': 'show_count' },
+            'custom_field':{ '_block_key': 'key', '_block_label': 'label' },
+            'slider':     { '_block_slides_per_view': 'slides_per_view', '_block_autoplay': 'autoplay', '_block_autoplay_speed': 'autoplay_speed', '_block_loop': 'loop', '_block_arrows': 'arrows', '_block_dots': 'dots' }
         };
 
         var fieldMap = map[type] || {};
