@@ -39,16 +39,17 @@ class DEPG_Shortcode {
 
 	public function render_shortcode( $atts ) {
 		$atts = shortcode_atts( [
-			'id'        => 0,
-			'layout'    => '',
-			'style'     => '',
-			'columns'   => 0,
-			'per_page'  => 0,
-			'orderby'   => '',
-			'order'     => '',
-			'filter'    => '',
-			'filter_tax'=> '',
-			'load_more' => '',
+			'id'          => 0,
+			'layout'      => '',
+			'layout_mode' => '',
+			'style'       => '',
+			'columns'     => 0,
+			'per_page'    => 0,
+			'orderby'     => '',
+			'order'       => '',
+			'filter'      => '',
+			'filter_tax'  => '',
+			'load_more'   => '',
 		], $atts, 'depg_grid' );
 
 		$post_id = absint( $atts['id'] );
@@ -62,6 +63,7 @@ class DEPG_Shortcode {
 		}
 
 		$post_type   = $atts['layout'] ? sanitize_key( $atts['layout'] ) : ( $settings['post_type'] ?? 'post' );
+		$layout_mode = $atts['layout_mode'] ? sanitize_key( $atts['layout_mode'] ) : ( $settings['layout_mode'] ?? 'grid' );
 		$columns     = $atts['columns'] ? absint( $atts['columns'] ) : ( $settings['columns'] ?? 3 );
 		$per_page    = $atts['per_page'] ? intval( $atts['per_page'] ) : ( $settings['per_page'] ?? 6 );
 		$orderby     = $atts['orderby'] ? sanitize_key( $atts['orderby'] ) : ( $settings['orderby'] ?? 'date' );
@@ -153,6 +155,14 @@ class DEPG_Shortcode {
 			}
 		}
 
+		if ( class_exists( 'DEPG_Cache_API' ) ) {
+			$cache = DEPG_Cache_API::instance();
+			$cached = $cache->get_cached_grid( $post_id, $query_args );
+			if ( false !== $cached ) {
+				return $cached;
+			}
+		}
+
 		$query = new WP_Query( $query_args );
 
 		if ( ! $query->have_posts() ) {
@@ -177,23 +187,33 @@ class DEPG_Shortcode {
 
 		if ( $slider_settings ) {
 			$output .= $this->render_slider( $query, $card_blocks, $slider_settings, $unique_id );
+		} elseif ( 'list' === $layout_mode ) {
+			$output .= $this->render_list( $query, $card_blocks, $unique_id, $layout_mode );
+		} elseif ( 'masonry' === $layout_mode ) {
+			$output .= $this->render_masonry( $query, $card_blocks, $columns, $unique_id );
 		} else {
 			$output .= $this->render_grid( $query, $card_blocks, $column_class, $unique_id );
+		}
 
-			if ( $show_load_more ) {
-				$max_page = $query->max_num_pages;
-				if ( $paged < $max_page ) {
-					$remaining = max( 0, (int) $query->found_posts - ( $per_page * $paged ) );
-					$output .= '<div class="depg-grid-footer"><button type="button" class="depg-load-more" data-page="' . esc_attr( $paged ) . '" data-max-page="' . esc_attr( $max_page ) . '">'
-						. esc_html( sprintf( __( 'Load More (%d remaining)', 'dynamic-post-grid-elementor-addon' ), $remaining ) )
-						. '</button></div>';
-				}
+		if ( $show_load_more && ! $slider_settings ) {
+			$max_page = $query->max_num_pages;
+			if ( $paged < $max_page ) {
+				$remaining = max( 0, (int) $query->found_posts - ( $per_page * $paged ) );
+				$output .= '<div class="depg-grid-footer"><button type="button" class="depg-load-more" data-page="' . esc_attr( $paged ) . '" data-max-page="' . esc_attr( $max_page ) . '">'
+					. esc_html( sprintf( __( 'Load More (%d remaining)', 'dynamic-post-grid-elementor-addon' ), $remaining ) )
+					. '</button></div>';
 			}
 		}
 
 		$output .= '</div>';
 
 		wp_reset_postdata();
+
+		if ( class_exists( 'DEPG_Cache_API' ) && ! is_admin() ) {
+			$cache = DEPG_Cache_API::instance();
+			$cache->set_cached_grid( $post_id, $query_args, $output );
+		}
+
 		return $output;
 	}
 
@@ -217,6 +237,86 @@ class DEPG_Shortcode {
 				<div class="depg-grid-item depg-sc-card">
 					<?php $this->render_blocks( $blocks ); ?>
 				</div>
+			</div>
+		<?php endwhile;
+	}
+
+	private function render_list( $query, $blocks, $unique_id, $layout_mode ) {
+		ob_start();
+		?>
+		<div class="depg-main depg-sc-list" id="<?php echo esc_attr( $unique_id ); ?>">
+			<div class="depg-list-wrap">
+				<?php while ( $query->have_posts() ) : $query->the_post(); ?>
+					<div class="depg-list-item depg-sc-card">
+						<?php
+						$thumb_blocks = [];
+						$content_blocks = [];
+						foreach ( $blocks as $block ) {
+							if ( ( $block['type'] ?? '' ) === 'thumbnail' ) {
+								$thumb_blocks[] = $block;
+							} else {
+								$content_blocks[] = $block;
+							}
+						}
+						if ( ! empty( $thumb_blocks ) ) {
+							$this->render_blocks( $thumb_blocks );
+						}
+						?>
+						<div class="depg-list-content">
+							<?php $this->render_blocks( $content_blocks ); ?>
+						</div>
+					</div>
+				<?php endwhile; ?>
+			</div>
+		</div>
+		<?php
+		return ob_get_clean();
+	}
+
+	private function render_masonry( $query, $blocks, $columns, $unique_id ) {
+		ob_start();
+		?>
+		<div class="depg-main depg-sc-masonry" id="<?php echo esc_attr( $unique_id ); ?>" style="--depg-masonry-cols:<?php echo esc_attr( $columns ); ?>;">
+			<div class="depg-masonry-wrap">
+				<?php while ( $query->have_posts() ) : $query->the_post(); ?>
+					<div class="depg-masonry-item depg-sc-card">
+						<?php $this->render_blocks( $blocks ); ?>
+					</div>
+				<?php endwhile; ?>
+			</div>
+		</div>
+		<?php
+		return ob_get_clean();
+	}
+
+	private function render_list_items( $query, $blocks ) {
+		while ( $query->have_posts() ) : $query->the_post(); ?>
+			<div class="depg-list-item depg-sc-card">
+				<?php
+				$thumb_blocks = [];
+				$content_blocks = [];
+				foreach ( $blocks as $block ) {
+					if ( ( $block['type'] ?? '' ) === 'thumbnail' ) {
+						$thumb_blocks[] = $block;
+					} else {
+						$content_blocks[] = $block;
+					}
+				}
+				if ( ! empty( $thumb_blocks ) ) {
+					$this->render_blocks( $thumb_blocks );
+				}
+				?>
+				<div class="depg-list-content">
+					<?php $this->render_blocks( $content_blocks ); ?>
+				</div>
+			</div>
+		<?php endwhile;
+	}
+
+	private function render_masonry_items( $query, $blocks ) {
+		while ( $query->have_posts() ) : $query->the_post(); ?>
+			<div class="depg-masonry-item depg-sc-card">
+				<?php $this->render_blocks( $blocks ); ?>
 			</div>
 		<?php endwhile;
 	}
@@ -343,10 +443,17 @@ class DEPG_Shortcode {
 		}
 		$size = $settings['size'] ?? 'medium';
 		$link = empty( $settings['disable_link'] );
+		$hover_effect = $settings['hover_effect'] ?? '';
+		$effect_class = $hover_effect ? ' depg-thumb-hover-' . esc_attr( $hover_effect ) : '';
 		?>
-		<div class="post-grid-thumbnail">
+		<div class="post-grid-thumbnail<?php echo $effect_class; ?>">
 			<?php if ( $link ) : ?><a href="<?php the_permalink(); ?>"><?php endif; ?>
 				<?php the_post_thumbnail( $size ); ?>
+				<?php if ( in_array( $hover_effect, [ 'overlay-fade', 'overlay-slide-up', 'overlay-slide-left', 'overlay-scale' ], true ) ) : ?>
+					<div class="depg-thumb-overlay">
+						<span class="depg-overlay-icon"><i class="fa-solid fa-link"></i></span>
+					</div>
+				<?php endif; ?>
 			<?php if ( $link ) : ?></a><?php endif; ?>
 		</div>
 		<?php
@@ -524,8 +631,9 @@ class DEPG_Shortcode {
 			wp_send_json_error( 'No layout' );
 		}
 
-		$post_type = $settings['post_type'] ?? 'post';
-		$columns   = $settings['columns'] ?? 3;
+		$post_type    = $settings['post_type'] ?? 'post';
+		$layout_mode  = $settings['layout_mode'] ?? 'grid';
+		$columns      = $settings['columns'] ?? 3;
 		$per_page  = $settings['per_page'] ?? 6;
 		$orderby   = $settings['orderby'] ?? 'date';
 		$order     = $settings['order'] ?? 'DESC';
@@ -596,9 +704,15 @@ class DEPG_Shortcode {
 		$query = new WP_Query( $query_args );
 
 		if ( $load_more && ! $slider_settings ) {
-			$column_class = $this->get_column_class( $columns );
 			ob_start();
-			$this->render_grid_items( $query, $card_blocks, $column_class );
+			if ( 'list' === $layout_mode ) {
+				$this->render_list_items( $query, $card_blocks );
+			} elseif ( 'masonry' === $layout_mode ) {
+				$this->render_masonry_items( $query, $card_blocks );
+			} else {
+				$column_class = $this->get_column_class( $columns );
+				$this->render_grid_items( $query, $card_blocks, $column_class );
+			}
 			wp_reset_postdata();
 			wp_send_json_success( [
 				'items'     => ob_get_clean(),
@@ -614,11 +728,27 @@ class DEPG_Shortcode {
 		} elseif ( $slider_settings ) {
 			$unique_id = 'depg-ajax-' . uniqid();
 			echo $this->render_slider( $query, $card_blocks, $slider_settings, $unique_id );
+		} elseif ( 'list' === $layout_mode ) {
+			$unique_id = 'depg-ajax-' . uniqid();
+			echo $this->render_list( $query, $card_blocks, $unique_id, $layout_mode );
+		} elseif ( 'masonry' === $layout_mode ) {
+			$unique_id = 'depg-ajax-' . uniqid();
+			echo $this->render_masonry( $query, $card_blocks, $columns, $unique_id );
 		} else {
 			$column_class = $this->get_column_class( $columns );
 			$unique_id = 'depg-ajax-' . uniqid();
 			echo $this->render_grid( $query, $card_blocks, $column_class, $unique_id );
 		}
+
+		$max_page = $query->max_num_pages;
+		$current_page = max( 1, $page );
+		if ( ! $slider_settings && $max_page > 1 && $current_page < $max_page ) {
+			$remaining = max( 0, (int) $query->found_posts - ( $per_page * $current_page ) );
+			echo '<div class="depg-grid-footer"><button type="button" class="depg-load-more" data-page="' . esc_attr( $current_page ) . '" data-max-page="' . esc_attr( $max_page ) . '">'
+				. esc_html( sprintf( __( 'Load More (%d remaining)', 'dynamic-post-grid-elementor-addon' ), $remaining ) )
+				. '</button></div>';
+		}
+
 		wp_reset_postdata();
 
 		wp_send_json_success( [ 'html' => ob_get_clean() ] );

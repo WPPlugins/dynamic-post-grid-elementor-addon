@@ -3,6 +3,7 @@ namespace DEPG;
 
 use Elementor\Widget_Base;
 use Elementor\Controls_Manager;
+use Elementor\Repeater;
 use Elementor\Group_Control_Typography;
 use Elementor\Group_Control_Box_Shadow;
 use Elementor\Group_Control_Image_Size;
@@ -117,6 +118,7 @@ class Post_Grid_Widget extends Widget_Base
 		$this->dpga_content_layout_options();
 		$this->dpga_content_options();
 		$this->dpga_content_query_options();
+		$this->dpga_content_advanced_query_options();
 		$this->dpga_pagination_options();
 
 		$this->dpga_style_layout_options();
@@ -1020,6 +1022,165 @@ class Post_Grid_Widget extends Widget_Base
 
 		$this->end_controls_section();
 
+	}
+
+	/**
+	 * Content Advanced Query Options.
+	 */
+	private function dpga_content_advanced_query_options()
+	{
+		$this->start_controls_section(
+			'section_advanced_query',
+			[
+				'label' => __('Advanced Query', 'dynamic-post-grid-elementor-addon'),
+				'tab' => Controls_Manager::TAB_CONTENT,
+			]
+		);
+
+		$this->add_control(
+			'exclude',
+			[
+				'label' => esc_html__('Exclude', 'dynamic-post-grid-elementor-addon'),
+				'type' => Controls_Manager::TEXT,
+				'description' => esc_html__('Enter the post IDs separated by comma to exclude', 'dynamic-post-grid-elementor-addon'),
+				'placeholder' => 'Eg. 10, 15, 17',
+			]
+		);
+
+		$this->add_control(
+			'offset',
+			[
+				'label' => esc_html__('Offset', 'dynamic-post-grid-elementor-addon'),
+				'type' => Controls_Manager::NUMBER,
+				'description' => esc_html__('Number of posts to skip.', 'dynamic-post-grid-elementor-addon'),
+				'default' => 0,
+				'min' => 0,
+			]
+		);
+
+		$this->add_control(
+			'ignore_sticky_posts',
+			[
+				'label' => esc_html__('Ignore Sticky Posts', 'dynamic-post-grid-elementor-addon'),
+				'type' => Controls_Manager::SWITCHER,
+				'label_on' => esc_html__('Yes', 'dynamic-post-grid-elementor-addon'),
+				'label_off' => esc_html__('No', 'dynamic-post-grid-elementor-addon'),
+				'return_value' => 'yes',
+				'default' => 'no',
+			]
+		);
+
+		$this->add_control(
+			'post_parent',
+			[
+				'label' => esc_html__('Post Parent ID', 'dynamic-post-grid-elementor-addon'),
+				'type' => Controls_Manager::NUMBER,
+				'description' => esc_html__('Enter a parent post ID to show only child posts.', 'dynamic-post-grid-elementor-addon'),
+				'min' => 0,
+			]
+		);
+
+		$this->add_control(
+			'advanced_query_heading',
+			[
+				'label' => esc_html__('Meta Query', 'dynamic-post-grid-elementor-addon'),
+				'type' => Controls_Manager::HEADING,
+				'separator' => 'before',
+			]
+		);
+
+		$meta_repeater = new Repeater();
+
+		$meta_repeater->add_control(
+			'meta_key',
+			[
+				'label' => esc_html__('Meta Key', 'dynamic-post-grid-elementor-addon'),
+				'type' => Controls_Manager::TEXT,
+				'label_block' => true,
+				'placeholder' => esc_html__('custom_field_key', 'dynamic-post-grid-elementor-addon'),
+			]
+		);
+
+		$meta_repeater->add_control(
+			'meta_value',
+			[
+				'label' => esc_html__('Meta Value', 'dynamic-post-grid-elementor-addon'),
+				'type' => Controls_Manager::TEXT,
+				'label_block' => true,
+				'description' => esc_html__('For multiple values, separate with commas. For BETWEEN, use two values separated by comma.', 'dynamic-post-grid-elementor-addon'),
+			]
+		);
+
+		$meta_repeater->add_control(
+			'meta_compare',
+			[
+				'label' => esc_html__('Compare', 'dynamic-post-grid-elementor-addon'),
+				'type' => Controls_Manager::SELECT,
+				'default' => '=',
+				'options' => [
+					'=' => '=',
+					'!=' => '!=',
+					'>' => '>',
+					'>=' => '>=',
+					'<' => '<',
+					'<=' => '<=',
+					'LIKE' => 'LIKE',
+					'NOT LIKE' => 'NOT LIKE',
+					'IN' => 'IN',
+					'NOT IN' => 'NOT IN',
+					'BETWEEN' => 'BETWEEN',
+					'NOT BETWEEN' => 'NOT BETWEEN',
+					'EXISTS' => 'EXISTS',
+					'NOT EXISTS' => 'NOT EXISTS',
+				],
+			]
+		);
+
+		$meta_repeater->add_control(
+			'meta_type',
+			[
+				'label' => esc_html__('Meta Type', 'dynamic-post-grid-elementor-addon'),
+				'type' => Controls_Manager::SELECT,
+				'default' => 'CHAR',
+				'options' => [
+					'CHAR' => 'CHAR',
+					'NUMERIC' => 'NUMERIC',
+					'DECIMAL' => 'DECIMAL',
+					'DATE' => 'DATE',
+					'DATETIME' => 'DATETIME',
+					'TIME' => 'TIME',
+					'BINARY' => 'BINARY',
+					'SIGNED' => 'SIGNED',
+					'UNSIGNED' => 'UNSIGNED',
+				],
+			]
+		);
+
+		$this->add_control(
+			'meta_query_list',
+			[
+				'label' => esc_html__('Meta Query Clauses', 'dynamic-post-grid-elementor-addon'),
+				'type' => Controls_Manager::REPEATER,
+				'fields' => $meta_repeater->get_controls(),
+				'title_field' => '{{{ meta_key }}}',
+				'description' => esc_html__('Add custom field filtering conditions.', 'dynamic-post-grid-elementor-addon'),
+			]
+		);
+
+		$this->add_control(
+			'meta_query_relation',
+			[
+				'label' => esc_html__('Meta Query Relation', 'dynamic-post-grid-elementor-addon'),
+				'type' => Controls_Manager::SELECT,
+				'default' => 'AND',
+				'options' => [
+					'AND' => __('AND', 'dynamic-post-grid-elementor-addon'),
+					'OR' => __('OR', 'dynamic-post-grid-elementor-addon'),
+				],
+			]
+		);
+
+		$this->end_controls_section();
 	}
 
 	/**
@@ -2468,6 +2629,51 @@ private function build_query_args($settings) {
     if (!empty($settings['include'])) {
         $included_ids = array_map('trim', explode(',', $settings['include']));
         $query_args['post__in'] = array_unique($included_ids);
+    }
+
+    if (!empty($settings['exclude'])) {
+        $excluded_ids = array_map('trim', explode(',', $settings['exclude']));
+        $query_args['post__not_in'] = array_unique($excluded_ids);
+    }
+
+    if (!empty($settings['ignore_sticky_posts']) && 'yes' === $settings['ignore_sticky_posts']) {
+        $query_args['ignore_sticky_posts'] = true;
+    }
+
+    if (!empty($settings['post_parent'])) {
+        $query_args['post_parent'] = absint($settings['post_parent']);
+    }
+
+    if (!empty($settings['meta_query_list'])) {
+        $meta_query = [];
+        foreach ($settings['meta_query_list'] as $item) {
+            if (!empty($item['meta_key'])) {
+                $clause = [
+                    'key'     => $item['meta_key'],
+                    'compare' => !empty($item['meta_compare']) ? $item['meta_compare'] : '=',
+                ];
+
+                if (!empty($item['meta_value'])) {
+                    $value = $item['meta_value'];
+                    if (in_array($clause['compare'], ['IN', 'NOT IN', 'BETWEEN', 'NOT BETWEEN'])) {
+                        $value = array_map('trim', explode(',', $value));
+                    }
+                    $clause['value'] = $value;
+                }
+
+                if (!empty($item['meta_type'])) {
+                    $clause['type'] = $item['meta_type'];
+                }
+
+                $meta_query[] = $clause;
+            }
+        }
+
+        if (!empty($meta_query)) {
+            $relation = !empty($settings['meta_query_relation']) ? $settings['meta_query_relation'] : 'AND';
+            $meta_query['relation'] = $relation;
+            $query_args['meta_query'] = $meta_query;
+        }
     }
 
     return $query_args;

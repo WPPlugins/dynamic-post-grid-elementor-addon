@@ -114,15 +114,30 @@ class DEPG_Admin {
 
 		$settings = get_post_meta( $post->ID, '_depg_sc_settings', true );
 		$defaults = [
-			'post_type'     => 'post',
-			'columns'       => '3',
-			'per_page'      => '6',
-			'orderby'       => 'date',
-			'order'         => 'DESC',
-			'categories'    => '',
-			'show_filter'   => '',
-			'show_load_more'=> '',
-			'blocks'        => [
+			'post_type'         => 'post',
+			'layout_mode'       => 'grid',
+			'columns'           => '3',
+			'per_page'          => '6',
+			'orderby'           => 'date',
+			'order'             => 'DESC',
+			'categories'        => '',
+			'exclude'           => '',
+			'offset'            => 0,
+			'ignore_sticky_posts' => '',
+			'post_parent'       => 0,
+			'meta_query_list'   => [],
+			'meta_query_relation' => 'AND',
+			'show_filter'       => '',
+			'show_load_more'    => '',
+			'slider_settings'   => [
+				'slides_per_view' => 1,
+				'autoplay'        => true,
+				'autoplay_speed'  => 3000,
+				'loop'            => true,
+				'arrows'          => true,
+				'dots'            => true,
+			],
+			'blocks'            => [
 				[ 'type' => 'thumbnail', 'settings' => [ 'size' => 'medium' ] ],
 				[ 'type' => 'title', 'settings' => [ 'tag' => 'h3' ] ],
 				[ 'type' => 'meta', 'settings' => [ 'items' => [ 'date' ] ] ],
@@ -136,155 +151,520 @@ class DEPG_Admin {
 		$user_presets = get_option( 'depg_user_presets', [] );
 		?>
 		<div class="depg-sc-editor">
-			<div class="depg-sc-settings">
-				<h3><?php esc_html_e( 'Post Query', 'dynamic-post-grid-elementor-addon' ); ?></h3>
-				<div class="depg-form-grid">
-					<div class="depg-field">
-						<label for="depg_sc_post_type"><?php esc_html_e( 'Post Type', 'dynamic-post-grid-elementor-addon' ); ?></label>
-						<select id="depg_sc_post_type" name="depg_sc[post_type]" class="regular-text">
-							<?php foreach ( $this->get_post_types() as $val => $label ) : ?>
-								<option value="<?php echo esc_attr( $val ); ?>" <?php selected( $settings['post_type'], $val ); ?>><?php echo esc_html( $label ); ?></option>
-							<?php endforeach; ?>
-						</select>
-					</div>
 
-					<div class="depg-field depg-field-sm">
-						<label for="depg_sc_columns"><?php esc_html_e( 'Columns', 'dynamic-post-grid-elementor-addon' ); ?></label>
-						<select id="depg_sc_columns" name="depg_sc[columns]">
-							<?php for ( $i = 1; $i <= 4; $i++ ) : ?>
-								<option value="<?php echo esc_attr( $i ); ?>" <?php selected( $settings['columns'], $i ); ?>><?php echo esc_html( $i ); ?></option>
-							<?php endfor; ?>
-						</select>
-					</div>
+			<!-- Tab Navigation -->
+			<nav class="depg-tabs-nav">
+				<button type="button" class="depg-tab active" data-tab="query">
+					<span class="dashicons dashicons-slides"></span>
+					<?php esc_html_e( 'Query', 'dynamic-post-grid-elementor-addon' ); ?>
+				</button>
+				<button type="button" class="depg-tab" data-tab="layout">
+					<span class="dashicons dashicons-grid-view"></span>
+					<?php esc_html_e( 'Layout', 'dynamic-post-grid-elementor-addon' ); ?>
+				</button>
+				<button type="button" class="depg-tab" data-tab="builder">
+					<span class="dashicons dashicons-layout"></span>
+					<?php esc_html_e( 'Builder', 'dynamic-post-grid-elementor-addon' ); ?>
+					<span class="depg-tab-count"><?php echo count( $blocks ); ?></span>
+				</button>
+				<button type="button" class="depg-tab" data-tab="style">
+					<span class="dashicons dashicons-admin-appearance"></span>
+					<?php esc_html_e( 'Style', 'dynamic-post-grid-elementor-addon' ); ?>
+				</button>
+				<button type="button" class="depg-tab" data-tab="advanced">
+					<span class="dashicons dashicons-admin-settings"></span>
+					<?php esc_html_e( 'Advanced', 'dynamic-post-grid-elementor-addon' ); ?>
+				</button>
+			</nav>
 
-					<div class="depg-field depg-field-sm">
-						<label for="depg_sc_per_page"><?php esc_html_e( 'Posts Per Page', 'dynamic-post-grid-elementor-addon' ); ?></label>
-						<input type="number" id="depg_sc_per_page" name="depg_sc[per_page]" value="<?php echo esc_attr( $settings['per_page'] ); ?>" class="small-text" min="-1" />
-					</div>
+			<!-- Tab Panels -->
+			<div class="depg-tabs-panels">
 
-					<div class="depg-field">
-						<label><?php esc_html_e( 'Order By', 'dynamic-post-grid-elementor-addon' ); ?></label>
-						<div class="depg-field-row">
-							<select id="depg_sc_orderby" name="depg_sc[orderby]">
-								<option value="date" <?php selected( $settings['orderby'], 'date' ); ?>><?php esc_html_e( 'Date', 'dynamic-post-grid-elementor-addon' ); ?></option>
-								<option value="title" <?php selected( $settings['orderby'], 'title' ); ?>><?php esc_html_e( 'Title', 'dynamic-post-grid-elementor-addon' ); ?></option>
-								<option value="ID" <?php selected( $settings['orderby'], 'ID' ); ?>><?php esc_html_e( 'ID', 'dynamic-post-grid-elementor-addon' ); ?></option>
-								<option value="modified" <?php selected( $settings['orderby'], 'modified' ); ?>><?php esc_html_e( 'Modified', 'dynamic-post-grid-elementor-addon' ); ?></option>
-								<option value="rand" <?php selected( $settings['orderby'], 'rand' ); ?>><?php esc_html_e( 'Random', 'dynamic-post-grid-elementor-addon' ); ?></option>
-								<option value="menu_order" <?php selected( $settings['orderby'], 'menu_order' ); ?>><?php esc_html_e( 'Menu Order', 'dynamic-post-grid-elementor-addon' ); ?></option>
-							</select>
-							<select id="depg_sc_order" name="depg_sc[order]">
-								<option value="DESC" <?php selected( $settings['order'], 'DESC' ); ?>><?php esc_html_e( 'DESC', 'dynamic-post-grid-elementor-addon' ); ?></option>
-								<option value="ASC" <?php selected( $settings['order'], 'ASC' ); ?>><?php esc_html_e( 'ASC', 'dynamic-post-grid-elementor-addon' ); ?></option>
-							</select>
+				<!-- ═══ QUERY TAB ═══ -->
+				<div class="depg-tab-panel active" data-panel="query">
+					<div class="depg-card">
+						<div class="depg-card-header">
+							<div class="depg-card-icon"><span class="dashicons dashicons-slides"></span></div>
+							<div>
+								<h3 class="depg-card-title"><?php esc_html_e( 'Post Source', 'dynamic-post-grid-elementor-addon' ); ?></h3>
+								<p class="depg-card-desc"><?php esc_html_e( 'Configure which posts to display and how to order them.', 'dynamic-post-grid-elementor-addon' ); ?></p>
+							</div>
+						</div>
+						<div class="depg-form-grid">
+							<div class="depg-field">
+								<label for="depg_sc_post_type"><?php esc_html_e( 'Post Type', 'dynamic-post-grid-elementor-addon' ); ?></label>
+								<select id="depg_sc_post_type" name="depg_sc[post_type]">
+									<?php foreach ( $this->get_post_types() as $val => $label ) : ?>
+										<option value="<?php echo esc_attr( $val ); ?>" <?php selected( $settings['post_type'], $val ); ?>><?php echo esc_html( $label ); ?></option>
+									<?php endforeach; ?>
+								</select>
+							</div>
+
+							<div class="depg-field">
+								<label><?php esc_html_e( 'Order By', 'dynamic-post-grid-elementor-addon' ); ?></label>
+								<div class="depg-field-row">
+									<select id="depg_sc_orderby" name="depg_sc[orderby]">
+										<option value="date" <?php selected( $settings['orderby'], 'date' ); ?>><?php esc_html_e( 'Date', 'dynamic-post-grid-elementor-addon' ); ?></option>
+										<option value="title" <?php selected( $settings['orderby'], 'title' ); ?>><?php esc_html_e( 'Title', 'dynamic-post-grid-elementor-addon' ); ?></option>
+										<option value="ID" <?php selected( $settings['orderby'], 'ID' ); ?>><?php esc_html_e( 'ID', 'dynamic-post-grid-elementor-addon' ); ?></option>
+										<option value="modified" <?php selected( $settings['orderby'], 'modified' ); ?>><?php esc_html_e( 'Modified', 'dynamic-post-grid-elementor-addon' ); ?></option>
+										<option value="rand" <?php selected( $settings['orderby'], 'rand' ); ?>><?php esc_html_e( 'Random', 'dynamic-post-grid-elementor-addon' ); ?></option>
+										<option value="menu_order" <?php selected( $settings['orderby'], 'menu_order' ); ?>><?php esc_html_e( 'Menu Order', 'dynamic-post-grid-elementor-addon' ); ?></option>
+									</select>
+									<select id="depg_sc_order" name="depg_sc[order]">
+										<option value="DESC" <?php selected( $settings['order'], 'DESC' ); ?>><?php esc_html_e( 'DESC', 'dynamic-post-grid-elementor-addon' ); ?></option>
+										<option value="ASC" <?php selected( $settings['order'], 'ASC' ); ?>><?php esc_html_e( 'ASC', 'dynamic-post-grid-elementor-addon' ); ?></option>
+									</select>
+								</div>
+							</div>
+
+							<div class="depg-field depg-field-full">
+								<label for="depg_sc_categories"><?php esc_html_e( 'Categories', 'dynamic-post-grid-elementor-addon' ); ?></label>
+								<select id="depg_sc_categories" name="depg_sc[categories][]" multiple class="depg-multiselect">
+									<?php
+									$selected_cats = $settings['categories'] ?? [];
+									if ( ! is_array( $selected_cats ) ) {
+										$selected_cats = array_map( 'trim', explode( ',', (string) $selected_cats ) );
+									}
+									$selected_cats = array_map( 'absint', $selected_cats );
+									$all_cats = get_terms( [ 'taxonomy' => 'category', 'hide_empty' => false ] );
+									if ( is_array( $all_cats ) && ! empty( $all_cats ) ) :
+									foreach ( $all_cats as $cat ) :
+									?>
+										<option value="<?php echo esc_attr( $cat->term_id ); ?>" <?php echo in_array( $cat->term_id, $selected_cats ) ? 'selected' : ''; ?>><?php echo esc_html( $cat->name ); ?></option>
+									<?php endforeach; endif; ?>
+								</select>
+								<p class="depg-field-desc"><?php esc_html_e( 'Filter posts by category. Leave empty to show all.', 'dynamic-post-grid-elementor-addon' ); ?></p>
+							</div>
+
+							<div class="depg-field">
+								<label for="depg_sc_exclude"><?php esc_html_e( 'Exclude IDs', 'dynamic-post-grid-elementor-addon' ); ?></label>
+								<input type="text" id="depg_sc_exclude" name="depg_sc[exclude]" value="<?php echo esc_attr( $settings['exclude'] ?? '' ); ?>" placeholder="10, 15, 17" />
+								<p class="depg-field-desc"><?php esc_html_e( 'Comma separated post IDs.', 'dynamic-post-grid-elementor-addon' ); ?></p>
+							</div>
+
+							<div class="depg-field">
+								<label for="depg_sc_offset"><?php esc_html_e( 'Offset', 'dynamic-post-grid-elementor-addon' ); ?></label>
+								<input type="number" id="depg_sc_offset" name="depg_sc[offset]" value="<?php echo esc_attr( $settings['offset'] ?? 0 ); ?>" min="0" />
+							</div>
+
+							<div class="depg-field">
+								<label for="depg_sc_post_parent"><?php esc_html_e( 'Post Parent ID', 'dynamic-post-grid-elementor-addon' ); ?></label>
+								<input type="number" id="depg_sc_post_parent" name="depg_sc[post_parent]" value="<?php echo esc_attr( $settings['post_parent'] ?? 0 ); ?>" min="0" />
+							</div>
+
+							<div class="depg-field">
+								<label class="depg-toggle">
+									<input type="checkbox" name="depg_sc[ignore_sticky_posts]" value="1" <?php checked( ! empty( $settings['ignore_sticky_posts'] ) ); ?> />
+									<?php esc_html_e( 'Ignore sticky posts', 'dynamic-post-grid-elementor-addon' ); ?>
+								</label>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<!-- ═══ LAYOUT TAB ═══ -->
+				<div class="depg-tab-panel" data-panel="layout">
+					<div class="depg-card">
+						<div class="depg-card-header">
+							<div class="depg-card-icon"><span class="dashicons dashicons-grid-view"></span></div>
+							<div>
+								<h3 class="depg-card-title"><?php esc_html_e( 'Grid Settings', 'dynamic-post-grid-elementor-addon' ); ?></h3>
+								<p class="depg-card-desc"><?php esc_html_e( 'Choose your layout mode and grid dimensions.', 'dynamic-post-grid-elementor-addon' ); ?></p>
+							</div>
+						</div>
+
+						<div class="depg-field depg-mb-2">
+							<label><?php esc_html_e( 'Layout Mode', 'dynamic-post-grid-elementor-addon' ); ?></label>
+							<div class="depg-layout-options">
+								<label class="depg-layout-option <?php echo ( $settings['layout_mode'] ?? 'grid' ) === 'grid' ? 'active' : ''; ?>">
+									<input type="radio" name="depg_sc[layout_mode]" value="grid" <?php checked( $settings['layout_mode'] ?? 'grid', 'grid' ); ?> />
+									<span class="depg-layout-option-icon dashicons dashicons-grid-view"></span>
+									<span class="depg-layout-option-label"><?php esc_html_e( 'Grid', 'dynamic-post-grid-elementor-addon' ); ?></span>
+								</label>
+								<label class="depg-layout-option <?php echo ( $settings['layout_mode'] ?? '' ) === 'masonry' ? 'active' : ''; ?>">
+									<input type="radio" name="depg_sc[layout_mode]" value="masonry" <?php checked( $settings['layout_mode'] ?? '', 'masonry' ); ?> />
+									<span class="depg-layout-option-icon dashicons dashicons-columns"></span>
+									<span class="depg-layout-option-label"><?php esc_html_e( 'Masonry', 'dynamic-post-grid-elementor-addon' ); ?></span>
+								</label>
+								<label class="depg-layout-option <?php echo ( $settings['layout_mode'] ?? '' ) === 'list' ? 'active' : ''; ?>">
+									<input type="radio" name="depg_sc[layout_mode]" value="list" <?php checked( $settings['layout_mode'] ?? '', 'list' ); ?> />
+									<span class="depg-layout-option-icon dashicons dashicons-list-view"></span>
+									<span class="depg-layout-option-label"><?php esc_html_e( 'List', 'dynamic-post-grid-elementor-addon' ); ?></span>
+								</label>
+								<label class="depg-layout-option <?php echo ( $settings['layout_mode'] ?? '' ) === 'slider' ? 'active' : ''; ?>">
+									<input type="radio" name="depg_sc[layout_mode]" value="slider" <?php checked( $settings['layout_mode'] ?? '', 'slider' ); ?> />
+									<span class="depg-layout-option-icon dashicons dashicons-slides"></span>
+									<span class="depg-layout-option-label"><?php esc_html_e( 'Slider', 'dynamic-post-grid-elementor-addon' ); ?></span>
+								</label>
+							</div>
+						</div>
+
+						<div class="depg-field-row depg-mb-2" id="depg-columns-row">
+							<div class="depg-field">
+								<label><?php esc_html_e( 'Columns', 'dynamic-post-grid-elementor-addon' ); ?></label>
+								<div class="depg-column-picker">
+									<?php for ( $i = 1; $i <= 4; $i++ ) : ?>
+										<label class="depg-column-btn <?php selected( $settings['columns'], $i ); ?>">
+											<input type="radio" name="depg_sc[columns]" value="<?php echo esc_attr( $i ); ?>" <?php checked( $settings['columns'], $i ); ?> />
+											<?php echo esc_html( $i ); ?>
+										</label>
+									<?php endfor; ?>
+								</div>
+							</div>
+							<div class="depg-field">
+								<label for="depg_sc_per_page"><?php esc_html_e( 'Posts Per Page', 'dynamic-post-grid-elementor-addon' ); ?></label>
+								<input type="number" id="depg_sc_per_page" name="depg_sc[per_page]" value="<?php echo esc_attr( $settings['per_page'] ); ?>" min="-1" />
+								<p class="depg-field-desc"><?php esc_html_e( 'Use -1 to show all posts.', 'dynamic-post-grid-elementor-addon' ); ?></p>
+							</div>
 						</div>
 					</div>
 
-					<div class="depg-field depg-field-full">
-						<label for="depg_sc_categories"><?php esc_html_e( 'Categories', 'dynamic-post-grid-elementor-addon' ); ?></label>
-						<select id="depg_sc_categories" name="depg_sc[categories][]" multiple class="depg-multiselect">
+					<?php
+					$slider = $settings['slider_settings'] ?? [];
+					$slider = wp_parse_args( $slider, [
+						'slides_per_view' => 1,
+						'autoplay'        => true,
+						'autoplay_speed'  => 3000,
+						'loop'            => true,
+						'arrows'          => true,
+						'dots'            => true,
+					] );
+					$is_slider = ( $settings['layout_mode'] ?? 'grid' ) === 'slider';
+					?>
+					<div class="depg-card depg-slider-options" id="depg-slider-options" style="<?php echo $is_slider ? '' : 'display:none;'; ?>">
+						<div class="depg-card-header">
+							<div class="depg-card-icon"><span class="dashicons dashicons-slides"></span></div>
+							<div>
+								<h3 class="depg-card-title"><?php esc_html_e( 'Slider Options', 'dynamic-post-grid-elementor-addon' ); ?></h3>
+								<p class="depg-card-desc"><?php esc_html_e( 'Configure carousel behavior and navigation.', 'dynamic-post-grid-elementor-addon' ); ?></p>
+							</div>
+						</div>
+						<div class="depg-form-grid">
+							<div class="depg-field">
+								<label><?php esc_html_e( 'Slides Per View', 'dynamic-post-grid-elementor-addon' ); ?></label>
+								<select name="depg_sc[slider_settings][slides_per_view]">
+									<?php for ( $i = 1; $i <= 4; $i++ ) : ?>
+										<option value="<?php echo esc_attr( $i ); ?>" <?php selected( $slider['slides_per_view'], $i ); ?>><?php echo esc_html( $i ); ?></option>
+									<?php endfor; ?>
+								</select>
+							</div>
+							<div class="depg-field">
+								<label><?php esc_html_e( 'Auto-play Speed (ms)', 'dynamic-post-grid-elementor-addon' ); ?></label>
+								<input type="number" name="depg_sc[slider_settings][autoplay_speed]" value="<?php echo esc_attr( $slider['autoplay_speed'] ); ?>" min="500" step="500" />
+							</div>
+							<div class="depg-field">
+								<label class="depg-toggle">
+									<input type="checkbox" name="depg_sc[slider_settings][autoplay]" value="1" <?php checked( ! empty( $slider['autoplay'] ) ); ?> />
+									<?php esc_html_e( 'Auto-play', 'dynamic-post-grid-elementor-addon' ); ?>
+								</label>
+							</div>
+							<div class="depg-field">
+								<label class="depg-toggle">
+									<input type="checkbox" name="depg_sc[slider_settings][loop]" value="1" <?php checked( ! empty( $slider['loop'] ) ); ?> />
+									<?php esc_html_e( 'Loop (infinite scroll)', 'dynamic-post-grid-elementor-addon' ); ?>
+								</label>
+							</div>
+							<div class="depg-field">
+								<label class="depg-toggle">
+									<input type="checkbox" name="depg_sc[slider_settings][arrows]" value="1" <?php checked( ! empty( $slider['arrows'] ) ); ?> />
+									<?php esc_html_e( 'Navigation Arrows', 'dynamic-post-grid-elementor-addon' ); ?>
+								</label>
+							</div>
+							<div class="depg-field">
+								<label class="depg-toggle">
+									<input type="checkbox" name="depg_sc[slider_settings][dots]" value="1" <?php checked( ! empty( $slider['dots'] ) ); ?> />
+									<?php esc_html_e( 'Pagination Dots', 'dynamic-post-grid-elementor-addon' ); ?>
+								</label>
+							</div>
+						</div>
+					</div>
+
+					<div class="depg-card">
+						<div class="depg-card-header">
+							<div class="depg-card-icon"><span class="dashicons dashicons-visibility"></span></div>
+							<div>
+								<h3 class="depg-card-title"><?php esc_html_e( 'Frontend Features', 'dynamic-post-grid-elementor-addon' ); ?></h3>
+								<p class="depg-card-desc"><?php esc_html_e( 'Enable interactive elements on the frontend.', 'dynamic-post-grid-elementor-addon' ); ?></p>
+							</div>
+						</div>
+						<div class="depg-field depg-mb-1">
+							<label class="depg-toggle">
+								<input type="checkbox" name="depg_sc[show_filter]" value="1" <?php checked( ! empty( $settings['show_filter'] ) ); ?> />
+								<?php esc_html_e( 'Show category filter buttons', 'dynamic-post-grid-elementor-addon' ); ?>
+							</label>
+						</div>
+						<div class="depg-field">
+							<label class="depg-toggle">
+								<input type="checkbox" name="depg_sc[show_load_more]" value="1" <?php checked( ! empty( $settings['show_load_more'] ) ); ?> />
+								<?php esc_html_e( 'Show Load More button', 'dynamic-post-grid-elementor-addon' ); ?>
+							</label>
+						</div>
+					</div>
+				</div>
+
+				<!-- ═══ BUILDER TAB ═══ -->
+				<div class="depg-tab-panel" data-panel="builder">
+					<div class="depg-card depg-mb-0">
+						<div class="depg-card-header">
+							<div class="depg-card-icon"><span class="dashicons dashicons-layout"></span></div>
+							<div>
+								<h3 class="depg-card-title">
+									<?php esc_html_e( 'Layout Builder', 'dynamic-post-grid-elementor-addon' ); ?>
+									<span class="depg-tab-count depg-block-count"><?php echo count( $blocks ); ?></span>
+								</h3>
+								<p class="depg-card-desc"><?php esc_html_e( 'Drag blocks from the palette to build your card layout. Drag to reorder.', 'dynamic-post-grid-elementor-addon' ); ?></p>
+							</div>
+						</div>
+
+						<div class="depg-builder-layout">
+							<div class="depg-block-palette">
+								<div class="depg-palette-title"><?php esc_html_e( 'Available Blocks', 'dynamic-post-grid-elementor-addon' ); ?></div>
+								<div class="depg-palette-blocks">
+									<div class="depg-palette-block" data-type="thumbnail"><span class="dashicons dashicons-format-image"></span><?php esc_html_e( 'Featured Image', 'dynamic-post-grid-elementor-addon' ); ?></div>
+									<div class="depg-palette-block" data-type="title"><span class="dashicons dashicons-editor-textcolor"></span><?php esc_html_e( 'Title', 'dynamic-post-grid-elementor-addon' ); ?></div>
+									<div class="depg-palette-block" data-type="meta"><span class="dashicons dashicons-admin-users"></span><?php esc_html_e( 'Meta', 'dynamic-post-grid-elementor-addon' ); ?></div>
+									<div class="depg-palette-block" data-type="excerpt"><span class="dashicons dashicons-editor-alignleft"></span><?php esc_html_e( 'Excerpt', 'dynamic-post-grid-elementor-addon' ); ?></div>
+									<div class="depg-palette-block" data-type="readmore"><span class="dashicons dashicons-admin-links"></span><?php esc_html_e( 'Read More', 'dynamic-post-grid-elementor-addon' ); ?></div>
+									<div class="depg-palette-block" data-type="terms"><span class="dashicons dashicons-category"></span><?php esc_html_e( 'Terms', 'dynamic-post-grid-elementor-addon' ); ?></div>
+									<div class="depg-palette-block" data-type="divider"><span class="dashicons dashicons-minus"></span><?php esc_html_e( 'Divider', 'dynamic-post-grid-elementor-addon' ); ?></div>
+									<div class="depg-palette-block" data-type="spacer"><span class="dashicons dashicons-image-flip-vertical"></span><?php esc_html_e( 'Spacer', 'dynamic-post-grid-elementor-addon' ); ?></div>
+									<div class="depg-palette-block" data-type="custom_html"><span class="dashicons dashicons-editor-code"></span><?php esc_html_e( 'Custom HTML', 'dynamic-post-grid-elementor-addon' ); ?></div>
+									<div class="depg-palette-block" data-type="button"><span class="dashicons dashicons-button"></span><?php esc_html_e( 'Button', 'dynamic-post-grid-elementor-addon' ); ?></div>
+									<div class="depg-palette-block" data-type="price"><span class="dashicons dashicons-money-alt"></span><?php esc_html_e( 'Price', 'dynamic-post-grid-elementor-addon' ); ?></div>
+									<div class="depg-palette-block" data-type="rating"><span class="dashicons dashicons-star-filled"></span><?php esc_html_e( 'Rating', 'dynamic-post-grid-elementor-addon' ); ?></div>
+									<div class="depg-palette-block" data-type="custom_field"><span class="dashicons dashicons-admin-settings"></span><?php esc_html_e( 'Custom Field', 'dynamic-post-grid-elementor-addon' ); ?></div>
+								</div>
+							</div>
+
+							<div class="depg-block-canvas">
+								<div id="depg-block-list" class="depg-block-list">
+									<?php if ( empty( $blocks ) ) : ?>
+										<div class="depg-block-empty">
+											<span class="dashicons dashicons-layout"></span>
+											<?php esc_html_e( 'Drag blocks here to build your layout.', 'dynamic-post-grid-elementor-addon' ); ?>
+										</div>
+									<?php else : ?>
+										<?php foreach ( $blocks as $i => $block ) : ?>
+											<?php $this->render_block_item( $block, $i ); ?>
+										<?php endforeach; ?>
+									<?php endif; ?>
+								</div>
+								<input type="hidden" id="depg_blocks_json" name="depg_sc[blocks_json]" value="<?php echo esc_attr( wp_json_encode( $blocks ) ); ?>" />
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<!-- ═══ STYLE TAB ═══ -->
+				<div class="depg-tab-panel" data-panel="style">
+					<div class="depg-card">
+						<div class="depg-card-header">
+							<div class="depg-card-icon"><span class="dashicons dashicons-admin-appearance"></span></div>
+							<div>
+								<h3 class="depg-card-title"><?php esc_html_e( 'Built-in Presets', 'dynamic-post-grid-elementor-addon' ); ?></h3>
+								<p class="depg-card-desc"><?php esc_html_e( 'Quick-start with a pre-configured layout style.', 'dynamic-post-grid-elementor-addon' ); ?></p>
+							</div>
+						</div>
+
+						<div class="depg-presets-grid">
 							<?php
-							$selected_cats = $settings['categories'] ?? [];
-							if ( ! is_array( $selected_cats ) ) {
-								$selected_cats = array_map( 'trim', explode( ',', (string) $selected_cats ) );
-							}
-							$selected_cats = array_map( 'absint', $selected_cats );
-							$all_cats = get_terms( [ 'taxonomy' => 'category', 'hide_empty' => false ] );
-							if ( is_array( $all_cats ) && ! empty( $all_cats ) ) :
-							foreach ( $all_cats as $cat ) :
+							$preset_icons = [
+								'full-card'       => '📋',
+								'minimal'         => '✨',
+								'thumbnail-title' => '🖼',
+								'card-terms'      => '🏷',
+								'title-only'      => '📝',
+								'large-image'     => '📸',
+								'meta-card'       => '📑',
+								'thumbnail-only'  => '🖼',
+							];
+							foreach ( $presets as $key => $preset ) :
 							?>
-								<option value="<?php echo esc_attr( $cat->term_id ); ?>" <?php echo in_array( $cat->term_id, $selected_cats ) ? 'selected' : ''; ?>><?php echo esc_html( $cat->name ); ?></option>
-							<?php endforeach; endif; ?>
-						</select>
-						<p class="depg-field-desc"><?php esc_html_e( 'Filter posts by category. Leave empty to show all.', 'dynamic-post-grid-elementor-addon' ); ?></p>
-					</div>
-
-					<div class="depg-field depg-field-full">
-						<label><?php esc_html_e( 'Frontend Filters', 'dynamic-post-grid-elementor-addon' ); ?></label>
-						<label class="depg-toggle"><input type="checkbox" name="depg_sc[show_filter]" value="1" <?php checked( ! empty( $settings['show_filter'] ) ); ?> /> <?php esc_html_e( 'Show category filter buttons', 'dynamic-post-grid-elementor-addon' ); ?></label>
-						<label class="depg-toggle"><input type="checkbox" name="depg_sc[show_load_more]" value="1" <?php checked( ! empty( $settings['show_load_more'] ) ); ?> /> <?php esc_html_e( 'Show Load More button', 'dynamic-post-grid-elementor-addon' ); ?></label>
-					</div>
-				</div>
-			</div>
-
-			<div class="depg-sc-presets">
-				<h3><?php esc_html_e( 'Style Presets', 'dynamic-post-grid-elementor-addon' ); ?></h3>
-				<div class="depg-preset-controls">
-					<select id="depg-preset-select" class="regular-text">
-						<option value=""><?php esc_html_e( '— Select a preset —', 'dynamic-post-grid-elementor-addon' ); ?></option>
-						<optgroup label="<?php esc_attr_e( 'Built-in', 'dynamic-post-grid-elementor-addon' ); ?>">
-							<?php foreach ( $presets as $key => $preset ) : ?>
-								<option value="<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $preset['label'] ); ?></option>
+								<div class="depg-preset-card" data-preset="<?php echo esc_attr( $key ); ?>">
+									<div class="depg-preset-card-icon"><?php echo $preset_icons[ $key ] ?? '📋'; ?></div>
+									<div class="depg-preset-card-name"><?php echo esc_html( $preset['label'] ); ?></div>
+								</div>
 							<?php endforeach; ?>
-						</optgroup>
-						<?php if ( ! empty( $user_presets ) ) : ?>
-							<optgroup label="<?php esc_attr_e( 'My Presets', 'dynamic-post-grid-elementor-addon' ); ?>">
-								<?php foreach ( $user_presets as $key => $up ) : ?>
-									<option value="user_<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $up['label'] ); ?></option>
-								<?php endforeach; ?>
-							</optgroup>
-						<?php endif; ?>
-					</select>
-					<button type="button" class="button" id="depg-load-preset"><?php esc_html_e( 'Load', 'dynamic-post-grid-elementor-addon' ); ?></button>
-					<button type="button" class="button" id="depg-reset-default"><?php esc_html_e( 'Reset to Default', 'dynamic-post-grid-elementor-addon' ); ?></button>
-					<button type="button" class="button" id="depg-save-preset-btn"><?php esc_html_e( 'Save Current as Preset', 'dynamic-post-grid-elementor-addon' ); ?></button>
-				</div>
-				<div id="depg-save-preset-form" style="display:none;margin-top:8px;">
-					<input type="text" id="depg-preset-name" placeholder="<?php esc_attr_e( 'Preset name…', 'dynamic-post-grid-elementor-addon' ); ?>" class="regular-text" />
-					<button type="button" class="button button-primary" id="depg-save-preset-confirm"><?php esc_html_e( 'Save', 'dynamic-post-grid-elementor-addon' ); ?></button>
-					<button type="button" class="button" id="depg-save-preset-cancel"><?php esc_html_e( 'Cancel', 'dynamic-post-grid-elementor-addon' ); ?></button>
-				</div>
-			</div>
+						</div>
 
-			<div class="depg-sc-layout-builder">
-				<h3><?php esc_html_e( 'Layout Builder', 'dynamic-post-grid-elementor-addon' ); ?>
-					<span class="depg-block-count"><?php echo count( $blocks ); ?> <?php esc_html_e( 'blocks', 'dynamic-post-grid-elementor-addon' ); ?></span>
-				</h3>
-				<p class="description"><?php esc_html_e( 'Drag blocks from the left panel to build your layout. Drag to reorder.', 'dynamic-post-grid-elementor-addon' ); ?></p>
-
-				<div class="depg-layout-builder-wrap">
-					<div class="depg-available-blocks">
-						<h4><?php esc_html_e( 'Available Blocks', 'dynamic-post-grid-elementor-addon' ); ?></h4>
-						<div class="depg-block-palette">
-							<div class="depg-palette-block" data-type="thumbnail"><?php esc_html_e( 'Featured Image', 'dynamic-post-grid-elementor-addon' ); ?></div>
-							<div class="depg-palette-block" data-type="title"><?php esc_html_e( 'Title', 'dynamic-post-grid-elementor-addon' ); ?></div>
-							<div class="depg-palette-block" data-type="meta"><?php esc_html_e( 'Meta', 'dynamic-post-grid-elementor-addon' ); ?></div>
-							<div class="depg-palette-block" data-type="excerpt"><?php esc_html_e( 'Excerpt', 'dynamic-post-grid-elementor-addon' ); ?></div>
-							<div class="depg-palette-block" data-type="readmore"><?php esc_html_e( 'Read More', 'dynamic-post-grid-elementor-addon' ); ?></div>
-							<div class="depg-palette-block" data-type="terms"><?php esc_html_e( 'Terms', 'dynamic-post-grid-elementor-addon' ); ?></div>
-							<div class="depg-palette-block" data-type="divider"><?php esc_html_e( 'Divider', 'dynamic-post-grid-elementor-addon' ); ?></div>
-							<div class="depg-palette-block" data-type="spacer"><?php esc_html_e( 'Spacer', 'dynamic-post-grid-elementor-addon' ); ?></div>
-							<div class="depg-palette-block" data-type="custom_html"><?php esc_html_e( 'Custom HTML', 'dynamic-post-grid-elementor-addon' ); ?></div>
-							<div class="depg-palette-block" data-type="button"><?php esc_html_e( 'Button', 'dynamic-post-grid-elementor-addon' ); ?></div>
-							<div class="depg-palette-block" data-type="price"><?php esc_html_e( 'Price', 'dynamic-post-grid-elementor-addon' ); ?></div>
-							<div class="depg-palette-block" data-type="rating"><?php esc_html_e( 'Rating', 'dynamic-post-grid-elementor-addon' ); ?></div>
-							<div class="depg-palette-block" data-type="custom_field"><?php esc_html_e( 'Custom Field', 'dynamic-post-grid-elementor-addon' ); ?></div>
-							<div class="depg-palette-block" data-type="slider"><?php esc_html_e( 'Slider', 'dynamic-post-grid-elementor-addon' ); ?></div>
+						<div style="margin-top:16px;display:flex;gap:12px;align-items:center;">
+							<div class="depg-field" style="flex:1;margin-bottom:0;">
+								<select id="depg-preset-select" style="width:100%;">
+									<option value=""><?php esc_html_e( '-- Select a preset --', 'dynamic-post-grid-elementor-addon' ); ?></option>
+									<optgroup label="<?php esc_attr_e( 'Built-in', 'dynamic-post-grid-elementor-addon' ); ?>">
+										<?php foreach ( $presets as $key => $preset ) : ?>
+											<option value="<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $preset['label'] ); ?></option>
+										<?php endforeach; ?>
+									</optgroup>
+									<?php if ( ! empty( $user_presets ) ) : ?>
+										<optgroup label="<?php esc_attr_e( 'My Presets', 'dynamic-post-grid-elementor-addon' ); ?>">
+											<?php foreach ( $user_presets as $key => $up ) : ?>
+												<option value="user_<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $up['label'] ); ?></option>
+											<?php endforeach; ?>
+										</optgroup>
+									<?php endif; ?>
+								</select>
+							</div>
+							<button type="button" class="button" id="depg-load-preset"><?php esc_html_e( 'Load', 'dynamic-post-grid-elementor-addon' ); ?></button>
+							<button type="button" class="button" id="depg-reset-default"><?php esc_html_e( 'Reset', 'dynamic-post-grid-elementor-addon' ); ?></button>
 						</div>
 					</div>
 
-					<div class="depg-block-canvas">
-						<div id="depg-block-list" class="depg-block-list">
-							<?php if ( empty( $blocks ) ) : ?>
-								<div class="depg-block-empty"><?php esc_html_e( 'Drag blocks here to build your layout.', 'dynamic-post-grid-elementor-addon' ); ?></div>
-							<?php else : ?>
-								<?php foreach ( $blocks as $i => $block ) : ?>
-									<?php $this->render_block_item( $block, $i ); ?>
+					<div class="depg-card">
+						<div class="depg-card-header">
+							<div class="depg-card-icon"><span class="dashicons dashicons-bookmark"></span></div>
+							<div>
+								<h3 class="depg-card-title"><?php esc_html_e( 'My Presets', 'dynamic-post-grid-elementor-addon' ); ?></h3>
+								<p class="depg-card-desc"><?php esc_html_e( 'Save your current layout as a reusable preset.', 'dynamic-post-grid-elementor-addon' ); ?></p>
+							</div>
+						</div>
+
+						<div id="depg-user-presets-grid" class="depg-presets-grid">
+							<?php if ( ! empty( $user_presets ) ) : ?>
+								<?php foreach ( $user_presets as $key => $up ) : ?>
+									<div class="depg-preset-card" data-preset="user_<?php echo esc_attr( $key ); ?>">
+										<button type="button" class="depg-preset-card-delete dashicons dashicons-no-alt" data-key="<?php echo esc_attr( $key ); ?>" title="<?php esc_attr_e( 'Delete', 'dynamic-post-grid-elementor-addon' ); ?>"></button>
+										<div class="depg-preset-card-icon dashicons dashicons-layout"></div>
+										<div class="depg-preset-card-name"><?php echo esc_html( $up['label'] ); ?></div>
+									</div>
 								<?php endforeach; ?>
+							<?php else : ?>
+								<p style="color:var(--depg-text-light);font-size:13px;grid-column:1/-1;"><?php esc_html_e( 'No saved presets yet.', 'dynamic-post-grid-elementor-addon' ); ?></p>
 							<?php endif; ?>
 						</div>
-						<input type="hidden" id="depg_blocks_json" name="depg_sc[blocks_json]" value="<?php echo esc_attr( wp_json_encode( $blocks ) ); ?>" />
+
+						<button type="button" class="button" id="depg-save-preset-btn" style="margin-top:16px;">
+							<span class="dashicons dashicons-plus-alt2" style="margin-top:3px;"></span>
+							<?php esc_html_e( 'Save Current Layout as Preset', 'dynamic-post-grid-elementor-addon' ); ?>
+						</button>
+
+						<div id="depg-save-preset-form" class="depg-save-preset-form">
+							<div class="depg-save-preset-row">
+								<div class="depg-field">
+									<label for="depg-preset-name"><?php esc_html_e( 'Preset Name', 'dynamic-post-grid-elementor-addon' ); ?></label>
+									<input type="text" id="depg-preset-name" placeholder="<?php esc_attr_e( 'e.g. My Blog Card', 'dynamic-post-grid-elementor-addon' ); ?>" />
+								</div>
+								<button type="button" class="button button-primary" id="depg-save-preset-confirm"><?php esc_html_e( 'Save', 'dynamic-post-grid-elementor-addon' ); ?></button>
+								<button type="button" class="button" id="depg-save-preset-cancel"><?php esc_html_e( 'Cancel', 'dynamic-post-grid-elementor-addon' ); ?></button>
+							</div>
+						</div>
 					</div>
 				</div>
-			</div>
-		</div>
 
-		<div class="depg-sc-shortcode-preview">
-			<h3><?php esc_html_e( 'Shortcode', 'dynamic-post-grid-elementor-addon' ); ?></h3>
-			<div class="depg-sc-code-wrap">
-				<code id="depg-sc-code">[depg_grid id="<?php echo esc_attr( $post->ID ); ?>"]</code>
-				<button type="button" class="button button-primary depg-copy-sc" data-code="[depg_grid id=&quot;<?php echo esc_attr( $post->ID ); ?>&quot;]"><?php esc_html_e( 'Copy Shortcode', 'dynamic-post-grid-elementor-addon' ); ?></button>
+				<!-- ═══ ADVANCED TAB ═══ -->
+				<div class="depg-tab-panel" data-panel="advanced">
+					<div class="depg-card">
+						<div class="depg-card-header">
+							<div class="depg-card-icon"><span class="dashicons dashicons-database"></span></div>
+							<div>
+								<h3 class="depg-card-title"><?php esc_html_e( 'Meta Query', 'dynamic-post-grid-elementor-addon' ); ?></h3>
+								<p class="depg-card-desc"><?php esc_html_e( 'Filter posts by custom field values.', 'dynamic-post-grid-elementor-addon' ); ?></p>
+							</div>
+						</div>
+
+						<div id="depg-meta-query-repeater">
+							<?php
+							$meta_query_list = $settings['meta_query_list'] ?? [];
+							if ( ! is_array( $meta_query_list ) ) {
+								$meta_query_list = [];
+							}
+							$meta_query_index = 0;
+							foreach ( $meta_query_list as $mq ) :
+							?>
+							<div class="depg-meta-clause">
+								<div class="depg-field">
+									<label><?php esc_html_e( 'Meta Key', 'dynamic-post-grid-elementor-addon' ); ?></label>
+									<input type="text" name="depg_sc[meta_query_list][<?php echo esc_attr( $meta_query_index ); ?>][meta_key]" value="<?php echo esc_attr( $mq['meta_key'] ?? '' ); ?>" placeholder="<?php esc_attr_e( 'e.g. _price', 'dynamic-post-grid-elementor-addon' ); ?>" />
+								</div>
+								<div class="depg-field">
+									<label><?php esc_html_e( 'Compare', 'dynamic-post-grid-elementor-addon' ); ?></label>
+									<select name="depg_sc[meta_query_list][<?php echo esc_attr( $meta_query_index ); ?>][meta_compare]">
+										<?php $selected_compare = $mq['meta_compare'] ?? '='; ?>
+										<option value="=" <?php selected( $selected_compare, '=' ); ?>>=</option>
+										<option value="!=" <?php selected( $selected_compare, '!=' ); ?>>!=</option>
+										<option value=">" <?php selected( $selected_compare, '>' ); ?>></option>
+										<option value=">=" <?php selected( $selected_compare, '>=' ); ?>>>=</option>
+										<option value="<" <?php selected( $selected_compare, '<' ); ?>><</option>
+										<option value="<=" <?php selected( $selected_compare, '<=' ); ?>><=</option>
+										<option value="LIKE" <?php selected( $selected_compare, 'LIKE' ); ?>>LIKE</option>
+										<option value="NOT LIKE" <?php selected( $selected_compare, 'NOT LIKE' ); ?>>NOT LIKE</option>
+										<option value="IN" <?php selected( $selected_compare, 'IN' ); ?>>IN</option>
+										<option value="NOT IN" <?php selected( $selected_compare, 'NOT IN' ); ?>>NOT IN</option>
+										<option value="EXISTS" <?php selected( $selected_compare, 'EXISTS' ); ?>>EXISTS</option>
+										<option value="NOT EXISTS" <?php selected( $selected_compare, 'NOT EXISTS' ); ?>>NOT EXISTS</option>
+									</select>
+								</div>
+								<div class="depg-field">
+									<label><?php esc_html_e( 'Value', 'dynamic-post-grid-elementor-addon' ); ?></label>
+									<input type="text" name="depg_sc[meta_query_list][<?php echo esc_attr( $meta_query_index ); ?>][meta_value]" value="<?php echo esc_attr( $mq['meta_value'] ?? '' ); ?>" placeholder="<?php esc_attr_e( 'Value', 'dynamic-post-grid-elementor-addon' ); ?>" />
+								</div>
+								<div class="depg-field">
+									<label><?php esc_html_e( 'Type', 'dynamic-post-grid-elementor-addon' ); ?></label>
+									<select name="depg_sc[meta_query_list][<?php echo esc_attr( $meta_query_index ); ?>][meta_type]">
+										<?php $selected_type = $mq['meta_type'] ?? 'CHAR'; ?>
+										<option value="CHAR" <?php selected( $selected_type, 'CHAR' ); ?>>CHAR</option>
+										<option value="NUMERIC" <?php selected( $selected_type, 'NUMERIC' ); ?>>NUMERIC</option>
+										<option value="DECIMAL" <?php selected( $selected_type, 'DECIMAL' ); ?>>DECIMAL</option>
+										<option value="DATE" <?php selected( $selected_type, 'DATE' ); ?>>DATE</option>
+										<option value="DATETIME" <?php selected( $selected_type, 'DATETIME' ); ?>>DATETIME</option>
+										<option value="TIME" <?php selected( $selected_type, 'TIME' ); ?>>TIME</option>
+										<option value="SIGNED" <?php selected( $selected_type, 'SIGNED' ); ?>>SIGNED</option>
+										<option value="UNSIGNED" <?php selected( $selected_type, 'UNSIGNED' ); ?>>UNSIGNED</option>
+									</select>
+								</div>
+								<button type="button" class="depg-meta-remove dashicons dashicons-no-alt" title="<?php esc_attr_e( 'Remove', 'dynamic-post-grid-elementor-addon' ); ?>"></button>
+							</div>
+							<?php $meta_query_index++; endforeach; ?>
+						</div>
+
+						<div style="display:flex;gap:12px;align-items:end;margin-top:12px;">
+							<button type="button" class="depg-add-meta-btn" id="depg-add-meta-clause">
+								<span class="dashicons dashicons-plus-alt2"></span>
+								<?php esc_html_e( 'Add Meta Query Clause', 'dynamic-post-grid-elementor-addon' ); ?>
+							</button>
+							<div class="depg-field" style="margin-bottom:0;max-width:120px;">
+								<label for="depg_sc_meta_relation"><?php esc_html_e( 'Relation', 'dynamic-post-grid-elementor-addon' ); ?></label>
+								<select id="depg_sc_meta_relation" name="depg_sc[meta_query_relation]">
+									<option value="AND" <?php selected( $settings['meta_query_relation'] ?? 'AND', 'AND' ); ?>><?php esc_html_e( 'AND', 'dynamic-post-grid-elementor-addon' ); ?></option>
+									<option value="OR" <?php selected( $settings['meta_query_relation'] ?? 'AND', 'OR' ); ?>><?php esc_html_e( 'OR', 'dynamic-post-grid-elementor-addon' ); ?></option>
+								</select>
+							</div>
+						</div>
+					</div>
+
+					<div class="depg-card">
+						<div class="depg-card-header">
+							<div class="depg-card-icon"><span class="dashicons dashicons-performance"></span></div>
+							<div>
+								<h3 class="depg-card-title"><?php esc_html_e( 'Cache', 'dynamic-post-grid-elementor-addon' ); ?></h3>
+								<p class="depg-card-desc"><?php esc_html_e( 'Grid output is cached for 1 hour. Cache clears automatically when posts are saved.', 'dynamic-post-grid-elementor-addon' ); ?></p>
+							</div>
+						</div>
+						<div class="depg-cache-row">
+							<button type="button" class="button" id="depg-clear-cache">
+								<span class="dashicons dashicons-update" style="margin-top:3px;"></span>
+								<?php esc_html_e( 'Clear All Grid Cache', 'dynamic-post-grid-elementor-addon' ); ?>
+							</button>
+							<span id="depg-cache-status" class="depg-cache-status"></span>
+						</div>
+					</div>
+				</div>
+
+			</div><!-- .depg-tabs-panels -->
+
+			<!-- Shortcode Preview (Always Visible) -->
+			<div class="depg-sc-shortcode-preview">
+				<div class="depg-sc-code-wrap">
+					<span class="dashicons dashicons-shortcode" style="color:var(--depg-text-muted);font-size:20px;width:20px;height:20px;"></span>
+					<code id="depg-sc-code">[depg_grid id="<?php echo esc_attr( $post->ID ); ?>"]</code>
+				</div>
+				<button type="button" class="depg-copy-sc" data-code="[depg_grid id=&quot;<?php echo esc_attr( $post->ID ); ?>&quot;]">
+					<span class="dashicons dashicons-clipboard" style="font-size:16px;width:16px;height:16px;"></span>
+					<?php esc_html_e( 'Copy Code', 'dynamic-post-grid-elementor-addon' ); ?>
+				</button>
 			</div>
+
 		</div>
 
 		<script type="text/html" id="tmpl-depg-block">
@@ -294,11 +674,11 @@ class DEPG_Admin {
 					<span class="depg-block-icon dashicons dashicons-{{ data.icon }}"></span>
 					<span class="depg-block-label">{{ data.label }}</span>
 					<span class="depg-block-actions">
-						<button type="button" class="button depg-block-settings-btn" title="<?php esc_attr_e( 'Settings', 'dynamic-post-grid-elementor-addon' ); ?>"><?php esc_html_e( 'Settings', 'dynamic-post-grid-elementor-addon' ); ?></button>
-						<button type="button" class="button depg-block-remove" title="<?php esc_attr_e( 'Remove', 'dynamic-post-grid-elementor-addon' ); ?>">&times;</button>
+						<button type="button" class="depg-block-settings-btn dashicons dashicons-admin-generic" title="<?php esc_attr_e( 'Settings', 'dynamic-post-grid-elementor-addon' ); ?>"></button>
+						<button type="button" class="depg-block-remove dashicons dashicons-no-alt" title="<?php esc_attr_e( 'Remove', 'dynamic-post-grid-elementor-addon' ); ?>"></button>
 					</span>
 				</div>
-				<div class="depg-block-settings" style="display:none;">
+				<div class="depg-block-settings">
 					{{{ data.settingsHtml }}}
 				</div>
 			</div>
@@ -348,11 +728,11 @@ class DEPG_Admin {
 				<span class="depg-block-icon dashicons dashicons-<?php echo esc_attr( $icons[ $type ] ?? 'admin-generic' ); ?>"></span>
 				<span class="depg-block-label"><?php echo esc_html( $labels[ $type ] ?? $type ); ?></span>
 				<span class="depg-block-actions">
-					<button type="button" class="button depg-block-settings-btn"><?php esc_html_e( 'Settings', 'dynamic-post-grid-elementor-addon' ); ?></button>
-					<button type="button" class="button depg-block-remove">&times;</button>
+					<button type="button" class="depg-block-settings-btn dashicons dashicons-admin-generic" title="<?php esc_attr_e( 'Settings', 'dynamic-post-grid-elementor-addon' ); ?>"></button>
+					<button type="button" class="depg-block-remove dashicons dashicons-no-alt" title="<?php esc_attr_e( 'Remove', 'dynamic-post-grid-elementor-addon' ); ?>"></button>
 				</span>
 			</div>
-			<div class="depg-block-settings" style="display:none;">
+			<div class="depg-block-settings">
 				<?php $this->render_block_settings( $type, $s ); ?>
 			</div>
 		</div>
@@ -363,28 +743,50 @@ class DEPG_Admin {
 		switch ( $type ) {
 			case 'thumbnail':
 				?>
-				<label><?php esc_html_e( 'Image Size', 'dynamic-post-grid-elementor-addon' ); ?>
+				<div class="depg-field">
+					<label><?php esc_html_e( 'Image Size', 'dynamic-post-grid-elementor-addon' ); ?></label>
 					<select name="_block_size">
 						<option value="thumbnail" <?php selected( $settings['size'] ?? '', 'thumbnail' ); ?>><?php esc_html_e( 'Thumbnail', 'dynamic-post-grid-elementor-addon' ); ?></option>
 						<option value="medium" <?php selected( $settings['size'] ?? '', 'medium' ); ?>><?php esc_html_e( 'Medium', 'dynamic-post-grid-elementor-addon' ); ?></option>
 						<option value="large" <?php selected( $settings['size'] ?? '', 'large' ); ?>><?php esc_html_e( 'Large', 'dynamic-post-grid-elementor-addon' ); ?></option>
 						<option value="full" <?php selected( $settings['size'] ?? '', 'full' ); ?>><?php esc_html_e( 'Full', 'dynamic-post-grid-elementor-addon' ); ?></option>
 					</select>
-				</label>
-				<label><input type="checkbox" name="_block_disable_link" value="1" <?php checked( ! empty( $settings['disable_link'] ) ); ?> /> <?php esc_html_e( 'Disable link to post', 'dynamic-post-grid-elementor-addon' ); ?></label>
+				</div>
+				<div class="depg-field">
+					<label class="depg-toggle"><input type="checkbox" name="_block_disable_link" value="1" <?php checked( ! empty( $settings['disable_link'] ) ); ?> /> <?php esc_html_e( 'Disable link to post', 'dynamic-post-grid-elementor-addon' ); ?></label>
+				</div>
+				<div class="depg-field">
+					<label><?php esc_html_e( 'Hover Effect', 'dynamic-post-grid-elementor-addon' ); ?></label>
+					<select name="_block_hover_effect">
+						<option value="" <?php selected( $settings['hover_effect'] ?? '', '' ); ?>><?php esc_html_e( 'None', 'dynamic-post-grid-elementor-addon' ); ?></option>
+						<option value="zoom" <?php selected( $settings['hover_effect'] ?? '', 'zoom' ); ?>><?php esc_html_e( 'Zoom In', 'dynamic-post-grid-elementor-addon' ); ?></option>
+						<option value="zoom-out" <?php selected( $settings['hover_effect'] ?? '', 'zoom-out' ); ?>><?php esc_html_e( 'Zoom Out', 'dynamic-post-grid-elementor-addon' ); ?></option>
+						<option value="grayscale" <?php selected( $settings['hover_effect'] ?? '', 'grayscale' ); ?>><?php esc_html_e( 'Grayscale to Color', 'dynamic-post-grid-elementor-addon' ); ?></option>
+						<option value="blur" <?php selected( $settings['hover_effect'] ?? '', 'blur' ); ?>><?php esc_html_e( 'Blur', 'dynamic-post-grid-elementor-addon' ); ?></option>
+						<option value="brightness" <?php selected( $settings['hover_effect'] ?? '', 'brightness' ); ?>><?php esc_html_e( 'Brightness', 'dynamic-post-grid-elementor-addon' ); ?></option>
+						<option value="overlay-fade" <?php selected( $settings['hover_effect'] ?? '', 'overlay-fade' ); ?>><?php esc_html_e( 'Overlay Fade', 'dynamic-post-grid-elementor-addon' ); ?></option>
+						<option value="overlay-slide-up" <?php selected( $settings['hover_effect'] ?? '', 'overlay-slide-up' ); ?>><?php esc_html_e( 'Overlay Slide Up', 'dynamic-post-grid-elementor-addon' ); ?></option>
+						<option value="overlay-slide-left" <?php selected( $settings['hover_effect'] ?? '', 'overlay-slide-left' ); ?>><?php esc_html_e( 'Overlay Slide Left', 'dynamic-post-grid-elementor-addon' ); ?></option>
+						<option value="overlay-scale" <?php selected( $settings['hover_effect'] ?? '', 'overlay-scale' ); ?>><?php esc_html_e( 'Overlay Scale', 'dynamic-post-grid-elementor-addon' ); ?></option>
+						<option value="border-draw" <?php selected( $settings['hover_effect'] ?? '', 'border-draw' ); ?>><?php esc_html_e( 'Border Draw', 'dynamic-post-grid-elementor-addon' ); ?></option>
+					</select>
+				</div>
 				<?php
 				break;
 
 			case 'title':
 				?>
-				<label><?php esc_html_e( 'HTML Tag', 'dynamic-post-grid-elementor-addon' ); ?>
+				<div class="depg-field">
+					<label><?php esc_html_e( 'HTML Tag', 'dynamic-post-grid-elementor-addon' ); ?></label>
 					<select name="_block_tag">
 						<?php foreach ( [ 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'div', 'span', 'p' ] as $tag ) : ?>
 							<option value="<?php echo esc_attr( $tag ); ?>" <?php selected( $settings['tag'] ?? 'h3', $tag ); ?>><?php echo esc_html( $tag ); ?></option>
 						<?php endforeach; ?>
 					</select>
-				</label>
-				<label><input type="checkbox" name="_block_disable_link" value="1" <?php checked( ! empty( $settings['disable_link'] ) ); ?> /> <?php esc_html_e( 'Disable link to post', 'dynamic-post-grid-elementor-addon' ); ?></label>
+				</div>
+				<div class="depg-field">
+					<label class="depg-toggle"><input type="checkbox" name="_block_disable_link" value="1" <?php checked( ! empty( $settings['disable_link'] ) ); ?> /> <?php esc_html_e( 'Disable link to post', 'dynamic-post-grid-elementor-addon' ); ?></label>
+				</div>
 				<?php
 				break;
 
@@ -393,27 +795,37 @@ class DEPG_Admin {
 				?>
 				<fieldset>
 					<legend><?php esc_html_e( 'Meta Items', 'dynamic-post-grid-elementor-addon' ); ?></legend>
-					<label><input type="checkbox" name="_block_meta_items[]" value="author" <?php echo in_array( 'author', $items ) ? 'checked' : ''; ?> /> <?php esc_html_e( 'Author', 'dynamic-post-grid-elementor-addon' ); ?></label>
-					<label><input type="checkbox" name="_block_meta_items[]" value="date" <?php echo in_array( 'date', $items ) ? 'checked' : ''; ?> /> <?php esc_html_e( 'Date', 'dynamic-post-grid-elementor-addon' ); ?></label>
-					<label><input type="checkbox" name="_block_meta_items[]" value="comments" <?php echo in_array( 'comments', $items ) ? 'checked' : ''; ?> /> <?php esc_html_e( 'Comments', 'dynamic-post-grid-elementor-addon' ); ?></label>
+					<div class="depg-field">
+						<label class="depg-toggle"><input type="checkbox" name="_block_meta_items[]" value="author" <?php echo in_array( 'author', $items ) ? 'checked' : ''; ?> /> <?php esc_html_e( 'Author', 'dynamic-post-grid-elementor-addon' ); ?></label>
+					</div>
+					<div class="depg-field">
+						<label class="depg-toggle"><input type="checkbox" name="_block_meta_items[]" value="date" <?php echo in_array( 'date', $items ) ? 'checked' : ''; ?> /> <?php esc_html_e( 'Date', 'dynamic-post-grid-elementor-addon' ); ?></label>
+					</div>
+					<div class="depg-field">
+						<label class="depg-toggle"><input type="checkbox" name="_block_meta_items[]" value="comments" <?php echo in_array( 'comments', $items ) ? 'checked' : ''; ?> /> <?php esc_html_e( 'Comments', 'dynamic-post-grid-elementor-addon' ); ?></label>
+					</div>
 				</fieldset>
-				<label><input type="checkbox" name="_block_hide_icons" value="1" <?php checked( ! empty( $settings['hide_icons'] ) ); ?> /> <?php esc_html_e( 'Hide icons', 'dynamic-post-grid-elementor-addon' ); ?></label>
+				<div class="depg-field">
+					<label class="depg-toggle"><input type="checkbox" name="_block_hide_icons" value="1" <?php checked( ! empty( $settings['hide_icons'] ) ); ?> /> <?php esc_html_e( 'Hide icons', 'dynamic-post-grid-elementor-addon' ); ?></label>
+				</div>
 				<?php
 				break;
 
 			case 'excerpt':
 				?>
-				<label><?php esc_html_e( 'Word Limit', 'dynamic-post-grid-elementor-addon' ); ?>
-					<input type="number" name="_block_length" value="<?php echo esc_attr( $settings['length'] ?? 25 ); ?>" class="small-text" min="5" />
-				</label>
+				<div class="depg-field">
+					<label><?php esc_html_e( 'Word Limit', 'dynamic-post-grid-elementor-addon' ); ?></label>
+					<input type="number" name="_block_length" value="<?php echo esc_attr( $settings['length'] ?? 25 ); ?>" min="5" />
+				</div>
 				<?php
 				break;
 
 			case 'readmore':
 				?>
-				<label><?php esc_html_e( 'Button Text', 'dynamic-post-grid-elementor-addon' ); ?>
-					<input type="text" name="_block_text" value="<?php echo esc_attr( $settings['text'] ?? 'Read More' ); ?>" class="regular-text" />
-				</label>
+				<div class="depg-field">
+					<label><?php esc_html_e( 'Button Text', 'dynamic-post-grid-elementor-addon' ); ?></label>
+					<input type="text" name="_block_text" value="<?php echo esc_attr( $settings['text'] ?? 'Read More' ); ?>" />
+				</div>
 				<?php
 				break;
 
@@ -422,34 +834,41 @@ class DEPG_Admin {
 				$separator = $settings['separator'] ?? ', ';
 				$limit = $settings['limit'] ?? 0;
 				?>
-				<label><?php esc_html_e( 'Taxonomy', 'dynamic-post-grid-elementor-addon' ); ?>
-					<input type="text" name="_block_taxonomy" value="<?php echo esc_attr( $tax ); ?>" class="regular-text" placeholder="<?php esc_attr_e( 'Leave empty to auto-detect', 'dynamic-post-grid-elementor-addon' ); ?>" />
-				</label>
-				<label><?php esc_html_e( 'Limit', 'dynamic-post-grid-elementor-addon' ); ?>
-					<input type="number" name="_block_limit" value="<?php echo esc_attr( $limit ); ?>" class="small-text" min="0" />
-					<span class="description"><?php esc_html_e( '0 = all', 'dynamic-post-grid-elementor-addon' ); ?></span>
-				</label>
-				<label><?php esc_html_e( 'Separator', 'dynamic-post-grid-elementor-addon' ); ?>
-					<input type="text" name="_block_separator" value="<?php echo esc_attr( $separator ); ?>" class="small-text" />
-				</label>
+				<div class="depg-field">
+					<label><?php esc_html_e( 'Taxonomy', 'dynamic-post-grid-elementor-addon' ); ?></label>
+					<input type="text" name="_block_taxonomy" value="<?php echo esc_attr( $tax ); ?>" placeholder="<?php esc_attr_e( 'Leave empty to auto-detect', 'dynamic-post-grid-elementor-addon' ); ?>" />
+				</div>
+				<div class="depg-field-row">
+					<div class="depg-field">
+						<label><?php esc_html_e( 'Limit', 'dynamic-post-grid-elementor-addon' ); ?></label>
+						<input type="number" name="_block_limit" value="<?php echo esc_attr( $limit ); ?>" min="0" />
+						<span class="depg-field-desc"><?php esc_html_e( '0 = all', 'dynamic-post-grid-elementor-addon' ); ?></span>
+					</div>
+					<div class="depg-field">
+						<label><?php esc_html_e( 'Separator', 'dynamic-post-grid-elementor-addon' ); ?></label>
+						<input type="text" name="_block_separator" value="<?php echo esc_attr( $separator ); ?>" />
+					</div>
+				</div>
 				<?php
 				break;
 
 			case 'spacer':
 				$height = $settings['height'] ?? 20;
 				?>
-				<label><?php esc_html_e( 'Height (px)', 'dynamic-post-grid-elementor-addon' ); ?>
-					<input type="number" name="_block_height" value="<?php echo esc_attr( $height ); ?>" class="small-text" min="1" />
-				</label>
+				<div class="depg-field">
+					<label><?php esc_html_e( 'Height (px)', 'dynamic-post-grid-elementor-addon' ); ?></label>
+					<input type="number" name="_block_height" value="<?php echo esc_attr( $height ); ?>" min="1" />
+				</div>
 				<?php
 				break;
 
 			case 'custom_html':
 				$content = $settings['content'] ?? '';
 				?>
-				<label><?php esc_html_e( 'HTML Content', 'dynamic-post-grid-elementor-addon' ); ?>
-					<textarea name="_block_content" rows="4" class="large-text"><?php echo esc_textarea( $content ); ?></textarea>
-				</label>
+				<div class="depg-field">
+					<label><?php esc_html_e( 'HTML Content', 'dynamic-post-grid-elementor-addon' ); ?></label>
+					<textarea name="_block_content" rows="4"><?php echo esc_textarea( $content ); ?></textarea>
+				</div>
 				<?php
 				break;
 
@@ -458,18 +877,21 @@ class DEPG_Admin {
 				$btn_url = $settings['url'] ?? '';
 				$btn_target = $settings['target'] ?? '_self';
 				?>
-				<label><?php esc_html_e( 'Button Text', 'dynamic-post-grid-elementor-addon' ); ?>
-					<input type="text" name="_block_text" value="<?php echo esc_attr( $btn_text ); ?>" class="regular-text" />
-				</label>
-				<label><?php esc_html_e( 'Custom URL (leave empty to link to post)', 'dynamic-post-grid-elementor-addon' ); ?>
-					<input type="url" name="_block_url" value="<?php echo esc_attr( $btn_url ); ?>" class="regular-text" placeholder="https://" />
-				</label>
-				<label><?php esc_html_e( 'Open in', 'dynamic-post-grid-elementor-addon' ); ?>
+				<div class="depg-field">
+					<label><?php esc_html_e( 'Button Text', 'dynamic-post-grid-elementor-addon' ); ?></label>
+					<input type="text" name="_block_text" value="<?php echo esc_attr( $btn_text ); ?>" />
+				</div>
+				<div class="depg-field">
+					<label><?php esc_html_e( 'Custom URL', 'dynamic-post-grid-elementor-addon' ); ?> <span style="font-weight:400;color:var(--depg-text-muted);">(<?php esc_html_e( 'leave empty to link to post', 'dynamic-post-grid-elementor-addon' ); ?>)</span></label>
+					<input type="url" name="_block_url" value="<?php echo esc_attr( $btn_url ); ?>" placeholder="https://" />
+				</div>
+				<div class="depg-field">
+					<label><?php esc_html_e( 'Open in', 'dynamic-post-grid-elementor-addon' ); ?></label>
 					<select name="_block_target">
 						<option value="_self" <?php selected( $btn_target, '_self' ); ?>><?php esc_html_e( 'Same tab', 'dynamic-post-grid-elementor-addon' ); ?></option>
 						<option value="_blank" <?php selected( $btn_target, '_blank' ); ?>><?php esc_html_e( 'New tab', 'dynamic-post-grid-elementor-addon' ); ?></option>
 					</select>
-				</label>
+				</div>
 				<?php
 				break;
 
@@ -477,19 +899,25 @@ class DEPG_Admin {
 				$price_prefix = $settings['prefix'] ?? '';
 				$price_suffix = $settings['suffix'] ?? '';
 				?>
-				<label><?php esc_html_e( 'Text before price', 'dynamic-post-grid-elementor-addon' ); ?>
-					<input type="text" name="_block_prefix" value="<?php echo esc_attr( $price_prefix ); ?>" class="regular-text" placeholder="<?php esc_attr_e( 'e.g. From:', 'dynamic-post-grid-elementor-addon' ); ?>" />
-				</label>
-				<label><?php esc_html_e( 'Text after price', 'dynamic-post-grid-elementor-addon' ); ?>
-					<input type="text" name="_block_suffix" value="<?php echo esc_attr( $price_suffix ); ?>" class="regular-text" placeholder="<?php esc_attr_e( 'e.g. incl. VAT', 'dynamic-post-grid-elementor-addon' ); ?>" />
-				</label>
+				<div class="depg-field-row">
+					<div class="depg-field">
+						<label><?php esc_html_e( 'Text before price', 'dynamic-post-grid-elementor-addon' ); ?></label>
+						<input type="text" name="_block_prefix" value="<?php echo esc_attr( $price_prefix ); ?>" placeholder="<?php esc_attr_e( 'e.g. From:', 'dynamic-post-grid-elementor-addon' ); ?>" />
+					</div>
+					<div class="depg-field">
+						<label><?php esc_html_e( 'Text after price', 'dynamic-post-grid-elementor-addon' ); ?></label>
+						<input type="text" name="_block_suffix" value="<?php echo esc_attr( $price_suffix ); ?>" placeholder="<?php esc_attr_e( 'e.g. incl. VAT', 'dynamic-post-grid-elementor-addon' ); ?>" />
+					</div>
+				</div>
 				<?php
 				break;
 
 			case 'rating':
 				$show_count = ! empty( $settings['show_count'] );
 				?>
-				<label><input type="checkbox" name="_block_show_count" value="1" <?php checked( $show_count ); ?> /> <?php esc_html_e( 'Show review count', 'dynamic-post-grid-elementor-addon' ); ?></label>
+				<div class="depg-field">
+					<label class="depg-toggle"><input type="checkbox" name="_block_show_count" value="1" <?php checked( $show_count ); ?> /> <?php esc_html_e( 'Show review count', 'dynamic-post-grid-elementor-addon' ); ?></label>
+				</div>
 				<?php
 				break;
 
@@ -497,38 +925,16 @@ class DEPG_Admin {
 				$field_key = $settings['key'] ?? '';
 				$field_label = $settings['label'] ?? '';
 				?>
-				<label><?php esc_html_e( 'Meta Key', 'dynamic-post-grid-elementor-addon' ); ?>
-					<input type="text" name="_block_key" value="<?php echo esc_attr( $field_key ); ?>" class="regular-text" placeholder="<?php esc_attr_e( 'e.g. _price', 'dynamic-post-grid-elementor-addon' ); ?>" />
-				</label>
-				<label><?php esc_html_e( 'Display Label (optional)', 'dynamic-post-grid-elementor-addon' ); ?>
-					<input type="text" name="_block_label" value="<?php echo esc_attr( $field_label ); ?>" class="regular-text" placeholder="<?php esc_attr_e( 'e.g. Price:', 'dynamic-post-grid-elementor-addon' ); ?>" />
-				</label>
-				<?php
-				break;
-
-			case 'slider':
-				$slides = $settings['slides_per_view'] ?? 1;
-				$autoplay = ! empty( $settings['autoplay'] );
-				$autoplay_speed = $settings['autoplay_speed'] ?? 3000;
-				$loop = ! empty( $settings['loop'] );
-				$arrows = ! empty( $settings['arrows'] );
-				$dots = ! empty( $settings['dots'] );
-				?>
-				<p style="color:#50575e;font-size:12px;margin:0 0 8px;"><?php esc_html_e( 'Add this block to turn the layout into a carousel slider. Drag it to the top of the block list for best results.', 'dynamic-post-grid-elementor-addon' ); ?></p>
-				<label><?php esc_html_e( 'Slides per view', 'dynamic-post-grid-elementor-addon' ); ?>
-					<select name="_block_slides_per_view">
-						<?php for ( $i = 1; $i <= 4; $i++ ) : ?>
-							<option value="<?php echo esc_attr( $i ); ?>" <?php selected( $slides, $i ); ?>><?php echo esc_html( $i ); ?></option>
-						<?php endfor; ?>
-					</select>
-				</label>
-				<label><input type="checkbox" name="_block_autoplay" value="1" <?php checked( $autoplay ); ?> /> <?php esc_html_e( 'Auto-play', 'dynamic-post-grid-elementor-addon' ); ?></label>
-				<label><?php esc_html_e( 'Auto-play speed (ms)', 'dynamic-post-grid-elementor-addon' ); ?>
-					<input type="number" name="_block_autoplay_speed" value="<?php echo esc_attr( $autoplay_speed ); ?>" class="small-text" min="500" step="500" />
-				</label>
-				<label><input type="checkbox" name="_block_loop" value="1" <?php checked( $loop ); ?> /> <?php esc_html_e( 'Loop (infinite scroll)', 'dynamic-post-grid-elementor-addon' ); ?></label>
-				<label><input type="checkbox" name="_block_arrows" value="1" <?php checked( $arrows ); ?> /> <?php esc_html_e( 'Navigation arrows', 'dynamic-post-grid-elementor-addon' ); ?></label>
-				<label><input type="checkbox" name="_block_dots" value="1" <?php checked( $dots ); ?> /> <?php esc_html_e( 'Pagination dots', 'dynamic-post-grid-elementor-addon' ); ?></label>
+				<div class="depg-field-row">
+					<div class="depg-field">
+						<label><?php esc_html_e( 'Meta Key', 'dynamic-post-grid-elementor-addon' ); ?></label>
+						<input type="text" name="_block_key" value="<?php echo esc_attr( $field_key ); ?>" placeholder="<?php esc_attr_e( 'e.g. _price', 'dynamic-post-grid-elementor-addon' ); ?>" />
+					</div>
+					<div class="depg-field">
+						<label><?php esc_html_e( 'Display Label', 'dynamic-post-grid-elementor-addon' ); ?> <span style="font-weight:400;color:var(--depg-text-muted);">(<?php esc_html_e( 'optional', 'dynamic-post-grid-elementor-addon' ); ?>)</span></label>
+						<input type="text" name="_block_label" value="<?php echo esc_attr( $field_label ); ?>" placeholder="<?php esc_attr_e( 'e.g. Price:', 'dynamic-post-grid-elementor-addon' ); ?>" />
+					</div>
+				</div>
 				<?php
 				break;
 		}
@@ -559,6 +965,7 @@ class DEPG_Admin {
 
 		$settings = [
 			'post_type'     => sanitize_key( $data['post_type'] ?? 'post' ),
+			'layout_mode'   => in_array( $data['layout_mode'] ?? '', [ 'grid', 'masonry', 'list', 'slider' ], true ) ? sanitize_key( $data['layout_mode'] ) : 'grid',
 			'columns'       => absint( $data['columns'] ?? 3 ),
 			'per_page'      => intval( $data['per_page'] ?? 6 ),
 			'orderby'       => sanitize_key( $data['orderby'] ?? 'date' ),
@@ -566,8 +973,46 @@ class DEPG_Admin {
 			'categories'    => $categories,
 			'show_filter'   => ! empty( $data['show_filter'] ) ? '1' : '',
 			'show_load_more'=> ! empty( $data['show_load_more'] ) ? '1' : '',
+			'exclude'       => sanitize_text_field( $data['exclude'] ?? '' ),
+			'offset'        => absint( $data['offset'] ?? 0 ),
+			'ignore_sticky_posts' => ! empty( $data['ignore_sticky_posts'] ) ? '1' : '',
+			'post_parent'   => absint( $data['post_parent'] ?? 0 ),
+			'meta_query_list' => [],
+			'slider_settings' => [],
 			'blocks'        => [],
 		];
+
+		$raw_slider = $data['slider_settings'] ?? [];
+		if ( is_array( $raw_slider ) ) {
+			$settings['slider_settings'] = [
+				'slides_per_view' => in_array( absint( $raw_slider['slides_per_view'] ?? 1 ), [ 1, 2, 3, 4 ] ) ? absint( $raw_slider['slides_per_view'] ) : 1,
+				'autoplay'        => ! empty( $raw_slider['autoplay'] ),
+				'autoplay_speed'  => max( 500, absint( $raw_slider['autoplay_speed'] ?? 3000 ) ),
+				'loop'            => ! empty( $raw_slider['loop'] ),
+				'arrows'          => ! empty( $raw_slider['arrows'] ),
+				'dots'            => ! empty( $raw_slider['dots'] ),
+			];
+		}
+
+		$meta_query_list = $data['meta_query_list'] ?? [];
+		if ( is_array( $meta_query_list ) ) {
+			$clean_mq = [];
+			foreach ( $meta_query_list as $mq ) {
+				$key = sanitize_key( $mq['meta_key'] ?? '' );
+				$val = sanitize_text_field( $mq['meta_value'] ?? '' );
+				$cmp = in_array( $mq['meta_compare'] ?? '', [ '=', '!=', '>', '>=', '<', '<=', 'LIKE', 'NOT LIKE', 'IN', 'NOT IN', 'EXISTS', 'NOT EXISTS' ], true ) ? $mq['meta_compare'] : '=';
+				$type = sanitize_key( $mq['meta_type'] ?? 'CHAR' );
+				if ( $key !== '' ) {
+					$clean_mq[] = [
+						'meta_key'      => $key,
+						'meta_value'    => $val,
+						'meta_compare'  => $cmp,
+						'meta_type'     => $type,
+					];
+				}
+			}
+			$settings['meta_query_list'] = $clean_mq;
+		}
 
 		$blocks_json = $data['blocks_json'] ?? '';
 		if ( ! empty( $blocks_json ) ) {
@@ -598,7 +1043,6 @@ class DEPG_Admin {
 			'price'     => [ 'prefix' => '', 'suffix' => '' ],
 			'rating'    => [ 'show_count' => false ],
 			'custom_field' => [ 'key' => '', 'label' => '' ],
-			'slider'    => [ 'slides_per_view' => 1, 'autoplay' => true, 'autoplay_speed' => 3000, 'loop' => true, 'arrows' => true, 'dots' => true ],
 		];
 
 		$allowed = $defaults[ $type ] ?? [];
@@ -608,6 +1052,8 @@ class DEPG_Admin {
 			case 'thumbnail':
 				$settings['size'] = in_array( $raw_settings['size'] ?? '', [ 'thumbnail', 'medium', 'large', 'full' ] ) ? $raw_settings['size'] : 'medium';
 				$settings['disable_link'] = ! empty( $raw_settings['disable_link'] );
+				$allowed_effects = [ '', 'zoom', 'zoom-out', 'grayscale', 'blur', 'brightness', 'overlay-fade', 'overlay-slide-up', 'overlay-slide-left', 'overlay-scale', 'border-draw' ];
+				$settings['hover_effect'] = in_array( $raw_settings['hover_effect'] ?? '', $allowed_effects ) ? $raw_settings['hover_effect'] : '';
 				break;
 
 			case 'title':
@@ -665,15 +1111,6 @@ class DEPG_Admin {
 			case 'custom_field':
 				$settings['key'] = sanitize_key( $raw_settings['key'] ?? '' );
 				$settings['label'] = sanitize_text_field( $raw_settings['label'] ?? '' );
-				break;
-
-			case 'slider':
-				$settings['slides_per_view'] = absint( $raw_settings['slides_per_view'] ?? 1 );
-				$settings['autoplay'] = ! empty( $raw_settings['autoplay'] );
-				$settings['autoplay_speed'] = absint( $raw_settings['autoplay_speed'] ?? 3000 );
-				$settings['loop'] = ! empty( $raw_settings['loop'] );
-				$settings['arrows'] = ! empty( $raw_settings['arrows'] );
-				$settings['dots'] = ! empty( $raw_settings['dots'] );
 				break;
 
 			case 'divider':
@@ -854,15 +1291,19 @@ class DEPG_Admin {
 
 				<h2><?php esc_html_e( 'Available Attributes', 'dynamic-post-grid-elementor-addon' ); ?></h2>
 				<p><?php esc_html_e( 'You can override any setting when using the shortcode:', 'dynamic-post-grid-elementor-addon' ); ?></p>
-				<pre style="background:#f0f0f1;padding:12px;border-radius:3px;">[depg_grid id="123" layout="list" columns="2" per_page="12"]</pre>
+				<pre style="background:#f0f0f1;padding:12px;border-radius:3px;">[depg_grid id="123" layout_mode="masonry" columns="2" per_page="12" filter="yes" load_more="yes"]</pre>
 				<table class="wp-list-table widefat fixed striped">
 					<thead><tr><th><?php esc_html_e( 'Attribute', 'dynamic-post-grid-elementor-addon' ); ?></th><th><?php esc_html_e( 'Description', 'dynamic-post-grid-elementor-addon' ); ?></th></tr></thead>
 					<tbody>
 						<tr><td><code>id</code></td><td><?php esc_html_e( 'Shortcode ID (required)', 'dynamic-post-grid-elementor-addon' ); ?></td></tr>
-						<tr><td><code>layout</code></td><td><?php esc_html_e( 'grid, list, or slider', 'dynamic-post-grid-elementor-addon' ); ?></td></tr>
-						<tr><td><code>style</code></td><td><?php esc_html_e( '1-11 for grid, 1-4 for list/slider', 'dynamic-post-grid-elementor-addon' ); ?></td></tr>
+						<tr><td><code>layout_mode</code></td><td><?php esc_html_e( 'grid, masonry, or list', 'dynamic-post-grid-elementor-addon' ); ?></td></tr>
 						<tr><td><code>columns</code></td><td><?php esc_html_e( '1-4', 'dynamic-post-grid-elementor-addon' ); ?></td></tr>
 						<tr><td><code>per_page</code></td><td><?php esc_html_e( 'Posts per page, -1 for all', 'dynamic-post-grid-elementor-addon' ); ?></td></tr>
+						<tr><td><code>orderby</code></td><td><?php esc_html_e( 'date, title, ID, modified, rand, menu_order', 'dynamic-post-grid-elementor-addon' ); ?></td></tr>
+						<tr><td><code>order</code></td><td><?php esc_html_e( 'ASC or DESC', 'dynamic-post-grid-elementor-addon' ); ?></td></tr>
+						<tr><td><code>filter</code></td><td><?php esc_html_e( 'yes, 1, or true to show category filter buttons', 'dynamic-post-grid-elementor-addon' ); ?></td></tr>
+						<tr><td><code>filter_tax</code></td><td><?php esc_html_e( 'Taxonomy slug for filter buttons (auto-detected if empty)', 'dynamic-post-grid-elementor-addon' ); ?></td></tr>
+						<tr><td><code>load_more</code></td><td><?php esc_html_e( 'yes, 1, or true to show Load More button', 'dynamic-post-grid-elementor-addon' ); ?></td></tr>
 					</tbody>
 				</table>
 			</div>

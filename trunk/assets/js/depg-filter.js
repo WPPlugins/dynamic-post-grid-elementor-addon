@@ -1,0 +1,193 @@
+(function ($) {
+    'use strict';
+
+    var activeFilters = {};
+
+    /* ═══════════════════════════════════════════════════════════════
+       Category Filter Buttons
+       ═══════════════════════════════════════════════════════════════ */
+    $(document).on('click', '.depg-filter-btn', function () {
+        var btn = $(this);
+        if (btn.hasClass('is-active')) return;
+
+        var bar = btn.closest('.depg-filter-bar');
+        var content = bar.next('.depg-grid-content');
+        var scId = content.data('depg-sc-id');
+        var termId = btn.data('term-id');
+        var taxonomy = bar.data('depg-tax');
+
+        var gridId = content.attr('id');
+        activeFilters[gridId] = termId;
+
+        bar.find('.depg-filter-btn').removeClass('is-active');
+        btn.addClass('is-active');
+
+        content.addClass('depg-loading');
+
+        $.post(DEPG_FILTER.ajaxUrl, {
+            action: 'depg_filter_grid',
+            nonce: DEPG_FILTER.nonce,
+            sc_id: scId,
+            term_id: termId,
+            taxonomy: taxonomy,
+            page: 1,
+            load_more: 0
+        }, function (resp) {
+            if (resp.success) {
+                content.html(resp.data.html);
+                DEPG_Filter.initInfiniteScroll();
+            }
+        }).always(function () {
+            content.removeClass('depg-loading');
+        });
+    });
+
+    /* ═══════════════════════════════════════════════════════════════
+       Load More Button
+       ═══════════════════════════════════════════════════════════════ */
+    $(document).on('click', '.depg-load-more', function () {
+        var btn = $(this);
+        var footer = btn.closest('.depg-grid-footer');
+        var content = footer.closest('.depg-grid-content');
+
+        DEPG_Filter.loadMorePosts(content, 'button', btn);
+    });
+
+    /* ═══════════════════════════════════════════════════════════════
+       Infinite Scroll (Intersection Observer)
+       ═══════════════════════════════════════════════════════════════ */
+    var infiniteScrollObservers = {};
+
+    DEPG_Filter.initInfiniteScroll = function () {
+        $('.depg-infinite-scroll-trigger').each(function () {
+            var $trigger = $(this);
+            var $content = $trigger.closest('.depg-grid-content');
+            var gridId = $content.attr('id');
+            var threshold = parseInt($trigger.data('threshold'), 10) || 200;
+
+            if (infiniteScrollObservers[gridId]) {
+                infiniteScrollObservers[gridId].disconnect();
+            }
+
+            if (!('IntersectionObserver' in window)) {
+                $trigger.hide();
+                return;
+            }
+
+            var observer = new IntersectionObserver(function (entries) {
+                if (entries[0].isIntersecting) {
+                    DEPG_Filter.loadMorePosts($content, 'infinite');
+                }
+            }, {
+                rootMargin: '0px 0px ' + threshold + 'px 0px'
+            });
+
+            observer.observe(this);
+            infiniteScrollObservers[gridId] = observer;
+        });
+    };
+
+    /* ═══════════════════════════════════════════════════════════════
+       Shared Load More Logic
+       ═══════════════════════════════════════════════════════════════ */
+    DEPG_Filter.loadMorePosts = function ($content, mode, $btn) {
+        var scId = $content.data('depg-sc-id');
+        var bar = $content.prev('.depg-filter-bar');
+        var gridId = $content.attr('id');
+
+        var $trigger = $content.find('.depg-infinite-scroll-trigger');
+        var $spinner = $content.find('.depg-infinite-scroll-spinner');
+        var $endMessage = $content.find('.depg-infinite-scroll-end');
+
+        var currentPage, maxPage;
+
+        if (mode === 'infinite') {
+            currentPage = parseInt($trigger.data('page'), 10);
+            maxPage = parseInt($trigger.data('max-page'), 10);
+        } else {
+            currentPage = parseInt($btn.data('page'), 10);
+            maxPage = parseInt($btn.data('max-page'), 10);
+        }
+
+        var nextPage = currentPage + 1;
+        if (nextPage > maxPage) return;
+
+        var termId = activeFilters[gridId] || 0;
+        var taxonomy = bar.length ? bar.data('depg-tax') : '';
+
+        if (mode === 'infinite') {
+            $spinner.show();
+            $trigger.hide();
+        } else {
+            $btn.prop('disabled', true).text('Loading...');
+        }
+
+        $content.addClass('depg-loading');
+
+        $.post(DEPG_FILTER.ajaxUrl, {
+            action: 'depg_filter_grid',
+            nonce: DEPG_FILTER.nonce,
+            sc_id: scId,
+            term_id: termId,
+            taxonomy: taxonomy,
+            page: nextPage,
+            load_more: 1
+        }, function (resp) {
+            if (resp.success) {
+                var container = $content.find('.dpg-row').length
+                    ? $content.find('.dpg-row')
+                    : $content.find('.depg-masonry-wrap').length
+                        ? $content.find('.depg-masonry-wrap')
+                        : $content.find('.depg-list-wrap');
+
+                container.append(resp.data.items);
+
+                if (mode === 'infinite') {
+                    $trigger.data('page', nextPage).attr('data-page', nextPage);
+                    $spinner.hide();
+
+                    if (nextPage >= resp.data.max_page) {
+                        $trigger.hide();
+                        $endMessage.fadeIn(200);
+                        if (infiniteScrollObservers[gridId]) {
+                            infiniteScrollObservers[gridId].disconnect();
+                        }
+                    } else {
+                        $trigger.show();
+                    }
+                } else {
+                    $btn.data('page', nextPage);
+                    if (nextPage >= resp.data.max_page) {
+                        $content.find('.depg-grid-footer').remove();
+                    } else {
+                        $btn.text('Load More (' + resp.data.remaining + ' remaining)').prop('disabled', false);
+                    }
+                }
+            } else {
+                if (mode === 'infinite') {
+                    $spinner.hide();
+                    $trigger.show();
+                } else {
+                    $btn.prop('disabled', false).text('Load More');
+                }
+            }
+        }).fail(function () {
+            if (mode === 'infinite') {
+                $spinner.hide();
+                $trigger.show();
+            } else {
+                $btn.prop('disabled', false).text('Load More');
+            }
+        }).always(function () {
+            $content.removeClass('depg-loading');
+        });
+    };
+
+    /* ═══════════════════════════════════════════════════════════════
+       Initialize
+       ═══════════════════════════════════════════════════════════════ */
+    $(document).ready(function () {
+        DEPG_Filter.initInfiniteScroll();
+    });
+
+})(jQuery);
