@@ -17,7 +17,7 @@ while ( $depg_get_all_posts->have_posts() ) :
 
     ?>
 
-        <article id="depg-post-<?php echo esc_attr($depg_get_all_posts->post->ID); ?>" <?php post_class(Helper::get_layout_class( $columns_desktop, $columns_tablet, $columns_mobile ).' mb-5'); ?>>
+        <article id="depg-post-<?php echo esc_attr(get_the_ID()); ?>" <?php post_class(Helper::get_layout_class( $columns_desktop, $columns_tablet, $columns_mobile ).' mb-5'); ?>>
             <div class="depg-thubnail-wrap <?php echo esc_attr( $thumbnail_class  )?>">
                 <?php $this->render_thumbnail(); ?>
                 <div class="depg-title-wrap">

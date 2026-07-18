@@ -34,6 +34,7 @@ class DEPG_Cache_API {
 			'order'    => $args['order'] ?? 'DESC',
 			'taxonomy' => '',
 			'terms'    => '',
+			'pagination' => $args['depg_pagination_mode'] ?? '',
 		];
 
 		if ( ! empty( $args['tax_query'] ) ) {
@@ -47,7 +48,7 @@ class DEPG_Cache_API {
 	}
 
 	public function get_cached_grid( $post_id, $args ) {
-		if ( wp_doing_ajax() && ! empty( $_POST['no_cache'] ) ) {
+		if ( wp_doing_ajax() && ! empty( $_POST['no_cache'] ) && '1' === sanitize_text_field( wp_unslash( $_POST['no_cache'] ) ) ) {
 			return false;
 		}
 
@@ -64,23 +65,27 @@ class DEPG_Cache_API {
 	public function set_cached_grid( $post_id, $args, $html ) {
 		$cache_key = $this->get_cache_key( $post_id, $args );
 		set_transient( $cache_key, $html, $this->get_cache_duration() );
+		$this->track_cache_key( $cache_key );
+	}
+
+	private function track_cache_key( $cache_key ) {
+		$tracked = get_option( 'depg_cache_keys', [] );
+		if ( ! in_array( $cache_key, $tracked, true ) ) {
+			$tracked[] = $cache_key;
+			update_option( 'depg_cache_keys', $tracked, false );
+		}
 	}
 
 	public function invalidate_shortcode( $post_id ) {
-		global $wpdb;
+		$tracked = get_option( 'depg_cache_keys', [] );
 
-		$wpdb->query(
-			$wpdb->prepare(
-				"DELETE FROM $wpdb->options WHERE option_name LIKE %s",
-				$wpdb->esc_like( '_transient_depg_grid_' ) . '%'
-			)
-		);
-		$wpdb->query(
-			$wpdb->prepare(
-				"DELETE FROM $wpdb->options WHERE option_name LIKE %s",
-				$wpdb->esc_like( '_transient_timeout_depg_grid_' ) . '%'
-			)
-		);
+		if ( ! empty( $tracked ) ) {
+			foreach ( $tracked as $key ) {
+				delete_transient( $key );
+			}
+		}
+
+		update_option( 'depg_cache_keys', [], false );
 
 		do_action( 'depg_cache_cleared', $post_id );
 	}
@@ -119,13 +124,20 @@ class DEPG_Cache_API {
 	}
 
 	private function get_all_shortcode_ids() {
-		$posts = get_posts( [
+		static $cached_ids = null;
+
+		if ( null !== $cached_ids ) {
+			return $cached_ids;
+		}
+
+		$cached_ids = get_posts( [
 			'post_type'      => 'depg_sc',
 			'posts_per_page' => -1,
 			'fields'         => 'ids',
 			'post_status'    => 'any',
 		] );
-		return $posts;
+
+		return $cached_ids;
 	}
 
 	private function shortcode_queries_post( $sc_id, $post_id ) {
@@ -158,7 +170,7 @@ class DEPG_Cache_API {
 	}
 
 	public function ajax_clear_cache() {
-		if ( ! wp_verify_nonce( $_POST['nonce'] ?? '', 'depg_presets_nonce' ) ) {
+		if ( ! wp_verify_nonce( $_POST['nonce'] ?? '', 'depg_clear_cache_nonce' ) ) {
 			wp_send_json_error( 'Invalid nonce' );
 		}
 		if ( ! current_user_can( 'manage_options' ) ) {
@@ -201,12 +213,12 @@ class DEPG_Cache_API {
 					'default'           => '',
 					'sanitize_callback' => 'sanitize_key',
 				],
-				'layout_mode' => [
-					'default'           => '',
-					'validate_callback' => function( $param ) {
-						return in_array( $param, [ '', 'grid', 'masonry', 'list' ], true );
-					},
-				],
+			'layout_mode' => [
+				'default'           => '',
+				'validate_callback' => function( $param ) {
+					return in_array( $param, [ '', 'grid', 'masonry', 'list', 'slider' ], true );
+				},
+			],
 			],
 		] );
 	}
@@ -366,7 +378,10 @@ class DEPG_Cache_API {
 				'orderby'      => $orderby,
 				'order'        => $order,
 				'show_filter'  => ! empty( $settings['show_filter'] ),
-				'show_load_more' => ! empty( $settings['show_load_more'] ),
+				'pagination_mode' => $settings['pagination_mode'] ?? 'none',
+				'show_load_more' => ( $settings['pagination_mode'] ?? '' ) === 'button',
+				'infinite_scroll_threshold' => absint( $settings['infinite_scroll_threshold'] ?? 200 ),
+				'slider_settings' => $settings['slider_settings'] ?? [],
 			],
 			'blocks'  => $blocks,
 			'posts'   => $posts_data,

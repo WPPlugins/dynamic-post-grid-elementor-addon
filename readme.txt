@@ -3,12 +3,12 @@ Contributors: maidulcu
 Tags: post grid, elementor, woocommerce, posts, grid
 Requires at least: 5.0
 Tested up to: 7.0.2
-Stable tag: 1.6.0
+Stable tag: 1.7.0
 Requires PHP: 5.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Build advanced post and product layouts with grid, masonry, list, and slider modes. Includes a standalone Shortcode Builder with drag-and-drop blocks, 10 hover effects, AJAX filtering, transient caching, REST API, and Abilities API. Works with Elementor or any page builder.
+Build advanced post and product layouts with grid, masonry, list, and slider modes. Includes a standalone Shortcode Builder with drag-and-drop blocks, 10 hover effects, AJAX filtering, numbered pagination, dropdown filters, URL deep-linking, transient caching, REST API, and Abilities API. Works with Elementor or any page builder.
 
 == Description ==
 
@@ -19,12 +19,14 @@ Dynamic Post Grid is a powerful and flexible plugin for displaying posts, pages,
 ### Core Features
 
 * **Elementor Widget** — Drag-and-drop post/product grids directly inside Elementor with 7 layout styles and full styling controls.
+* **Gutenberg Block** — Native Block Editor integration with layout selector and attribute overrides.
 * **Standalone Shortcode Builder** — Build custom post grids with a visual drag-and-drop block editor. No Elementor required.
-* **3 Layout Modes** — Grid, Masonry, and List layouts with responsive columns.
+* **4 Layout Modes** — Grid, Masonry, List, and Slider layouts with responsive columns.
 * **14 Block Types** — Thumbnail, title, meta, excerpt, read more, terms, divider, spacer, custom HTML, button, price, rating, custom field, and slider.
 * **10 Hover Effects** — Zoom In, Zoom Out, Grayscale to Color, Blur, Brightness, Overlay Fade, Overlay Slide Up, Overlay Slide Left, Overlay Scale, and Border Draw.
 * **AJAX Category Filtering** — Category filter buttons that reload the grid without page refresh.
 * **Load More Pagination** — AJAX-powered load more button for paginated grids.
+* **Infinite Scroll** — Automatic loading via Intersection Observer when scrolling near the bottom.
 * **8 Style Presets** — Built-in layout presets plus save and reuse your own custom presets.
 * **WooCommerce Ready** — Display products with price, ratings, add-to-cart buttons, and sale badges.
 * **Transient Caching** — Server-side caching for grid output with automatic invalidation.
@@ -85,11 +87,15 @@ You can also enable it via shortcode attribute:
 
 = How does Load More work? =
 
-Enable Load More in the Post Query section by checking "Show Load More button". A "Load More (X remaining)" button appears below the grid. Clicking it loads the next page of posts via AJAX and appends them to the grid. The button disappears when all posts are loaded.
+Enable Load More in the Post Query section by selecting "Load More" as the pagination mode. A "Load More (X remaining)" button appears below the grid. Clicking it loads the next page of posts via AJAX and appends them to the grid. The button disappears when all posts are loaded.
+
+= How does Infinite Scroll work? =
+
+Enable Infinite Scroll in the Post Query section by selecting "Infinite Scroll" as the pagination mode. As the user scrolls near the bottom of the grid, new posts are automatically loaded via AJAX and appended to the grid. A spinner shows while loading, and a "No more posts" message appears when all posts are loaded.
 
 You can also enable it via shortcode attribute:
 
-`[depg_grid id="123" load_more="yes"]`
+`[depg_grid id="123" infinite_scroll="yes"]`
 
 = How does caching work? =
 
@@ -155,12 +161,12 @@ Yes. It works with all WordPress themes.
 
 ### All Attributes
 
-`[depg_grid id="123" layout_mode="grid" columns="3" per_page="6" orderby="date" order="DESC" filter="yes" filter_tax="category" load_more="yes"]`
+`[depg_grid id="123" layout_mode="grid" columns="3" per_page="6" orderby="date" order="DESC" filter="yes" filter_tax="category" load_more="yes" infinite_scroll="yes"]`
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
 | `id` | integer | (required) | Shortcode post ID |
-| `layout_mode` | string | grid | Layout mode: `grid`, `masonry`, or `list` |
+| `layout_mode` | string | grid | Layout mode: `grid`, `masonry`, `list`, or `slider` |
 | `columns` | integer | 3 | Number of columns (1-4) |
 | `per_page` | integer | 6 | Posts per page (-1 for all) |
 | `orderby` | string | date | Sort by: `date`, `title`, `ID`, `modified`, `rand`, `menu_order` |
@@ -168,6 +174,7 @@ Yes. It works with all WordPress themes.
 | `filter` | string | no | Show filter buttons: `yes`, `1`, or `true` |
 | `filter_tax` | string | auto | Taxonomy for filter buttons |
 | `load_more` | string | no | Show Load More button: `yes`, `1`, or `true` |
+| `infinite_scroll` | string | no | Enable infinite scroll: `yes`, `1`, or `true` |
 
 ### REST API
 
@@ -227,15 +234,32 @@ Execute via: `POST /wp-json/wp-abilities/v1/execute/{ability-name}`
 3. Elementor Slider Layout
 4. Shortcode Builder — Post Query and Layout Mode selector
 5. Shortcode Builder — Layout Canvas with Drag-and-Drop Blocks
-6. Style Presets Dropdown
-7. Frontend — Grid Layout with Filter Buttons
-8. Frontend — Masonry Layout
-9. Frontend — List Layout
-10. Frontend — Hover Effects Showcase
-11. Frontend — Load More Button
-12. Cache Controls in Admin
+6. Style Presets
+7. Advance — Meta Query and Cache controll
 
 == Changelog ==
+
+= 1.7.0 =
+* [Feature] Gutenberg Blocks — 4 native blocks: Dynamic Post Grid, Dynamic Post List, Dynamic Post Masonry, and Dynamic Post Filter.
+* [Feature] Numbered pagination — AJAX-powered page links with prev/next, ellipsis, and current page indicator.
+* [Feature] Dropdown filter style — compact <select> dropdown alternative to filter buttons.
+* [Feature] URL deep-linking — filter state persists in browser URL (?depg_123=456) for shareable filtered views.
+* [Feature] Browser back/forward support — navigation history restores filter state automatically.
+* [Feature] 3 new grid presets — Magazine (large first + 2-col), Card Overlay (image + title overlay), Title List (compact title-focused).
+* [Feature] Filter Style selector — choose between Buttons or Dropdown in Shortcode Builder and Gutenberg blocks.
+* [Feature] Standalone Filter block — place a filter bar anywhere on the page, connected to any grid.
+* [Feature] Pagination attribute — `[depg_grid id="123" pagination="numbers"]` for shortcode override.
+* [Feature] Review prompt — admin notice after creating 3+ grids, with one-click dismiss.
+* [Feature] Infinite Scroll pagination — automatic loading via Intersection Observer, configurable threshold.
+* [Feature] Slider layout mode — moved from block palette to layout mode selector with dedicated options card.
+* [UI] Pagination Mode selector — None, Numbered, Load More, or Infinite Scroll (4 options).
+* [UI] Complete Shortcode Builder redesign — modern 5-tab interface (Query, Layout, Builder, Style, Advanced).
+* [UI] Visual layout mode cards with icons for Grid, Masonry, List, and Slider.
+* [Fix] REST API now includes pagination_mode and slider_settings in response.
+* [Fix] Cache key now differentiates between pagination modes.
+* [Fix] Fixed JavaScript variable redeclaration bug in frontend filter JS.
+* [Fix] Cache clear AJAX action now uses its own dedicated nonce instead of reusing the presets nonce.
+* [Fix] Cache invalidation now uses tracked keys with delete_transient() instead of raw SQL, ensuring proper clearing when object caching (Redis/Memcached) is active.
 
 = 1.6.0 =
 * [Feature] Masonry layout mode — Pinterest-style CSS column layout, responsive (3/2/1 columns).
@@ -307,6 +331,9 @@ Execute via: `POST /wp-json/wp-abilities/v1/execute/{ability-name}`
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.7.0 =
+4 Gutenberg Blocks (Grid, List, Masonry, Filter), numbered pagination, dropdown filter, URL deep-linking, 3 new grid presets, and review prompt.
 
 = 1.6.0 =
 Masonry and List layouts, 10 hover effects, transient caching, REST API, Abilities API (AI-agent-ready), security hardening, and multiple bug fixes.

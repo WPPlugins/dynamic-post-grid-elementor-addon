@@ -23,6 +23,8 @@ class DEPG_Admin {
 		add_action( 'manage_depg_sc_posts_custom_column', [ $this, 'render_custom_columns' ], 10, 2 );
 		add_action( 'wp_ajax_depg_save_preset', [ $this, 'handle_save_user_preset' ] );
 		add_action( 'wp_ajax_depg_delete_preset', [ $this, 'handle_delete_user_preset' ] );
+		add_action( 'wp_ajax_depg_dismiss_review', [ $this, 'handle_dismiss_review' ] );
+		add_action( 'admin_notices', [ $this, 'maybe_show_review_notice' ] );
 	}
 
 	public function register_shortcode_cpt() {
@@ -94,6 +96,7 @@ class DEPG_Admin {
 				],
 				'ajaxUrl'   => admin_url( 'admin-ajax.php' ),
 				'nonce'     => wp_create_nonce( 'depg_presets_nonce' ),
+				'cacheNonce' => wp_create_nonce( 'depg_clear_cache_nonce' ),
 			] );
 		}
 	}
@@ -129,6 +132,8 @@ class DEPG_Admin {
 			'meta_query_relation' => 'AND',
 			'show_filter'       => '',
 			'show_load_more'    => '',
+			'pagination_mode'   => 'none',
+			'infinite_scroll_threshold' => 200,
 			'slider_settings'   => [
 				'slides_per_view' => 1,
 				'autoplay'        => true,
@@ -388,17 +393,60 @@ class DEPG_Admin {
 								<p class="depg-card-desc"><?php esc_html_e( 'Enable interactive elements on the frontend.', 'dynamic-post-grid-elementor-addon' ); ?></p>
 							</div>
 						</div>
-						<div class="depg-field depg-mb-1">
+						<div class="depg-field depg-mb-2">
 							<label class="depg-toggle">
 								<input type="checkbox" name="depg_sc[show_filter]" value="1" <?php checked( ! empty( $settings['show_filter'] ) ); ?> />
 								<?php esc_html_e( 'Show category filter buttons', 'dynamic-post-grid-elementor-addon' ); ?>
 							</label>
 						</div>
-						<div class="depg-field">
-							<label class="depg-toggle">
-								<input type="checkbox" name="depg_sc[show_load_more]" value="1" <?php checked( ! empty( $settings['show_load_more'] ) ); ?> />
-								<?php esc_html_e( 'Show Load More button', 'dynamic-post-grid-elementor-addon' ); ?>
-							</label>
+						<?php
+						$pagination_mode = $settings['pagination_mode'] ?? ( ! empty( $settings['show_load_more'] ) ? 'button' : 'none' );
+						$infinite_threshold = $settings['infinite_scroll_threshold'] ?? 200;
+						?>
+						<div class="depg-field depg-mb-2">
+							<label><?php esc_html_e( 'Filter Style', 'dynamic-post-grid-elementor-addon' ); ?></label>
+							<div class="depg-layout-options" style="grid-template-columns: repeat(2, 1fr);">
+								<label class="depg-layout-option <?php echo ( $settings['filter_style'] ?? 'buttons' ) === 'buttons' ? 'active' : ''; ?>">
+									<input type="radio" name="depg_sc[filter_style]" value="buttons" <?php checked( $settings['filter_style'] ?? 'buttons', 'buttons' ); ?> />
+									<span class="depg-layout-option-icon dashicons dashicons-sForms"></span>
+									<span class="depg-layout-option-label"><?php esc_html_e( 'Buttons', 'dynamic-post-grid-elementor-addon' ); ?></span>
+								</label>
+								<label class="depg-layout-option <?php echo ( $settings['filter_style'] ?? '' ) === 'dropdown' ? 'active' : ''; ?>">
+									<input type="radio" name="depg_sc[filter_style]" value="dropdown" <?php checked( $settings['filter_style'] ?? '', 'dropdown' ); ?> />
+									<span class="depg-layout-option-icon dashicons dashicons-arrow-down"></span>
+									<span class="depg-layout-option-label"><?php esc_html_e( 'Dropdown', 'dynamic-post-grid-elementor-addon' ); ?></span>
+								</label>
+							</div>
+						</div>
+						<div class="depg-field depg-mb-2">
+							<label><?php esc_html_e( 'Pagination Mode', 'dynamic-post-grid-elementor-addon' ); ?></label>
+							<div class="depg-layout-options" style="grid-template-columns: repeat(4, 1fr);">
+								<label class="depg-layout-option <?php echo $pagination_mode === 'none' ? 'active' : ''; ?>">
+									<input type="radio" name="depg_sc[pagination_mode]" value="none" <?php checked( $pagination_mode, 'none' ); ?> />
+									<span class="depg-layout-option-icon dashicons dashicons-dismiss"></span>
+									<span class="depg-layout-option-label"><?php esc_html_e( 'None', 'dynamic-post-grid-elementor-addon' ); ?></span>
+								</label>
+								<label class="depg-layout-option <?php echo $pagination_mode === 'numbers' ? 'active' : ''; ?>">
+									<input type="radio" name="depg_sc[pagination_mode]" value="numbers" <?php checked( $pagination_mode, 'numbers' ); ?> />
+									<span class="depg-layout-option-icon dashicons dashicons-list-view"></span>
+									<span class="depg-layout-option-label"><?php esc_html_e( 'Numbered', 'dynamic-post-grid-elementor-addon' ); ?></span>
+								</label>
+								<label class="depg-layout-option <?php echo $pagination_mode === 'button' ? 'active' : ''; ?>">
+									<input type="radio" name="depg_sc[pagination_mode]" value="button" <?php checked( $pagination_mode, 'button' ); ?> />
+									<span class="depg-layout-option-icon dashicons dashicons-plus-alt"></span>
+									<span class="depg-layout-option-label"><?php esc_html_e( 'Load More', 'dynamic-post-grid-elementor-addon' ); ?></span>
+								</label>
+								<label class="depg-layout-option <?php echo $pagination_mode === 'infinite' ? 'active' : ''; ?>">
+									<input type="radio" name="depg_sc[pagination_mode]" value="infinite" <?php checked( $pagination_mode, 'infinite' ); ?> />
+									<span class="depg-layout-option-icon dashicons dashicons-update"></span>
+									<span class="depg-layout-option-label"><?php esc_html_e( 'Infinite', 'dynamic-post-grid-elementor-addon' ); ?></span>
+								</label>
+							</div>
+						</div>
+						<div class="depg-field depg-infinite-option" id="depg-infinite-option" style="<?php echo $pagination_mode === 'infinite' ? '' : 'display:none;'; ?>">
+							<label><?php esc_html_e( 'Load when near bottom (px)', 'dynamic-post-grid-elementor-addon' ); ?></label>
+							<input type="number" name="depg_sc[infinite_scroll_threshold]" value="<?php echo esc_attr( $infinite_threshold ); ?>" min="50" max="1000" step="50" style="max-width:120px;" />
+							<p class="depg-field-desc"><?php esc_html_e( 'How many pixels from the bottom to trigger loading.', 'dynamic-post-grid-elementor-addon' ); ?></p>
 						</div>
 					</div>
 				</div>
@@ -972,7 +1020,9 @@ class DEPG_Admin {
 			'order'         => strtoupper( $data['order'] ?? 'DESC' ) === 'ASC' ? 'ASC' : 'DESC',
 			'categories'    => $categories,
 			'show_filter'   => ! empty( $data['show_filter'] ) ? '1' : '',
-			'show_load_more'=> ! empty( $data['show_load_more'] ) ? '1' : '',
+			'pagination_mode' => in_array( $data['pagination_mode'] ?? '', [ 'none', 'button', 'infinite' ], true ) ? sanitize_key( $data['pagination_mode'] ) : 'none',
+			'show_load_more' => ( $data['pagination_mode'] ?? '' ) === 'button' ? '1' : '',
+			'infinite_scroll_threshold' => max( 50, min( 1000, absint( $data['infinite_scroll_threshold'] ?? 200 ) ) ),
 			'exclude'       => sanitize_text_field( $data['exclude'] ?? '' ),
 			'offset'        => absint( $data['offset'] ?? 0 ),
 			'ignore_sticky_posts' => ! empty( $data['ignore_sticky_posts'] ) ? '1' : '',
@@ -1303,7 +1353,9 @@ class DEPG_Admin {
 						<tr><td><code>order</code></td><td><?php esc_html_e( 'ASC or DESC', 'dynamic-post-grid-elementor-addon' ); ?></td></tr>
 						<tr><td><code>filter</code></td><td><?php esc_html_e( 'yes, 1, or true to show category filter buttons', 'dynamic-post-grid-elementor-addon' ); ?></td></tr>
 						<tr><td><code>filter_tax</code></td><td><?php esc_html_e( 'Taxonomy slug for filter buttons (auto-detected if empty)', 'dynamic-post-grid-elementor-addon' ); ?></td></tr>
+						<tr><td><code>filter_style</code></td><td><?php esc_html_e( 'buttons or dropdown', 'dynamic-post-grid-elementor-addon' ); ?></td></tr>
 						<tr><td><code>load_more</code></td><td><?php esc_html_e( 'yes, 1, or true to show Load More button', 'dynamic-post-grid-elementor-addon' ); ?></td></tr>
+						<tr><td><code>pagination</code></td><td><?php esc_html_e( 'none, numbers, button, or infinite', 'dynamic-post-grid-elementor-addon' ); ?></td></tr>
 					</tbody>
 				</table>
 			</div>
@@ -1322,5 +1374,42 @@ class DEPG_Admin {
 			$types[ $cpt->name ] = $cpt->label;
 		}
 		return $types;
+	}
+
+	public function maybe_show_review_notice() {
+		if ( get_option( 'depg_review_dismissed' ) ) {
+			return;
+		}
+
+		$screen = get_current_screen();
+		if ( ! $screen || 'depg_sc' !== $screen->post_type ) {
+			return;
+		}
+
+		$created_count = wp_count_posts( 'depg_sc' );
+		if ( ! isset( $created_count->publish ) || $created_count->publish < 3 ) {
+			return;
+		}
+
+		$review_url = 'https://wordpress.org/support/plugin/dynamic-post-grid-elementor-addon/reviews/#new-post';
+
+		printf(
+			'<div class="notice notice-info is-dismissible" style="border-left-color:#2271b1;">'
+			. '<p><strong>%1$s</strong> %2$s</p>'
+			. '<p>%3$s <a href="%4$s" target="_blank" rel="noopener noreferrer">%5$s</a> %6$s</p>'
+			. '</div>',
+			esc_html__( 'Enjoying Dynamic Post Grid?', 'dynamic-post-grid-elementor-addon' ),
+			esc_html__( 'You\'ve created several grids already — thank you for using the plugin!', 'dynamic-post-grid-elementor-addon' ),
+			esc_html__( 'A 5-star review on WordPress.org helps us grow and keep improving the plugin.', 'dynamic-post-grid-elementor-addon' ),
+			esc_url( $review_url ),
+			esc_html__( 'Leave a Review', 'dynamic-post-grid-elementor-addon' ),
+			'<button type="button" class="notice-dismiss" style="background:none;border:none;cursor:pointer;margin-left:12px;font-size:13px;color:#2271b1;" onclick="jQuery.post(ajaxurl,{action:\'depg_dismiss_review\'},function(){jQuery(this).closest(\'.notice\').remove();}.bind(this))">' . esc_html__( 'Dismiss', 'dynamic-post-grid-elementor-addon' ) . '</button>'
+		);
+	}
+
+	public function handle_dismiss_review() {
+		check_ajax_referer( 'depg_presets_nonce' );
+		update_option( 'depg_review_dismissed', true );
+		wp_send_json_success();
 	}
 }

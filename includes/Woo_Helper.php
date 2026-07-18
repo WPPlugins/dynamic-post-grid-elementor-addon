@@ -209,8 +209,11 @@ class Woo_Helper {
             $cart_icon_class = $settings['add_to_cart_icon']['value'];
         }
 
+        if ( ! $product || ! is_a( $product, 'WC_Product' ) ) {
+            return $button;
+        }
 
-        if ( ! $product || ! $product->is_purchasable() || ! $product->is_in_stock() ) {
+        if ( ! $product->is_purchasable() || ! $product->is_in_stock() ) {
             $button_text = $product->add_to_cart_text(); 
             return '<a href="' . esc_url( get_permalink( $product->get_id() ) ) . '" class="button product_type_' . esc_attr( $product->get_type() ) . '">
                 <span class="woocommerce-button-text">' . esc_html( $button_text ) . '</span> <i class="' . esc_attr($view_icon_class) . '"></i>

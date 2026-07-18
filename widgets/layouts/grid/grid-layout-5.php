@@ -16,15 +16,15 @@ while ( $depg_get_all_posts->have_posts() ) :
 
     ?>
 
-        <article id="depg-post-<?php echo esc_attr($depg_get_all_posts->post->ID); ?>" <?php post_class(Helper::get_layout_class( $columns_desktop, $columns_tablet, $columns_mobile ).' mb-5 depg-gs-common-1'); ?>>
+        <article id="depg-post-<?php echo esc_attr(get_the_ID()); ?>" <?php post_class(Helper::get_layout_class( $columns_desktop, $columns_tablet, $columns_mobile ).' mb-5 depg-gs-common-1'); ?>>
             <div class="depg-thubnail-wrap <?php echo esc_attr( $thumbnail_class  )?>">
                 <div class="depg-thumbnail-overlay"></div>
                 <?php $this->render_thumbnail(); ?>
 				<div class="depg-title-wrap">
 					<?php $this->render_title(); ?>
 					<div class="degp-meta-data">
-						<a href="<?php echo esc_url( $author_post_url ); ?>"><i class="fas fa-user"></i> <?php echo get_the_author();?></a>
-						<a href="<?php echo esc_url( $month_url );?>"><i class="fas fa-calendar"></i> <?php echo get_the_date('M j, Y'); ?></a>
+						<a href="<?php echo esc_url( $author_post_url ); ?>"><i class="fas fa-user"></i> <?php echo esc_html( get_the_author() );?></a>
+						<a href="<?php echo esc_url( $month_url );?>"><i class="fas fa-calendar"></i> <?php echo esc_html( get_the_date('M j, Y') ); ?></a>
 					</div>
 				</div>
 

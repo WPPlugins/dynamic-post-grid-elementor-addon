@@ -7,7 +7,7 @@ while ( $depg_get_all_posts->have_posts() ) :
 
     $depg_get_all_posts->the_post(); ?>
 
-        <article id="depg-post-<?php echo esc_attr($depg_get_all_posts->post->ID); ?>" <?php post_class("dpg-col-lg-6 dpg-col-md-6 dpg-col-12 mb-4"); ?>>
+        <article id="depg-post-<?php echo esc_attr(get_the_ID()); ?>" <?php post_class("dpg-col-lg-6 dpg-col-md-6 dpg-col-12 mb-4"); ?>>
          
             <div class="post-grid-inner-style-8">
             	<div class="post-grid-image-wrap">

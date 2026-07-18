@@ -47,10 +47,13 @@ class DEPG_Shortcode {
 			'per_page'    => 0,
 			'orderby'     => '',
 			'order'       => '',
-			'filter'      => '',
-			'filter_tax'  => '',
-			'load_more'   => '',
-		], $atts, 'depg_grid' );
+		'filter'      => '',
+		'filter_tax'  => '',
+		'filter_style' => '',
+		'load_more'   => '',
+		'pagination'  => '',
+		'infinite_scroll' => '',
+	], $atts, 'depg_grid' );
 
 		$post_id = absint( $atts['id'] );
 		if ( ! $post_id || 'depg_sc' !== get_post_type( $post_id ) ) {
@@ -92,13 +95,30 @@ class DEPG_Shortcode {
 		$categories = array_filter( array_map( 'absint', (array) $categories ) );
 
 		$show_filters = $atts['filter'] !== '' ? in_array( $atts['filter'], [ 'yes', '1', 'true' ], true ) : ! empty( $settings['show_filter'] );
-		$show_load_more = $atts['load_more'] !== '' ? in_array( $atts['load_more'], [ 'yes', '1', 'true' ], true ) : ! empty( $settings['show_load_more'] );
-		$show_load_more = $show_load_more && ! $slider_settings;
+
+		$pagination_mode = $settings['pagination_mode'] ?? 'none';
+		if ( $atts['load_more'] !== '' ) {
+			$pagination_mode = in_array( $atts['load_more'], [ 'yes', '1', 'true' ], true ) ? 'button' : 'none';
+		}
+		if ( $atts['infinite_scroll'] !== '' ) {
+			$pagination_mode = in_array( $atts['infinite_scroll'], [ 'yes', '1', 'true' ], true ) ? 'infinite' : 'none';
+		}
+		$pagination_mode = $slider_settings ? 'none' : $pagination_mode;
+		$show_load_more = $pagination_mode === 'button';
+		$infinite_scroll = $pagination_mode === 'infinite';
+		$infinite_threshold = absint( $settings['infinite_scroll_threshold'] ?? 200 );
 
 		$filter_tax = $atts['filter_tax'] ? sanitize_key( $atts['filter_tax'] ) : '';
 		if ( $show_filters && ! $filter_tax ) {
 			$post_taxonomies = get_object_taxonomies( $post_type, 'names' );
 			$filter_tax = ! empty( $post_taxonomies ) ? $post_taxonomies[0] : 'category';
+		}
+
+		$filter_style = $atts['filter_style'] ? sanitize_key( $atts['filter_style'] ) : ( $settings['filter_style'] ?? 'buttons' );
+
+		$pagination_attr = $atts['pagination'] ? sanitize_key( $atts['pagination'] ) : '';
+		if ( $pagination_attr ) {
+			$pagination_mode = $pagination_attr;
 		}
 
 		if ( $show_filters && ! empty( $filter_tax ) && taxonomy_exists( $filter_tax ) ) {
@@ -129,6 +149,7 @@ class DEPG_Shortcode {
 			'orderby'        => $orderby,
 			'order'          => $order,
 			'post_status'    => 'publish',
+			'depg_pagination_mode' => $pagination_mode,
 		];
 
 		$tax_query = [];
@@ -175,11 +196,23 @@ class DEPG_Shortcode {
 		$output = '';
 
 		if ( $show_filters ) {
-			$output .= '<div class="depg-filter-bar" data-depg-sc-id="' . esc_attr( $post_id ) . '" data-depg-tax="' . esc_attr( $filter_tax ) . '">';
-			$output .= '<button type="button" class="depg-filter-btn is-active" data-term-id="0">' . esc_html__( 'All', 'dynamic-post-grid-elementor-addon' ) . '</button>';
-			foreach ( $filter_terms as $term ) {
-				$output .= '<button type="button" class="depg-filter-btn" data-term-id="' . esc_attr( $term->term_id ) . '">' . esc_html( $term->name ) . '</button>';
+			$style_class = 'dropdown' === $filter_style ? ' depg-filter-dropdown-style' : '';
+			$output .= '<div class="depg-filter-bar' . $style_class . '" data-depg-sc-id="' . esc_attr( $post_id ) . '" data-depg-tax="' . esc_attr( $filter_tax ) . '" data-depg-style="' . esc_attr( $filter_style ) . '">';
+
+			if ( 'dropdown' === $filter_style ) {
+				$output .= '<select class="depg-filter-select">';
+				$output .= '<option value="0">' . esc_html__( 'All', 'dynamic-post-grid-elementor-addon' ) . '</option>';
+				foreach ( $filter_terms as $term ) {
+					$output .= '<option value="' . esc_attr( $term->term_id ) . '">' . esc_html( $term->name ) . '</option>';
+				}
+				$output .= '</select>';
+			} else {
+				$output .= '<button type="button" class="depg-filter-btn is-active" data-term-id="0">' . esc_html__( 'All', 'dynamic-post-grid-elementor-addon' ) . '</button>';
+				foreach ( $filter_terms as $term ) {
+					$output .= '<button type="button" class="depg-filter-btn" data-term-id="' . esc_attr( $term->term_id ) . '">' . esc_html( $term->name ) . '</button>';
+				}
 			}
+
 			$output .= '</div>';
 		}
 
@@ -195,13 +228,20 @@ class DEPG_Shortcode {
 			$output .= $this->render_grid( $query, $card_blocks, $column_class, $unique_id );
 		}
 
-		if ( $show_load_more && ! $slider_settings ) {
+		if ( ! $slider_settings ) {
 			$max_page = $query->max_num_pages;
-			if ( $paged < $max_page ) {
+
+			if ( $pagination_mode === 'numbers' && $max_page > 1 ) {
+				$output .= $this->render_numbered_pagination( $paged, $max_page, $post_id );
+			} elseif ( $show_load_more && $paged < $max_page ) {
 				$remaining = max( 0, (int) $query->found_posts - ( $per_page * $paged ) );
 				$output .= '<div class="depg-grid-footer"><button type="button" class="depg-load-more" data-page="' . esc_attr( $paged ) . '" data-max-page="' . esc_attr( $max_page ) . '">'
 					. esc_html( sprintf( __( 'Load More (%d remaining)', 'dynamic-post-grid-elementor-addon' ), $remaining ) )
 					. '</button></div>';
+			} elseif ( $infinite_scroll && $paged < $max_page ) {
+				$output .= '<div class="depg-infinite-scroll-trigger" data-page="' . esc_attr( $paged ) . '" data-max-page="' . esc_attr( $max_page ) . '" data-threshold="' . esc_attr( $infinite_threshold ) . '"></div>';
+				$output .= '<div class="depg-infinite-scroll-spinner" style="display:none;"><div class="depg-spinner"></div><span>' . esc_html__( 'Loading more posts...', 'dynamic-post-grid-elementor-addon' ) . '</span></div>';
+				$output .= '<div class="depg-infinite-scroll-end" style="display:none;">' . esc_html__( 'No more posts to load.', 'dynamic-post-grid-elementor-addon' ) . '</div>';
 			}
 		}
 
@@ -611,6 +651,48 @@ class DEPG_Shortcode {
 		<?php
 	}
 
+	private function render_numbered_pagination( $current, $max_page, $sc_id ) {
+		if ( $max_page <= 1 ) return '';
+
+		$output = '<div class="depg-pagination">';
+
+		// Previous
+		if ( $current > 1 ) {
+			$output .= '<a href="#" class="depg-page-link" data-page="' . esc_attr( $current - 1 ) . '">&laquo;</a>';
+		}
+
+		$range = 2;
+		$start = max( 1, $current - $range );
+		$end = min( $max_page, $current + $range );
+
+		if ( $start > 1 ) {
+			$output .= '<a href="#" class="depg-page-link" data-page="1">1</a>';
+			if ( $start > 2 ) {
+				$output .= '<span class="depg-dots">&hellip;</span>';
+			}
+		}
+
+		for ( $i = $start; $i <= $end; $i++ ) {
+			$class = $i === $current ? ' current' : '';
+			$output .= '<a href="#" class="depg-page-link' . $class . '" data-page="' . esc_attr( $i ) . '">' . esc_html( $i ) . '</a>';
+		}
+
+		if ( $end < $max_page ) {
+			if ( $end < $max_page - 1 ) {
+				$output .= '<span class="depg-dots">&hellip;</span>';
+			}
+			$output .= '<a href="#" class="depg-page-link" data-page="' . esc_attr( $max_page ) . '">' . esc_html( $max_page ) . '</a>';
+		}
+
+		// Next
+		if ( $current < $max_page ) {
+			$output .= '<a href="#" class="depg-page-link" data-page="' . esc_attr( $current + 1 ) . '">&raquo;</a>';
+		}
+
+		$output .= '</div>';
+		return $output;
+	}
+
 	public function ajax_filter_grid() {
 		if ( ! wp_verify_nonce( $_POST['nonce'] ?? '', 'depg_filter_nonce' ) ) {
 			wp_send_json_error( 'Invalid nonce' );
@@ -742,16 +824,30 @@ class DEPG_Shortcode {
 
 		$max_page = $query->max_num_pages;
 		$current_page = max( 1, $page );
-		if ( ! $slider_settings && $max_page > 1 && $current_page < $max_page ) {
-			$remaining = max( 0, (int) $query->found_posts - ( $per_page * $current_page ) );
-			echo '<div class="depg-grid-footer"><button type="button" class="depg-load-more" data-page="' . esc_attr( $current_page ) . '" data-max-page="' . esc_attr( $max_page ) . '">'
-				. esc_html( sprintf( __( 'Load More (%d remaining)', 'dynamic-post-grid-elementor-addon' ), $remaining ) )
-				. '</button></div>';
+
+		if ( ! $slider_settings && ! $load_more ) {
+			$pagination_mode = $settings['pagination_mode'] ?? 'none';
+			if ( $max_page > 1 && $current_page < $max_page ) {
+				if ( $pagination_mode === 'numbers' ) {
+					echo $this->render_numbered_pagination( $current_page, $max_page, $post_id );
+				} else {
+					$remaining = max( 0, (int) $query->found_posts - ( $per_page * $current_page ) );
+					echo '<div class="depg-grid-footer"><button type="button" class="depg-load-more" data-page="' . esc_attr( $current_page ) . '" data-max-page="' . esc_attr( $max_page ) . '">'
+						. esc_html( sprintf( __( 'Load More (%d remaining)', 'dynamic-post-grid-elementor-addon' ), $remaining ) )
+						. '</button></div>';
+				}
+			}
 		}
 
 		wp_reset_postdata();
 
-		wp_send_json_success( [ 'html' => ob_get_clean() ] );
+		$response = array( 'html' => ob_get_clean() );
+
+		if ( ! $slider_settings && ! $load_more && $pagination_mode === 'numbers' ) {
+			$response['pagination'] = $this->render_numbered_pagination( $current_page, $max_page, $post_id );
+		}
+
+		wp_send_json_success( $response );
 	}
 }
 

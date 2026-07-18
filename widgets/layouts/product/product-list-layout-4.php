@@ -1,12 +1,12 @@
 <?php
     use DPG\Includes\Woo_Helper;
     use DEPG\Helper;
-    /** @var WP_Query $query */
-    /** @var array $settings */
-    /** @var array $contentSettings */
-    extract( $layout_data );
+$query           = $layout_data['query'];
+$settings        = $layout_data['settings'];
+$contentSettings = $layout_data['contentSettings'];
+$widget          = $layout_data['widget'];
 
-    while ( $query->have_posts() ) : $query->the_post();
+    while ( $depg_get_all_posts->have_posts() ) : $depg_get_all_posts->the_post();
         $product = wc_get_product( get_the_ID() );
         $terms = get_the_terms( get_the_ID(), 'product_cat' );
 
@@ -15,7 +15,7 @@
         }
 
         ?>
-            <article id="depg-post-<?php echo esc_attr($depg_get_all_posts->post->ID); ?>" <?php post_class('dpg-list-post dpg-col-12 mb-4'); ?>>
+            <article id="depg-post-<?php echo esc_attr(get_the_ID()); ?>" <?php post_class('dpg-list-post dpg-col-12 mb-4'); ?>>
                 <div class="post-list-inner-style-4">
                     <div class="post-list-image-wrap">
                         <?php $this->render_thumbnail(); ?>

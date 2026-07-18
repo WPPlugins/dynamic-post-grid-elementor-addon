@@ -86,28 +86,31 @@ class Post_Grid_Widget extends Widget_Base
 	 */
 	private function get_all_taxonomy($taxonomy = 'category')
 	{
+		static $cache = array();
+
+		if (isset($cache[$taxonomy])) {
+			return $cache[$taxonomy];
+		}
 
 		$options = array();
 
 		if (!empty($taxonomy)) {
-			// Get categories for post type.
 			$terms = get_terms(
 				array(
 					'taxonomy' => $taxonomy,
 					'hide_empty' => false,
 				)
 			);
-			if (!empty($terms)) {
+			if (!empty($terms) && !is_wp_error($terms)) {
 				foreach ($terms as $term) {
-					if (isset($term)) {
-						if (isset($term->term_id) && isset($term->name)) {
-							$options[$term->term_id] = $term->name;
-						}
+					if (isset($term->term_id, $term->name)) {
+						$options[$term->term_id] = $term->name;
 					}
 				}
 			}
 		}
 
+		$cache[$taxonomy] = $options;
 		return $options;
 	}
 
@@ -360,7 +363,7 @@ class Post_Grid_Widget extends Widget_Base
 			[
 				'label' => esc_html__('Autoplay Speed', 'dynamic-post-grid-elementor-addon'),
 				'type' => \Elementor\Controls_Manager::NUMBER,
-				'default' => esc_html__('4000', 'dynamic-post-grid-elementor-addon'),
+				'default' => '4000',
 				'placeholder' => esc_html__('Type your Autoplay Speed Number', 'dynamic-post-grid-elementor-addon'),
 				'condition' => [
 					'layout_type' => 'slider',
@@ -1267,11 +1270,6 @@ class Post_Grid_Widget extends Widget_Base
 			[
 				'label' => __('Box', 'dynamic-post-grid-elementor-addon'),
 				'tab' => Controls_Manager::TAB_STYLE,
-				'condition' => array(
-					'grid_style' => ['1', '2', '3'],
-					'list_style' => ['1', '2'],
-					'slider_style' => ['1', '2'],
-				)
 			]
 		);
 
@@ -1424,9 +1422,7 @@ class Post_Grid_Widget extends Widget_Base
 			Group_Control_Box_Shadow::get_type(),
 			[
 				'name' => 'grid_button_style_hover_box_shadow',
-				'selector' => '{{WRAPPER}} .depg-grid-container .post-grid-inner:hover',
-				'selector' => '{{WRAPPER}} .depg-list-container .post-grid-inner:hover',
-				'selector' => '{{WRAPPER}} .depg-slider-container .post-grid-inner:hover',
+				'selector' => '{{WRAPPER}} .depg-grid-container .post-grid-inner:hover, {{WRAPPER}} .depg-list-container .post-grid-inner:hover, {{WRAPPER}} .depg-slider-container .post-grid-inner:hover',
 			]
 		);
 
@@ -2605,7 +2601,7 @@ private function build_query_args($settings) {
 		}
 
 		if (!empty($tax_query)) {
-			$tax_query['relation'] = $tax_relation;
+			$tax_query = array_merge( [ 'relation' => $tax_relation ], $tax_query );
 			$query_args['tax_query'] = $tax_query;
 		}
 
@@ -2790,8 +2786,6 @@ private function build_query_args($settings) {
 			}
 		}
 
-		//print_r($settings['columns']);
-
 		$layout_classes = $this->get_layout_classes($settings);
 		$layout_style_class = $layout_classes['layout_style_class'];
 		$layout_wrapper_class = $layout_classes['layout_wrapper_class'];
@@ -2806,22 +2800,19 @@ private function build_query_args($settings) {
 					data-speed="<?php echo esc_attr($slider_speed); ?>" <?php endif; ?>>
 				<?php
 
-				$post_type = (!empty($settings['post_type']) ? $settings['post_type'] : 'post');
-				$posts_per_page = (!empty($settings['per_page']) ? $settings['per_page'] : get_option('posts_per_page'));
-				$cats = is_array($settings['post_categories']) ? implode(',', $settings['post_categories']) : $settings['post_categories'];
-				$post_status = (!empty($settings['status']) ? $settings['status'] : 'publish');
-				$paged = (get_query_var('paged')) ? get_query_var('paged') : 1;
-
-				$offset_posts = [];
-				$excluded_ids = [];
-
-
 				$contentSettings = $this->build_content_settings($settings);
 
 				$query_args = $this->build_query_args($settings);
-				
 
-				$depg_get_all_posts = new \WP_Query($query_args);
+				$cache_key = 'depg_widget_' . md5( wp_json_encode( $query_args ) );
+				$cached = wp_cache_get( $cache_key, 'depg_queries' );
+
+				if ( false === $cached ) {
+					$depg_get_all_posts = new \WP_Query($query_args);
+					wp_cache_set( $cache_key, $depg_get_all_posts, 'depg_queries', 60 );
+				} else {
+					$depg_get_all_posts = $cached;
+				}
 
 				if ($depg_get_all_posts->have_posts()):
 
@@ -2829,6 +2820,7 @@ private function build_query_args($settings) {
 				$layout_type = isset($settings['layout_type']) ? sanitize_key($settings['layout_type']) : '';
 				$style_key = "{$layout_type}_style";
 				$layout_style = isset($settings[$style_key]) ? $settings[$style_key] : '1';
+				$post_type = !empty($settings['post_type']) ? $settings['post_type'] : 'post';
 				$template_path = Layout_Loader::get_template_path($layout_type, $layout_style, $post_type);
 				
 				if ($template_path) {
@@ -2838,7 +2830,6 @@ private function build_query_args($settings) {
 						'contentSettings' => $contentSettings,
 						'widget'          => $this,
 					];
-					//echo $template_path;
 					require $template_path;
 				} else {
 				    error_log("Invalid template path: $layout_type / $layout_style / $post_type");
@@ -2850,7 +2841,10 @@ private function build_query_args($settings) {
 			</div>
 			<?php
 			if (isset($settings['pagination_type']) && 'none' !== $settings['pagination_type'] && 'slider' != $settings['layout_type']) {
-				echo wp_kses_post(Helper::depg_pagination_markup($depg_get_all_posts, $settings));
+				$pagination = Helper::depg_pagination_markup($depg_get_all_posts, $settings);
+				if ( $pagination ) {
+					echo wp_kses_post( $pagination );
+				}
 			}
 			?>
 		</div>
@@ -2962,7 +2956,7 @@ private function build_query_args($settings) {
 			<?php
 			if (in_array('author', $meta_data)) { ?>
 
-				<span class="post-author"><i class="fa-regular fa-user"></i> <?php the_author(); ?></span>
+				<span class="post-author"><i class="fa-regular fa-user"></i> <?php echo esc_html( get_the_author() ); ?></span>
 
 				<?php
 			}
@@ -3037,7 +3031,7 @@ private function build_query_args($settings) {
 
 				if (in_array('author', $meta_data)) { ?>
 
-					<span class="post-author"><?php the_author(); ?></span>
+					<span class="post-author"><?php echo esc_html( get_the_author() ); ?></span>
 
 					<?php
 				}

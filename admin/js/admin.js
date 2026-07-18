@@ -110,6 +110,18 @@
         }
     };
 
+    /* ── Pagination Mode Selector ── */
+    DEPG_Admin.initPaginationMode = function () {
+        $(document).on('change', 'input[name="depg_sc[pagination_mode]"]', function () {
+            var mode = $(this).val();
+            if (mode === 'infinite') {
+                $('#depg-infinite-option').show();
+            } else {
+                $('#depg-infinite-option').hide();
+            }
+        });
+    };
+
     /* ── Column Picker ── */
     DEPG_Admin.initColumnPicker = function () {
         $(document).on('click', '.depg-column-btn', function () {
@@ -526,7 +538,7 @@
 
             $.post(DEPG_PRESETS.ajaxUrl, {
                 action: 'depg_clear_cache',
-                nonce: DEPG_PRESETS.nonce
+                nonce: DEPG_PRESETS.cacheNonce
             }, function (resp) {
                 if (resp.success) {
                     $status.addClass('success').text('Cache cleared!');
@@ -553,6 +565,7 @@
         DEPG_Admin.initMetaQuery();
         DEPG_Admin.initCopyShortcode();
         DEPG_Admin.initCache();
+        DEPG_Admin.initPaginationMode();
     });
 
 })(jQuery);

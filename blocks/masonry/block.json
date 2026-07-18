@@ -1,0 +1,25 @@
+{
+  "$schema": "https://schemas.wp.org/wp/6.6/block.json",
+  "apiVersion": 3,
+  "name": "depg/masonry",
+  "title": "Dynamic Masonry Layout",
+  "category": "layout",
+  "icon": "grid-view",
+  "description": "Display posts in a masonry layout.",
+  "supports": {
+    "align": ["wide", "full"],
+    "spacing": { "margin": true, "padding": true }
+  },
+  "attributes": {
+    "postId": { "type": "integer", "default": 0 },
+    "columns": { "type": "integer", "default": 0 },
+    "perPage": { "type": "integer", "default": 0 },
+    "orderby": { "type": "string", "default": "" },
+    "order": { "type": "string", "default": "" },
+    "filter": { "type": "boolean", "default": false },
+    "loadMore": { "type": "boolean", "default": false },
+    "infiniteScroll": { "type": "boolean", "default": false }
+  },
+  "editorScript": "depg-blocks",
+  "editorStyle": "depg-blocks-editor"
+}

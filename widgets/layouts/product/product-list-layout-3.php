@@ -1,12 +1,12 @@
 <?php
 use DPG\Includes\Woo_Helper;
 use DEPG\Helper;
-/** @var WP_Query $query */
-/** @var array $settings */
-/** @var array $contentSettings */
-extract( $layout_data );
+$query           = $layout_data['query'];
+$settings        = $layout_data['settings'];
+$contentSettings = $layout_data['contentSettings'];
+$widget          = $layout_data['widget'];
 
-while ( $query->have_posts() ) : $query->the_post();
+while ( $depg_get_all_posts->have_posts() ) : $depg_get_all_posts->the_post();
     $product = wc_get_product( get_the_ID() );
     $terms = get_the_terms( get_the_ID(), 'product_cat' );
 
@@ -14,17 +14,17 @@ while ( $query->have_posts() ) : $query->the_post();
         continue;
     }
     ?>
-        <article id="depg-post-<?php echo esc_attr($depg_get_all_posts->post->ID); ?>" <?php post_class('dpg-list-post dpg-col-lg-6'); ?>>
+        <article id="depg-post-<?php echo esc_attr(get_the_ID()); ?>" <?php post_class('dpg-list-post dpg-col-lg-6'); ?>>
             
             <div class="post-grid-inner dpg-row align-items-center">
                 <div class="dpg-col-sm-5 depg-thumbnail-wrap">
                     <?php $this->render_thumbnail(); ?>
                     <div class="depg-list-date">
                         <span class="depg-list-date-date">
-                            <?php echo get_the_date('j')?>
+                            <?php echo esc_html( get_the_date('j') )?>
                         </span>
                         <span class="depg-list-date-month">
-                            <?php echo get_the_date('M')?>
+                            <?php echo esc_html( get_the_date('M') )?>
                         </span>
                     </div>
                 </div>

@@ -14,7 +14,7 @@ while ( $depg_get_all_posts->have_posts() ) :
     if( $i % 2 == 0 ) :
     ?>
 
-        <article id="depg-post-<?php echo esc_attr($depg_get_all_posts->post->ID); ?>" <?php post_class('dpg-list-post dpg-col-lg-12'); ?>>
+        <article id="depg-post-<?php echo esc_attr(get_the_ID()); ?>" <?php post_class('dpg-list-post dpg-col-lg-12'); ?>>
             <div class="post-grid-inner dpg-row flex-wrap-reverse  g-0 align-items-center">
                 <div class="dpg-col-lg-6">
                     <div class="post-grid-text-wrap">

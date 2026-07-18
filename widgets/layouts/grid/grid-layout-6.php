@@ -7,7 +7,7 @@ if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 while ( $depg_get_all_posts->have_posts() ) :
 
 	$depg_get_all_posts->the_post(); 
-	$post_id = $depg_get_all_posts->post->ID;
+	$post_id = get_the_ID();
 	$author_post_url = get_author_posts_url( get_the_author_meta('ID') );
 	$month_url = get_month_link( get_the_date('Y'), get_the_date('m') );
     ?>
@@ -21,8 +21,8 @@ while ( $depg_get_all_posts->have_posts() ) :
             <?php endif; ?>
             <div class="depg-content-wrap">
                 <div class="degp-meta-data">
-                    <a href="<?php echo esc_url( $author_post_url ); ?>"><i class="fas fa-user"></i> <?php echo get_the_author();?></a>
-                    <a href="<?php echo esc_url( $month_url );?>"><i class="fas fa-calendar"></i> <?php echo get_the_date('M j, Y'); ?></a>
+                    <a href="<?php echo esc_url( $author_post_url ); ?>"><i class="fas fa-user"></i> <?php echo esc_html( get_the_author() );?></a>
+                    <a href="<?php echo esc_url( $month_url );?>"><i class="fas fa-calendar"></i> <?php echo esc_html( get_the_date('M j, Y') ); ?></a>
                 </div>
                 <div class="post-grid-text-wrap">
                     <?php $this->render_title(); ?>

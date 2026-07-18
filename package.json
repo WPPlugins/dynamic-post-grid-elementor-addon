@@ -1,0 +1,13 @@
+{
+  "name": "dynamic-post-grid-elementor-addon",
+  "version": "1.7.0",
+  "scripts": {
+    "build:blocks": "wp-scripts build blocks/grid/index.js --output-path=blocks/grid/build"
+  },
+  "devDependencies": {
+    "@wordpress/scripts": "^28.0.0"
+  },
+  "dependencies": {
+    "@babel/runtime": "^8.0.0"
+  }
+}

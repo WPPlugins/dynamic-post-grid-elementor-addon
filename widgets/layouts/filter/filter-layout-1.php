@@ -28,7 +28,7 @@ $filter_tax = !empty( $settings['filter_type'] ) ? $settings['filter_type'] : 'c
         while ( $depg_get_all_posts->have_posts() ) :
 
             $depg_get_all_posts->the_post(); 
-                $the_terms = get_the_terms( $depg_get_all_posts->post->ID, $filter_tax );
+                $the_terms = get_the_terms( get_the_ID(), $filter_tax );
                 $filter_data = '';
 
                 if( is_array( $the_terms ) && count( $the_terms ) > 0 ){
@@ -39,7 +39,7 @@ $filter_tax = !empty( $settings['filter_type'] ) ? $settings['filter_type'] : 'c
                 }
         ?>
 
-            <article id="depg-post-<?php echo esc_attr($depg_get_all_posts->post->ID); ?>" <?php post_class(Helper::get_layout_class( $columns_desktop, $columns_tablet, $columns_mobile ) . ' depg-filter-item mb-5 '.esc_attr( $filter_data )); ?>>
+            <article id="depg-post-<?php echo esc_attr(get_the_ID()); ?>" <?php post_class(Helper::get_layout_class( $columns_desktop, $columns_tablet, $columns_mobile ) . ' depg-filter-item mb-5 '.esc_attr( $filter_data )); ?>>
             
                 <div class="post-grid-inner">
                     

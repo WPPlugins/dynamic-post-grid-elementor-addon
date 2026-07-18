@@ -6,10 +6,10 @@ if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 while ( $depg_get_all_posts->have_posts() ) :
 
     $depg_get_all_posts->the_post(); 
-    $post_id = $depg_get_all_posts->post->ID; ?>
+    $post_id = get_the_ID(); ?>
     
 
-        <article id="depg-post-<?php echo esc_attr($depg_get_all_posts->post->ID); ?>" <?php post_class('dpg-list-post dpg-col-12 mb-4'); ?>>
+        <article id="depg-post-<?php echo esc_attr(get_the_ID()); ?>" <?php post_class('dpg-list-post dpg-col-12 mb-4'); ?>>
          
             <div class="post-list-inner-style-4">
             	<div class="post-list-image-wrap">
