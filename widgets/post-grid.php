@@ -47,34 +47,18 @@ class Post_Grid_Widget extends Widget_Base
 		return ['dwl-items'];
 	}
 
-	/**
-	 * Checks for preview mode.
-	 *
-	 * @return boolean
-	 */
-	public function isPreview()
+	public function get_keywords()
 	{
-		return \Elementor\Plugin::$instance->preview->is_preview_mode() || \Elementor\Plugin::$instance->editor->is_edit_mode();
+		return ['post', 'grid', 'blog', 'archive', 'posts', 'woocommerce', 'product', 'list', 'slider'];
 	}
 
 	public function get_style_depends()
 	{
-
-		if ($this->isPreview()) {
-			return [];
-		}
-
 		return ['depg-slick-style', 'depg-slick-theme', 'depg-fontawesome', 'depg-grid', 'depg-main'];
-
 	}
 
 	public function get_script_depends()
 	{
-
-		if ($this->isPreview()) {
-			return [];
-		}
-
 		return ['depg-slick', 'depg-main'];
 	}
 
@@ -2258,9 +2242,9 @@ class Post_Grid_Widget extends Widget_Base
 			[
 				'type' => Controls_Manager::COLOR,
 				'label' => __('Color', 'dynamic-post-grid-elementor-addon'),
-				// 'global' => [
-				// 	'default' => Global_Colors::COLOR_TEXT,
-				// ],
+			'global' => [
+				'default' => Global_Colors::COLOR_TEXT,
+			],
 				'selectors' => [
 					'{{WRAPPER}} .post-grid-text-wrap .post-grid-excerpt p, {{WRAPPER}} .depg-grid-layout-4 .dpg-product-short-description p' => 'color: {{VALUE}};',
 					'{{WRAPPER}} .post-grid-inner .post-grid-excerpt' => 'color: {{VALUE}};',
@@ -2767,7 +2751,7 @@ private function build_query_args($settings) {
 	{
 
 		// Get settings.
-		$settings = $this->get_settings();
+		$settings = $this->get_settings_for_display();
 
 		$columns_desktop = !empty($settings['columns']) ? $settings['columns'] : 2;
 
@@ -2781,7 +2765,7 @@ private function build_query_args($settings) {
 
 		if (!empty($settings['layout_type'])) {
 
-			if ('slider' == esc_attr($settings['layout_type']) && $settings['slider_style'] == '4') {
+			if ('slider' === $settings['layout_type'] && $settings['slider_style'] == '4') {
 				$columns_desktop = 1;
 			}
 		}
@@ -2792,10 +2776,10 @@ private function build_query_args($settings) {
 
 		?>
 		<div class="depg-main <?php echo esc_attr($layout_style_class); ?>">
-			<div class="<?php echo esc_attr($layout_wrapper_class); ?>" <?php if ('slider' == esc_attr($settings['layout_type']) && $settings['slider_style'] == '4'): ?> data-column="<?php echo esc_attr('1'); ?>"
+			<div class="<?php echo esc_attr($layout_wrapper_class); ?>" <?php if ('slider' === $settings['layout_type'] && $settings['slider_style'] == '4'): ?> data-column="<?php echo esc_attr('1'); ?>"
 					data-tablet-column="<?php echo esc_attr('1'); ?>" data-mobile-column="<?php echo esc_attr('1'); ?>" <?php else: ?> data-column="<?php echo esc_attr($columns_desktop); ?>"
 					data-tablet-column="<?php echo esc_attr($columns_tablet); ?>"
-					data-mobile-column="<?php echo esc_attr($columns_mobile); ?>" <?php endif; ?> 		<?php if ('slider' == esc_attr($settings['layout_type'])): ?> data-arrows="<?php echo esc_attr($slider_arrows); ?>"
+					data-mobile-column="<?php echo esc_attr($columns_mobile); ?>" <?php endif; ?> 		<?php if ('slider' === $settings['layout_type']): ?> data-arrows="<?php echo esc_attr($slider_arrows); ?>"
 					data-dots="<?php echo esc_attr($slider_dots); ?>" data-autoplay="<?php echo esc_attr($slider_autoplay); ?>"
 					data-speed="<?php echo esc_attr($slider_speed); ?>" <?php endif; ?>>
 				<?php
@@ -2852,6 +2836,35 @@ private function build_query_args($settings) {
 
 	}
 
+	public function render_plain_content( $instance = [] ) {
+		$settings = $this->get_settings_for_display();
+		$post_type = !empty($settings['post_type']) ? $settings['post_type'] : 'post';
+		$posts_per_page = !empty($settings['per_page']) ? absint($settings['per_page']) : get_option('posts_per_page');
+
+		$query_args = [
+			'post_type'      => $post_type,
+			'posts_per_page' => $posts_per_page,
+			'post_status'    => 'publish',
+		];
+
+		$query = new \WP_Query( $query_args );
+
+		if ( $query->have_posts() ) :
+			while ( $query->have_posts() ) : $query->the_post();
+				?>
+				<article>
+					<h3><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a></h3>
+					<?php if ( has_post_thumbnail() ) : ?>
+						<a href="<?php the_permalink(); ?>"><?php the_post_thumbnail( 'medium' ); ?></a>
+					<?php endif; ?>
+					<p><?php echo esc_html( wp_trim_words( get_the_excerpt(), 25 ) ); ?></p>
+				</article>
+				<?php
+			endwhile;
+			wp_reset_postdata();
+		endif;
+	}
+
 	/**
 	 * Filters the excerpt length.
 	 *
@@ -2864,7 +2877,7 @@ private function build_query_args($settings) {
 	public function dpga_filter_excerpt_length($length)
 	{
 
-		$settings = $this->get_settings();
+		$settings = $this->get_settings_for_display();
 
 		$excerpt_length = !empty($settings['excerpt_length']) ? absint($settings['excerpt_length']) : 25;
 
@@ -2879,9 +2892,9 @@ private function build_query_args($settings) {
 	protected function render_thumbnail()
 	{
 
-		$settings = $this->get_settings();
+		$settings = $this->get_settings_for_display();
 
-		if ('yes' !== esc_attr($settings['show_image'])) {
+		if ('yes' !== $settings['show_image']) {
 			return;
 		}
 
@@ -2904,10 +2917,10 @@ private function build_query_args($settings) {
 	protected function render_title()
 	{
 
-		$settings = $this->get_settings();
+		$settings = $this->get_settings_for_display();
 
 
-		if ('yes' !== esc_attr($settings['show_title'])) {
+		if ('yes' !== $settings['show_title']) {
 			return;
 		}
 
@@ -2942,7 +2955,7 @@ private function build_query_args($settings) {
 	protected function render_meta()
 	{
 
-		$settings = $this->get_settings();
+		$settings = $this->get_settings_for_display();
 
 		$meta_data = isset($settings['meta_data']) ? $settings['meta_data'] : array();
 
@@ -3006,7 +3019,7 @@ private function build_query_args($settings) {
 	protected function render_author_date()
 	{
 
-		$settings = $this->get_settings();
+		$settings = $this->get_settings_for_display();
 
 		$meta_data = isset($settings['meta_data']) ? $settings['meta_data'] : array();
 
@@ -3114,10 +3127,10 @@ private function build_query_args($settings) {
 			return false;
 		}
 
-		$settings = $this->get_settings();
+		$settings = $this->get_settings_for_display();
 
 
-		if ('yes' !== esc_attr($settings['show_excerpt'])) {
+		if ('yes' !== $settings['show_excerpt']) {
 			return false;
 		}
 
@@ -3151,10 +3164,10 @@ private function build_query_args($settings) {
 			return false;
 		}
 
-		$settings = $this->get_settings();
+		$settings = $this->get_settings_for_display();
 
 
-		if ('yes' !== esc_attr($settings['show_excerpt'])) {
+		if ('yes' !== $settings['show_excerpt']) {
 			return false;
 		}
 
@@ -3184,9 +3197,9 @@ private function build_query_args($settings) {
 	protected function render_readmore($class = '')
 	{
 
-		$settings = $this->get_settings();
+		$settings = $this->get_settings_for_display();
 
-		$show_read_more = isset($settings['show_read_more']) ? esc_attr($settings['show_read_more']) : '';
+		$show_read_more = isset($settings['show_read_more']) ? $settings['show_read_more'] : '';
 
 		if ('yes' !== $show_read_more) {
 			return;

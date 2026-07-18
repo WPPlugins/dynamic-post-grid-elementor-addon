@@ -35,6 +35,8 @@ class DEPG_Cache_API {
 			'taxonomy' => '',
 			'terms'    => '',
 			'pagination' => $args['depg_pagination_mode'] ?? '',
+			'layout_mode' => $args['depg_layout_mode'] ?? '',
+			'columns'   => $args['depg_columns'] ?? '',
 		];
 
 		if ( ! empty( $args['tax_query'] ) ) {

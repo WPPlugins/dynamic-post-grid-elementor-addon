@@ -1,20 +1,20 @@
-=== Post and Product Grid for Elementor – Blog & WooCommerce Layout Addon ===
+=== Dynamic Post Grid – Gutenberg Blocks, Shortcodes & Elementor Addon ===
 Contributors: maidulcu
-Tags: post grid, elementor, woocommerce, posts, grid
+Tags: post grid, gutenberg blocks, elementor, woocommerce, posts
 Requires at least: 5.0
 Tested up to: 7.0.2
-Stable tag: 1.7.0
+Stable tag: 1.8.0
 Requires PHP: 5.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Build advanced post and product layouts with grid, masonry, list, and slider modes. Includes a standalone Shortcode Builder with drag-and-drop blocks, 10 hover effects, AJAX filtering, numbered pagination, dropdown filters, URL deep-linking, transient caching, REST API, and Abilities API. Works with Elementor or any page builder.
+Build beautiful post grids with Gutenberg blocks, shortcodes, or Elementor. Features grid, masonry, list & slider layouts, AJAX category filters, numbered pagination, dropdown filters, URL deep-linking, transient caching, REST API, and WooCommerce product support.
 
 == Description ==
 
-Dynamic Post Grid is a powerful and flexible plugin for displaying posts, pages, custom post types, and WooCommerce products in beautiful grid, masonry, list, and slider layouts. It works as an Elementor addon and also includes a standalone Shortcode Builder so you can create post grids anywhere — in the Block Editor, classic themes, widgets, or page builders.
+Dynamic Post Grid is a lightweight, SEO-friendly plugin for displaying posts, pages, custom post types, and WooCommerce products in beautiful grid, masonry, list, and slider layouts. It works three ways: as a Gutenberg block, a standalone Shortcode Builder (no page builder needed), and an Elementor widget.
 
-**What makes this plugin different?** Unlike other grid plugins that give you fixed templates to pick from, Dynamic Post Grid uses a block-based layout builder. Each grid is a JSON document describing individual blocks — this makes layouts serializable, exportable, shareable, and composable in ways fixed templates cannot match.
+**What makes this plugin different?** Unlike other grid plugins that lock you into fixed templates, Dynamic Post Grid uses a block-based layout builder. Each grid is a JSON document describing individual blocks — making layouts serializable, exportable, shareable, and composable. Combined with transient caching, REST API, and Abilities API, it's built for performance and developer flexibility.
 
 ### Core Features
 
@@ -239,6 +239,19 @@ Execute via: `POST /wp-json/wp-abilities/v1/execute/{ability-name}`
 
 == Changelog ==
 
+= 1.8.0 =
+* [Feature] Plugin renamed to "Dynamic Post Grid – Gutenberg Blocks, Shortcodes & Elementor Addon" for better SEO and discoverability.
+* [Fix] Gutenberg blocks not rendering in editor — removed conflicting editorScript/editorStyle from block.json, script loading now handled via enqueue_block_editor_assets.
+* [Fix] Slider layout not working in shortcode — shortcode renderer now falls back to saved slider_settings when layout_mode is slider.
+* [Fix] Swiper CSS/JS not loading — moved Swiper enqueue from render_slider() (too late, after wp_head) to enqueue_assets() (before wp_head).
+* [Fix] Slider navigation broken on first page load with filter enabled — removed fragile inline script, Swiper now initializes via depg-filter.js on DOMContentLoaded and window.load.
+* [Fix] AJAX filter now re-initializes Swiper after replacing slider content.
+* [Fix] Case-sensitivity bug in depg-filter.js — DEPG_Filter vs DEPG_FILTER caused ReferenceError on frontend.
+* [Fix] Cache stale after settings change — cache key now includes layout_mode and columns, ensuring different settings produce different cache entries.
+* [Fix] block.json trailing commas — removed invalid trailing commas from all 4 block.json files.
+* [Tweak] depg-filter.js now depends on Swiper script to guarantee load order.
+* [Tweak] Slider config stored as data attributes on container instead of inline script.
+
 = 1.7.0 =
 * [Feature] Gutenberg Blocks — 4 native blocks: Dynamic Post Grid, Dynamic Post List, Dynamic Post Masonry, and Dynamic Post Filter.
 * [Feature] Numbered pagination — AJAX-powered page links with prev/next, ellipsis, and current page indicator.
@@ -331,6 +344,9 @@ Execute via: `POST /wp-json/wp-abilities/v1/execute/{ability-name}`
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.8.0 =
+Critical fixes: slider now works in shortcodes, Swiper loads correctly, blocks appear in Gutenberg editor, filter + slider combo works, and cache invalidates on settings change.
 
 = 1.7.0 =
 4 Gutenberg Blocks (Grid, List, Masonry, Filter), numbered pagination, dropdown filter, URL deep-linking, 3 new grid presets, and review prompt.

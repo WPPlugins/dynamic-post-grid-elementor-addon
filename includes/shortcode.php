@@ -29,8 +29,10 @@ class DEPG_Shortcode {
 
 		wp_register_style( 'swiper', 'https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css', [], '11' );
 		wp_register_script( 'swiper', 'https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js', [], '11', true );
+		wp_enqueue_style( 'swiper' );
+		wp_enqueue_script( 'swiper' );
 
-		wp_enqueue_script( 'depg-filter', DEPG_URL . '/assets/js/depg-filter.js', [ 'jquery' ], DPGEA_VERSION, true );
+		wp_enqueue_script( 'depg-filter', DEPG_URL . '/assets/js/depg-filter.js', [ 'jquery', 'swiper' ], DPGEA_VERSION, true );
 		wp_localize_script( 'depg-filter', 'DEPG_FILTER', [
 			'ajaxUrl' => admin_url( 'admin-ajax.php' ),
 			'nonce'   => wp_create_nonce( 'depg_filter_nonce' ),
@@ -87,6 +89,10 @@ class DEPG_Shortcode {
 		}
 		if ( empty( $card_blocks ) ) {
 			$card_blocks = $blocks;
+		}
+
+		if ( is_null( $slider_settings ) && 'slider' === $layout_mode && ! empty( $settings['slider_settings'] ) ) {
+			$slider_settings = $settings['slider_settings'];
 		}
 
 		if ( is_string( $categories ) ) {
@@ -150,6 +156,8 @@ class DEPG_Shortcode {
 			'order'          => $order,
 			'post_status'    => 'publish',
 			'depg_pagination_mode' => $pagination_mode,
+			'depg_layout_mode' => $layout_mode,
+			'depg_columns'   => $columns,
 		];
 
 		$tax_query = [];
@@ -371,13 +379,17 @@ class DEPG_Shortcode {
 
 		$slider_id = $unique_id . '-slider';
 
-		wp_enqueue_style( 'swiper' );
-		wp_enqueue_script( 'swiper' );
-
 		ob_start();
 		?>
 		<div class="depg-main depg-sc-slider-wrap" id="<?php echo esc_attr( $unique_id ); ?>">
-			<div class="swiper depg-sc-slider" id="<?php echo esc_attr( $slider_id ); ?>">
+			<div class="swiper depg-sc-slider"
+				id="<?php echo esc_attr( $slider_id ); ?>"
+				data-slides-per-view="<?php echo esc_attr( $slides ); ?>"
+				data-autoplay="<?php echo esc_attr( $autoplay ? 'true' : 'false' ); ?>"
+				data-autoplay-speed="<?php echo esc_attr( $autoplay_speed ); ?>"
+				data-loop="<?php echo esc_attr( $loop ? 'true' : 'false' ); ?>"
+				data-arrows="<?php echo esc_attr( $arrows ? 'true' : 'false' ); ?>"
+				data-dots="<?php echo esc_attr( $dots ? 'true' : 'false' ); ?>">
 				<div class="swiper-wrapper">
 					<?php while ( $query->have_posts() ) : $query->the_post(); ?>
 						<div class="swiper-slide">
@@ -396,27 +408,6 @@ class DEPG_Shortcode {
 				<?php endif; ?>
 			</div>
 		</div>
-		<script>
-		(function(){
-			var el = document.getElementById('<?php echo esc_js( $slider_id ); ?>');
-			if (el && typeof Swiper !== 'undefined') {
-				new Swiper(el, <?php echo wp_json_encode( [
-					'slidesPerView' => $slides,
-					'spaceBetween'  => 16,
-					'autoplay'      => $autoplay ? [ 'delay' => $autoplay_speed, 'disableOnInteraction' => false ] : false,
-					'loop'          => $loop,
-					'navigation'    => $arrows ? [ 'nextEl' => '#' . $slider_id . ' .swiper-button-next', 'prevEl' => '#' . $slider_id . ' .swiper-button-prev' ] : false,
-					'pagination'    => $dots ? [ 'el' => '#' . $slider_id . ' .swiper-pagination', 'clickable' => true ] : false,
-					'breakpoints'   => [
-						'640'  => [ 'slidesPerView' => min( $slides, 2 ) ],
-						'1024' => [ 'slidesPerView' => $slides ],
-					],
-					'roundLengths'  => true,
-					'watchSlidesProgress' => true,
-				] ); ?>);
-			}
-		})();
-		</script>
 		<?php
 		return ob_get_clean();
 	}
@@ -740,6 +731,10 @@ class DEPG_Shortcode {
 		}
 		if ( empty( $card_blocks ) ) {
 			$card_blocks = $blocks;
+		}
+
+		if ( is_null( $slider_settings ) && 'slider' === $layout_mode && ! empty( $settings['slider_settings'] ) ) {
+			$slider_settings = $settings['slider_settings'];
 		}
 
 		$query_args = [

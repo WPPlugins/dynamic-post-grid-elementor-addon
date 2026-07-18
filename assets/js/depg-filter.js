@@ -4,6 +4,44 @@
     var activeFilters = {};
 
     /* ═══════════════════════════════════════════════════════════════
+       Re-init Swiper sliders after AJAX content replacement
+       ═══════════════════════════════════════════════════════════════ */
+    DEPG_FILTER.initSliders = function (container) {
+        if (typeof Swiper === 'undefined') return;
+        var sliders = (container || document).querySelectorAll('.depg-sc-slider:not(.swiper-initialized)');
+        sliders.forEach(function (el) {
+            var slides = parseInt(el.getAttribute('data-slides-per-view'), 10) || 1;
+            var autoplay = el.getAttribute('data-autoplay') === 'true';
+            var speed = parseInt(el.getAttribute('data-autoplay-speed'), 10) || 3000;
+            var loop = el.getAttribute('data-loop') === 'true';
+            var hasArrows = el.getAttribute('data-arrows') === 'true';
+            var hasDots = el.getAttribute('data-dots') === 'true';
+            var nextEl = el.querySelector('.swiper-button-next');
+            var prevEl = el.querySelector('.swiper-button-prev');
+            var pagEl = el.querySelector('.swiper-pagination');
+            var config = {
+                slidesPerView: slides,
+                spaceBetween: 16,
+                roundLengths: true,
+                watchSlidesProgress: true,
+                autoplay: autoplay ? { delay: speed, disableOnInteraction: false } : false,
+                loop: loop,
+                breakpoints: {
+                    640: { slidesPerView: Math.min(slides, 2) },
+                    1024: { slidesPerView: slides }
+                }
+            };
+            if (hasArrows && nextEl && prevEl) {
+                config.navigation = { nextEl: nextEl, prevEl: prevEl };
+            }
+            if (hasDots && pagEl) {
+                config.pagination = { el: pagEl, clickable: true };
+            }
+            new Swiper(el, config);
+        });
+    };
+
+    /* ═══════════════════════════════════════════════════════════════
        Category Filter Buttons (click)
        ═══════════════════════════════════════════════════════════════ */
     $(document).on('click', '.depg-filter-btn', function () {
@@ -35,8 +73,9 @@
         }, function (resp) {
             if (resp.success) {
                 content.html(resp.data.html);
-                DEPG_Filter.initInfiniteScroll();
-                DEPG_Filter.pushState(scId, termId, taxonomy);
+                DEPG_FILTER.initSliders(content[0]);
+                DEPG_FILTER.initInfiniteScroll();
+                DEPG_FILTER.pushState(scId, termId, taxonomy);
             }
         }).always(function () {
             content.removeClass('depg-loading');
@@ -70,8 +109,9 @@
         }, function (resp) {
             if (resp.success) {
                 content.html(resp.data.html);
-                DEPG_Filter.initInfiniteScroll();
-                DEPG_Filter.pushState(scId, termId, taxonomy);
+                DEPG_FILTER.initSliders(content[0]);
+                DEPG_FILTER.initInfiniteScroll();
+                DEPG_FILTER.pushState(scId, termId, taxonomy);
             }
         }).always(function () {
             content.removeClass('depg-loading');
@@ -110,8 +150,9 @@
             if (resp.success) {
                 content.html(resp.data.html);
                 pagination.replaceWith(resp.data.pagination);
-                DEPG_Filter.initInfiniteScroll();
-                DEPG_Filter.scrollToTop(content);
+                DEPG_FILTER.initSliders(content[0]);
+                DEPG_FILTER.initInfiniteScroll();
+                DEPG_FILTER.scrollToTop(content);
             }
         }).always(function () {
             content.removeClass('depg-loading');
@@ -126,7 +167,7 @@
         var footer = btn.closest('.depg-grid-footer');
         var content = footer.closest('.depg-grid-content');
 
-        DEPG_Filter.loadMorePosts(content, 'button', btn);
+        DEPG_FILTER.loadMorePosts(content, 'button', btn);
     });
 
     /* ═══════════════════════════════════════════════════════════════
@@ -134,7 +175,7 @@
        ═══════════════════════════════════════════════════════════════ */
     var infiniteScrollObservers = {};
 
-    DEPG_Filter.initInfiniteScroll = function () {
+    DEPG_FILTER.initInfiniteScroll = function () {
         $('.depg-infinite-scroll-trigger').each(function () {
             var $trigger = $(this);
             var $content = $trigger.closest('.depg-grid-content');
@@ -152,7 +193,7 @@
 
             var observer = new IntersectionObserver(function (entries) {
                 if (entries[0].isIntersecting) {
-                    DEPG_Filter.loadMorePosts($content, 'infinite');
+                    DEPG_FILTER.loadMorePosts($content, 'infinite');
                 }
             }, {
                 rootMargin: '0px 0px ' + threshold + 'px 0px'
@@ -166,7 +207,7 @@
     /* ═══════════════════════════════════════════════════════════════
        Shared Load More Logic
        ═══════════════════════════════════════════════════════════════ */
-    DEPG_Filter.loadMorePosts = function ($content, mode, $btn) {
+    DEPG_FILTER.loadMorePosts = function ($content, mode, $btn) {
         var scId = $content.data('depg-sc-id');
         var bar = $content.prev('.depg-filter-bar');
         var gridId = $content.attr('id');
@@ -262,7 +303,7 @@
     /* ═══════════════════════════════════════════════════════════════
        Deep-linking: push browser URL state
        ═══════════════════════════════════════════════════════════════ */
-    DEPG_Filter.pushState = function (scId, termId, taxonomy) {
+    DEPG_FILTER.pushState = function (scId, termId, taxonomy) {
         if (!window.history || !window.history.pushState) return;
 
         var url = new URL(window.location.href);
@@ -280,7 +321,7 @@
     /* ═══════════════════════════════════════════════════════════════
        Deep-linking: read URL on page load
        ═══════════════════════════════════════════════════════════════ */
-    DEPG_Filter.readUrlState = function () {
+    DEPG_FILTER.readUrlState = function () {
         var url = new URL(window.location.href);
 
         $('.depg-grid-content').each(function () {
@@ -306,7 +347,7 @@
     /* ═══════════════════════════════════════════════════════════════
        Scroll to top of grid after page change
        ═══════════════════════════════════════════════════════════════ */
-    DEPG_Filter.scrollToTop = function ($el) {
+    DEPG_FILTER.scrollToTop = function ($el) {
         if ($el.length) {
             $('html, body').animate({
                 scrollTop: $el.offset().top - 50
@@ -318,15 +359,20 @@
        Browser back/forward: restore filter state
        ═══════════════════════════════════════════════════════════════ */
     $(window).on('popstate', function () {
-        DEPG_Filter.readUrlState();
+        DEPG_FILTER.readUrlState();
     });
 
     /* ═══════════════════════════════════════════════════════════════
        Initialize
        ═══════════════════════════════════════════════════════════════ */
     $(document).ready(function () {
-        DEPG_Filter.initInfiniteScroll();
-        DEPG_Filter.readUrlState();
+        DEPG_FILTER.initSliders();
+        DEPG_FILTER.initInfiniteScroll();
+        DEPG_FILTER.readUrlState();
+    });
+
+    window.addEventListener('load', function () {
+        DEPG_FILTER.initSliders();
     });
 
 })(jQuery);
