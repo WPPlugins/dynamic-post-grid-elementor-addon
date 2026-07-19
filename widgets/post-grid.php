@@ -2786,7 +2786,7 @@ private function build_query_args($settings) {
 
 				$contentSettings = $this->build_content_settings($settings);
 
-				$query_args = \DEPG_Shortcode::guard_query_args( $this->build_query_args($settings) );
+				$query_args = $this->build_query_args($settings);
 
 				$cache_key = 'depg_widget_' . md5( wp_json_encode( $query_args ) );
 				$cached = wp_cache_get( $cache_key, 'depg_queries' );

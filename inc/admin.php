@@ -14,6 +14,7 @@ class DEPG_Admin {
 	}
 
 	public function __construct() {
+		add_action( 'init', [ $this, 'register_shortcode_cpt' ] );
 		add_action( 'admin_menu', [ $this, 'register_admin_menu' ] );
 		add_action( 'admin_enqueue_scripts', [ $this, 'enqueue_admin_assets' ] );
 		add_action( 'add_meta_boxes', [ $this, 'register_meta_boxes' ] );
@@ -411,7 +412,6 @@ class DEPG_Admin {
 								<input type="checkbox" name="depg_sc[show_filter]" value="1" <?php checked( ! empty( $settings['show_filter'] ) ); ?> />
 								<?php esc_html_e( 'Show category filter buttons', 'dynamic-post-grid-elementor-addon' ); ?>
 							</label>
-							<p class="depg-field-desc"><?php esc_html_e( 'Adds a row of category buttons above the grid. Visitors click one to filter the posts without reloading the page.', 'dynamic-post-grid-elementor-addon' ); ?></p>
 						</div>
 						<?php
 						$pagination_mode = $settings['pagination_mode'] ?? ( ! empty( $settings['show_load_more'] ) ? 'button' : 'none' );
@@ -456,7 +456,6 @@ class DEPG_Admin {
 									<span class="depg-layout-option-label"><?php esc_html_e( 'Infinite', 'dynamic-post-grid-elementor-addon' ); ?></span>
 								</label>
 							</div>
-							<p class="depg-field-desc"><?php esc_html_e( 'How visitors reach more posts: page numbers, a Load More button, or posts that load as they scroll. Sliders do not use this.', 'dynamic-post-grid-elementor-addon' ); ?></p>
 						</div>
 						<div class="depg-field depg-infinite-option" id="depg-infinite-option" style="<?php echo $pagination_mode === 'infinite' ? '' : 'display:none;'; ?>">
 							<label><?php esc_html_e( 'Load when near bottom (px)', 'dynamic-post-grid-elementor-addon' ); ?></label>

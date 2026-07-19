@@ -405,7 +405,6 @@ class DEPG_Abilities {
 			];
 		}
 
-		$query_args = \DEPG_Shortcode::guard_query_args( $query_args );
 		$query = new \WP_Query( $query_args );
 
 		return [
@@ -474,7 +473,6 @@ class DEPG_Abilities {
 			$query_args['tax_query'] = $tax_query;
 		}
 
-		$query_args = \DEPG_Shortcode::guard_query_args( $query_args );
 		$query = new \WP_Query( $query_args );
 
 		$posts = [];

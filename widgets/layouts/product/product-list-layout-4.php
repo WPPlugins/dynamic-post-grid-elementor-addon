@@ -1,5 +1,4 @@
 <?php
-if ( ! defined( 'ABSPATH' ) ) exit;
     use DPG\Includes\Woo_Helper;
     use DEPG\Helper;
 $query           = $layout_data['query'];
