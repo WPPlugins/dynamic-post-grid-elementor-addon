@@ -98,6 +98,12 @@ class DEPG_Admin {
 				'nonce'     => wp_create_nonce( 'depg_presets_nonce' ),
 				'cacheNonce' => wp_create_nonce( 'depg_clear_cache_nonce' ),
 			] );
+			$all_taxonomies = get_taxonomies( [ 'public' => true ], 'objects' );
+			$tax_map = [];
+			foreach ( $all_taxonomies as $tx ) {
+				$tax_map[ $tx->name ] = $tx->labels->singular_name . ' (' . $tx->name . ')';
+			}
+			wp_localize_script( 'depg-admin', 'DEPG_Taxonomies', $tax_map );
 		}
 	}
 
@@ -130,6 +136,14 @@ class DEPG_Admin {
 			'post_parent'       => 0,
 			'meta_query_list'   => [],
 			'meta_query_relation' => 'AND',
+			'tax_query_list'    => [],
+			'tax_query_relation' => 'AND',
+			'date_query'        => [],
+			'author'            => '',
+			'include'           => '',
+			'search'            => '',
+			'post_status'       => 'publish',
+			'has_password'      => '',
 			'show_filter'       => '',
 			'show_load_more'    => '',
 			'pagination_mode'   => 'none',
@@ -681,6 +695,9 @@ class DEPG_Admin {
 						</div>
 					</div>
 
+					<?php // Advanced filter cards: taxonomy query, date query, author, search, include/exclude, status. ?>
+					<?php include __DIR__ . '/_advanced_cards.php'; ?>
+
 					<div class="depg-card">
 						<div class="depg-card-header">
 							<div class="depg-card-icon"><span class="dashicons dashicons-performance"></span></div>
@@ -1063,6 +1080,59 @@ class DEPG_Admin {
 			}
 			$settings['meta_query_list'] = $clean_mq;
 		}
+
+		// Taxonomy query (advanced repeater).
+		$tax_query_list = $data['tax_query_list'] ?? [];
+		if ( is_array( $tax_query_list ) ) {
+			$clean_tq = [];
+			foreach ( $tax_query_list as $tq ) {
+				$tax = sanitize_key( $tq['taxonomy'] ?? '' );
+				$terms = sanitize_text_field( $tq['terms'] ?? '' );
+				$field = in_array( $tq['field'] ?? '', [ 'term_id', 'slug', 'name' ], true ) ? $tq['field'] : 'term_id';
+				$compare = in_array( $tq['compare'] ?? '', [ 'IN', 'NOT IN', 'AND', 'EXISTS', 'NOT EXISTS' ], true ) ? $tq['compare'] : 'IN';
+				if ( $tax !== '' && $terms !== '' ) {
+					$clean_tq[] = [
+						'taxonomy' => $tax,
+						'terms'    => $terms,
+						'field'    => $field,
+						'compare'  => $compare,
+					];
+				}
+			}
+			$settings['tax_query_list'] = $clean_tq;
+		}
+		$settings['tax_query_relation'] = in_array( $data['tax_query_relation'] ?? 'AND', [ 'AND', 'OR' ], true ) ? $data['tax_query_relation'] : 'AND';
+
+		// Date query.
+		$raw_dq = $data['date_query'] ?? [];
+		if ( is_array( $raw_dq ) ) {
+			$dq = [];
+			if ( ! empty( $raw_dq['after'] ) ) {
+				$dq['after'] = sanitize_text_field( $raw_dq['after'] );
+			}
+			if ( ! empty( $raw_dq['before'] ) ) {
+				$dq['before'] = sanitize_text_field( $raw_dq['before'] );
+			}
+			$year = absint( $raw_dq['year'] ?? 0 );
+			if ( $year > 0 ) {
+				$dq['year'] = $year;
+			}
+			$month = absint( $raw_dq['month'] ?? 0 );
+			if ( $month > 0 && $month <= 12 ) {
+				$dq['month'] = $month;
+			}
+			$day = absint( $raw_dq['day'] ?? 0 );
+			if ( $day > 0 && $day <= 31 ) {
+				$dq['day'] = $day;
+			}
+			$settings['date_query'] = $dq;
+		}
+
+		$settings['author'] = sanitize_text_field( $data['author'] ?? '' );
+		$settings['include'] = sanitize_text_field( $data['include'] ?? '' );
+		$settings['search'] = sanitize_text_field( $data['search'] ?? '' );
+		$settings['post_status'] = in_array( $data['post_status'] ?? 'publish', [ 'publish', 'pending', 'draft', 'private' ], true ) ? $data['post_status'] : 'publish';
+		$settings['has_password'] = ! empty( $data['has_password'] ) ? '1' : '';
 
 		$blocks_json = $data['blocks_json'] ?? '';
 		if ( ! empty( $blocks_json ) ) {

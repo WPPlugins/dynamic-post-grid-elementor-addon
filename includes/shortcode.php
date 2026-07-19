@@ -177,6 +177,9 @@ class DEPG_Shortcode {
 			$query_args['tax_query'] = $tax_query;
 		}
 
+		// Apply saved advanced query filters.
+		$this->apply_advanced_query_filters( $query_args, $settings );
+
 		if ( $slider_settings ) {
 			$query_args['posts_per_page'] = intval( $slider_settings['slides_per_view'] ?? 1 ) * 3 + 5;
 			if ( $per_page > 0 ) {
@@ -771,6 +774,9 @@ class DEPG_Shortcode {
 			$query_args['tax_query'] = $tax_query;
 		}
 
+		// Apply saved advanced query filters.
+		$this->apply_advanced_query_filters( $query_args, $settings );
+
 		if ( $slider_settings ) {
 			$query_args['posts_per_page'] = intval( $slider_settings['slides_per_view'] ?? 1 ) * 3 + 5;
 			if ( $per_page > 0 ) {
@@ -843,6 +849,148 @@ class DEPG_Shortcode {
 		}
 
 		wp_send_json_success( $response );
+	}
+
+	/**
+	 * Apply advanced query filters from saved settings to a WP_Query args array.
+	 *
+	 * @param array &$query_args Reference to the query args array.
+	 * @param array $settings    The saved shortcode settings.
+	 */
+	private function apply_advanced_query_filters( &$query_args, $settings ) {
+		$exclude = $settings['exclude'] ?? '';
+		if ( $exclude !== '' ) {
+			$ids = array_filter( array_map( 'absint', explode( ',', $exclude ) ) );
+			if ( ! empty( $ids ) ) {
+				$query_args['post__not_in'] = $ids;
+			}
+		}
+
+		$offset_val = absint( $settings['offset'] ?? 0 );
+		if ( $offset_val > 0 ) {
+			$query_args['offset'] = $offset_val;
+		}
+
+		$post_parent = absint( $settings['post_parent'] ?? 0 );
+		if ( $post_parent > 0 ) {
+			$query_args['post_parent'] = $post_parent;
+		}
+
+		if ( ! empty( $settings['ignore_sticky_posts'] ) ) {
+			$query_args['ignore_sticky_posts'] = true;
+		}
+
+		$include = $settings['include'] ?? '';
+		if ( $include !== '' ) {
+			$ids = array_filter( array_map( 'absint', explode( ',', $include ) ) );
+			if ( ! empty( $ids ) ) {
+				$query_args['post__in'] = $ids;
+			}
+		}
+
+		$search = $settings['search'] ?? '';
+		if ( $search !== '' ) {
+			$query_args['s'] = sanitize_text_field( $search );
+		}
+
+		$author = $settings['author'] ?? '';
+		if ( $author !== '' ) {
+			$author_ids = array_filter( array_map( 'absint', explode( ',', $author ) ) );
+			if ( ! empty( $author_ids ) ) {
+				$query_args['author'] = implode( ',', $author_ids );
+			}
+		}
+
+		$post_status = $settings['post_status'] ?? 'publish';
+		if ( $post_status !== 'publish' ) {
+			$query_args['post_status'] = $post_status;
+		}
+
+		if ( ! empty( $settings['has_password'] ) ) {
+			$query_args['has_password'] = true;
+		}
+
+		// Date query.
+		$date_query = $settings['date_query'] ?? [];
+		if ( ! empty( $date_query ) ) {
+			$dq = [];
+			if ( ! empty( $date_query['after'] ) ) {
+				$dq['after'] = sanitize_text_field( $date_query['after'] );
+			}
+			if ( ! empty( $date_query['before'] ) ) {
+				$dq['before'] = sanitize_text_field( $date_query['before'] );
+			}
+			if ( ! empty( $date_query['year'] ) ) {
+				$dq['year'] = absint( $date_query['year'] );
+			}
+			if ( ! empty( $date_query['month'] ) ) {
+				$dq['month'] = absint( $date_query['month'] );
+			}
+			if ( ! empty( $date_query['day'] ) ) {
+				$dq['day'] = absint( $date_query['day'] );
+			}
+			if ( ! empty( $dq ) ) {
+				$query_args['date_query'] = [ $dq ];
+			}
+		}
+
+		// Taxonomy query (advanced repeater).
+		$tax_query_advanced = $settings['tax_query_list'] ?? [];
+		if ( ! empty( $tax_query_advanced ) && is_array( $tax_query_advanced ) ) {
+			$tq = [];
+			$tax_relation = $settings['tax_query_relation'] ?? 'AND';
+			foreach ( $tax_query_advanced as $clause ) {
+				$tax = sanitize_key( $clause['taxonomy'] ?? '' );
+				$terms_raw = $clause['terms'] ?? '';
+				if ( is_string( $terms_raw ) ) {
+					$terms = array_filter( array_map( 'absint', explode( ',', $terms_raw ) ) );
+				} else {
+					$terms = array_filter( array_map( 'absint', (array) $terms_raw ) );
+				}
+				$field   = sanitize_key( $clause['field'] ?? 'term_id' );
+				$compare = sanitize_key( $clause['compare'] ?? 'IN' );
+				if ( $tax && taxonomy_exists( $tax ) && ! empty( $terms ) ) {
+					$tq[] = [
+						'taxonomy' => $tax,
+						'field'    => $field,
+						'terms'    => $terms,
+						'compare'  => $compare,
+					];
+				}
+			}
+			if ( ! empty( $tq ) ) {
+				$tq['relation'] = strtoupper( $tax_relation ) === 'OR' ? 'OR' : 'AND';
+				if ( ! empty( $query_args['tax_query'] ) ) {
+					$existing = $query_args['tax_query'];
+					$query_args['tax_query'] = array_merge( $existing, $tq );
+					$query_args['tax_query']['relation'] = strtoupper( $tax_relation ) === 'OR' ? 'OR' : 'AND';
+				} else {
+					$query_args['tax_query'] = $tq;
+				}
+			}
+		}
+
+		// Meta query.
+		$meta_query_list = $settings['meta_query_list'] ?? [];
+		if ( ! empty( $meta_query_list ) && is_array( $meta_query_list ) ) {
+			$mq = [];
+			$mq_relation = $settings['meta_query_relation'] ?? 'AND';
+			foreach ( $meta_query_list as $clause ) {
+				$key = sanitize_key( $clause['meta_key'] ?? '' );
+				if ( $key !== '' ) {
+					$mq[] = [
+						'key'     => $key,
+						'value'   => sanitize_text_field( $clause['meta_value'] ?? '' ),
+						'compare' => sanitize_text_field( $clause['meta_compare'] ?? '=' ),
+						'type'    => sanitize_key( $clause['meta_type'] ?? 'CHAR' ),
+					];
+				}
+			}
+			if ( ! empty( $mq ) ) {
+				$mq['relation'] = strtoupper( $mq_relation ) === 'OR' ? 'OR' : 'AND';
+				$query_args['meta_query'] = $mq; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
+			}
+		}
 	}
 }
 

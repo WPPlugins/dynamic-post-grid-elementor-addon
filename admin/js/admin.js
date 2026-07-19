@@ -509,6 +509,36 @@
         });
     };
 
+    /* ── Taxonomy Query ── */
+    DEPG_Admin.initTaxQuery = function () {
+        $(document).on('click', '.depg-add-tax-clause', function () {
+            var $container = $('#depg-tax-query-repeater');
+            var index = $container.find('.depg-meta-clause').length;
+
+            var taxOptions = '';
+            if (typeof window.DEPG_Taxonomies !== 'undefined') {
+                for (var k in window.DEPG_Taxonomies) {
+                    taxOptions += '<option value="' + k + '">' + window.DEPG_Taxonomies[k] + '</option>';
+                }
+            }
+
+            var html = '<div class="depg-meta-clause">';
+            html += '<div class="depg-field"><label>Taxonomy</label><select name="depg_sc[tax_query_list][' + index + '][taxonomy]"><option value="">Select…</option>' + taxOptions + '</select></div>';
+            html += '<div class="depg-field"><label>Terms (IDs)</label><input type="text" name="depg_sc[tax_query_list][' + index + '][terms]" value="" placeholder="e.g. 1, 5, 12" /></div>';
+            html += '<div class="depg-field"><label>Field</label><select name="depg_sc[tax_query_list][' + index + '][field]">';
+            html += '<option value="term_id">Term ID</option><option value="slug">Slug</option><option value="name">Name</option>';
+            html += '</select></div>';
+            html += '<div class="depg-field"><label>Compare</label><select name="depg_sc[tax_query_list][' + index + '][compare]">';
+            html += '<option value="IN">IN</option><option value="NOT IN">NOT IN</option><option value="AND">AND</option>';
+            html += '<option value="EXISTS">EXISTS</option><option value="NOT EXISTS">NOT EXISTS</option>';
+            html += '</select></div>';
+            html += '<button type="button" class="depg-meta-remove dashicons dashicons-no-alt" title="Remove"></button>';
+            html += '</div>';
+
+            $container.append(html);
+        });
+    };
+
     /* ── Copy Shortcode ── */
     DEPG_Admin.initCopyShortcode = function () {
         $(document).on('click', '.depg-copy-sc', function () {
@@ -563,6 +593,7 @@
         DEPG_Admin.initBuilder();
         DEPG_Admin.initPresets();
         DEPG_Admin.initMetaQuery();
+        DEPG_Admin.initTaxQuery();
         DEPG_Admin.initCopyShortcode();
         DEPG_Admin.initCache();
         DEPG_Admin.initPaginationMode();

@@ -3,7 +3,7 @@ Contributors: maidulcu
 Tags: post grid, gutenberg blocks, elementor, woocommerce, posts
 Requires at least: 5.0
 Tested up to: 7.0.2
-Stable tag: 1.8.0
+Stable tag: 1.9.0
 Requires PHP: 5.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -239,6 +239,19 @@ Execute via: `POST /wp-json/wp-abilities/v1/execute/{ability-name}`
 
 == Changelog ==
 
+= 1.9.0 =
+* [Feature] Advanced Query Tab — full WP_Query control from the Shortcode Builder (no code needed).
+* [Feature] Taxonomy Query repeater — filter by multiple taxonomies and terms with AND/OR relation.
+* [Feature] Date Query — filter posts by date range (after/before) or year/month/day.
+* [Feature] Author, Search, Include IDs, Post Status, and Has Password filters.
+* [Fix] Advanced query settings (exclude, offset, post_parent, ignore_sticky_posts, meta_query) now actually apply to WP_Query — previously saved but never used.
+* [Fix] AJAX filter now applies all advanced query filters (was previously ignored in AJAX requests).
+* [Fix] Removed dead `has_password` code that checked `=== '0'` and never triggered.
+* [Fix] Taxonomy query merge with existing category filter now preserves all clauses correctly.
+* [Fix] Date query month/day save edge case (value 0 was saved instead of empty).
+* [Performance] Extracted shared `apply_advanced_query_filters()` method for reuse across render paths.
+* [Testing] Added standalone test suite with 21 test cases covering all advanced query filters.
+
 = 1.8.0 =
 * [Feature] Plugin renamed to "Dynamic Post Grid – Gutenberg Blocks, Shortcodes & Elementor Addon" for better SEO and discoverability.
 * [Fix] Gutenberg blocks not rendering in editor — removed conflicting editorScript/editorStyle from block.json, script loading now handled via enqueue_block_editor_assets.
@@ -344,6 +357,9 @@ Execute via: `POST /wp-json/wp-abilities/v1/execute/{ability-name}`
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.9.0 =
+Advanced Query Tab — taxonomy queries, date queries, author/search/status filters, and critical bug fixes for filters not applying.
 
 = 1.8.0 =
 Critical fixes: slider now works in shortcodes, Swiper loads correctly, blocks appear in Gutenberg editor, filter + slider combo works, and cache invalidates on settings change.
