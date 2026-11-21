@@ -1,70 +1,71 @@
-=== Dynamic Post Grid – Gutenberg Blocks, Shortcodes & Elementor Addon ===
+=== Dynamic Post Grid – Shortcode Builder and Widget for Elementor ===
 Contributors: maidulcu
-Tags: post grid, gutenberg blocks, elementor, woocommerce, posts
+Tags: post-grid, posts-grid, masonry, post-slider, elementor
 Requires at least: 5.0
-Tested up to: 7.0.2
-Stable tag: 1.9.0
-Requires PHP: 5.6
+Tested up to: 7.1
+Stable tag: 1.9.1
+Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Build beautiful post grids with Gutenberg blocks, shortcodes, or Elementor. Features grid, masonry, list & slider layouts, AJAX category filters, numbered pagination, dropdown filters, URL deep-linking, transient caching, REST API, and WooCommerce product support.
+Show posts, pages or WooCommerce products as a grid, masonry, list or slider. Build it in the admin, then paste a shortcode or use Elementor.
 
 == Description ==
 
-Dynamic Post Grid is a lightweight, SEO-friendly plugin for displaying posts, pages, custom post types, and WooCommerce products in beautiful grid, masonry, list, and slider layouts. It works three ways: as a Gutenberg block, a standalone Shortcode Builder (no page builder needed), and an Elementor widget.
+Dynamic Post Grid shows your posts, pages, custom post types or WooCommerce products as a grid, masonry, list or slider. You design the grid once in the admin and display it with a shortcode, or you place it with the Elementor widget.
 
-**What makes this plugin different?** Unlike other grid plugins that lock you into fixed templates, Dynamic Post Grid uses a block-based layout builder. Each grid is a JSON document describing individual blocks — making layouts serializable, exportable, shareable, and composable. Combined with transient caching, REST API, and Abilities API, it's built for performance and developer flexibility.
+There are two ways to use it:
 
-### Core Features
+* **Grid Shortcodes (no page builder needed):** go to **Grid Shortcodes > Add New**, choose the post type and categories, set columns and layout, arrange what each card shows, then copy the shortcode `[depg_grid id="123"]` into a page, post or widget area.
+* **Elementor widget:** add the Post Grid widget (in the "Post Grid" group of the Elementor panel) and style it with Elementor's controls. Requires Elementor 3.0 or higher.
 
-* **Elementor Widget** — Drag-and-drop post/product grids directly inside Elementor with 7 layout styles and full styling controls.
-* **Gutenberg Block** — Native Block Editor integration with layout selector and attribute overrides.
-* **Standalone Shortcode Builder** — Build custom post grids with a visual drag-and-drop block editor. No Elementor required.
-* **4 Layout Modes** — Grid, Masonry, List, and Slider layouts with responsive columns.
-* **14 Block Types** — Thumbnail, title, meta, excerpt, read more, terms, divider, spacer, custom HTML, button, price, rating, custom field, and slider.
-* **10 Hover Effects** — Zoom In, Zoom Out, Grayscale to Color, Blur, Brightness, Overlay Fade, Overlay Slide Up, Overlay Slide Left, Overlay Scale, and Border Draw.
-* **AJAX Category Filtering** — Category filter buttons that reload the grid without page refresh.
-* **Load More Pagination** — AJAX-powered load more button for paginated grids.
-* **Infinite Scroll** — Automatic loading via Intersection Observer when scrolling near the bottom.
-* **8 Style Presets** — Built-in layout presets plus save and reuse your own custom presets.
-* **WooCommerce Ready** — Display products with price, ratings, add-to-cart buttons, and sale badges.
-* **Transient Caching** — Server-side caching for grid output with automatic invalidation.
-* **REST API** — Full API access to grid data for headless/decoupled usage.
-* **Abilities API** — WordPress 6.9+ AI-agent-ready abilities for programmatic grid operations.
+= What you can do =
+
+* Layouts: grid, masonry (CSS columns), list and slider.
+* Choose columns (1 to 4), number of posts, order and order by.
+* Build each card from layout elements: thumbnail, title, meta, excerpt, read more, terms, divider, spacer, custom HTML, button, price, rating, custom field.
+* 10 hover effects for thumbnails.
+* 8 style presets, and save your own presets.
+* Category filter buttons that update the grid without a page reload.
+* Load More button, or infinite scroll.
+* WooCommerce products with price, rating and sale badge elements.
+* Advanced query settings: taxonomy queries, date range, author, search, include and exclude IDs, post status, meta query.
+* Grid output is cached for one hour and cleared when you save a post.
+
+= Known limits =
+
+The AJAX filter and Load More use the settings saved in the Grid Shortcodes builder. Attributes you add in the shortcode itself (for example `per_page` or `layout_mode`) apply to the first page load but not to later AJAX loads.
 
 == Installation ==
 
-1. Go to **Plugins > Add New** and search for "Dynamic Post Grid Elementor Addon".
+1. Go to **Plugins > Add New** and search for "Dynamic Post Grid".
 2. Install and activate the plugin.
-3. **Elementor users:** The widget appears under "WPC Elements" in the Elementor panel.
+3. **Elementor users:** The widget appears under "Post Grid" in the Elementor panel.
 4. **Shortcode users:** Go to **Grid Shortcodes > Add New** in your admin to create a layout, then copy the shortcode.
 
 == Frequently Asked Questions ==
 
-= Does the plugin require Elementor? =
+= Do I need Elementor? =
 
-The Elementor widget requires Elementor 3.0 or higher. However, the **Standalone Shortcode Builder** works independently — you can use the `[depg_grid]` shortcode in the Block Editor, classic editor, widgets, or any page builder.
+No. The Grid Shortcodes builder works on its own. Elementor 3.0 or higher is only needed for the Elementor widget. The `[depg_grid]` shortcode works in the block editor's Shortcode block, the classic editor, widgets and other page builders.
 
-= How do I use the Shortcode Builder? =
+= How do I create a grid? =
 
-Go to **Grid Shortcodes > Add New** in your WordPress admin. Give your layout a title, configure the query settings (post type, columns, etc.), drag blocks into the layout builder, and publish. Copy the generated shortcode and paste it into any post, page, or widget area.
+Go to Grid Shortcodes > Add New. Give it a title, choose the post type and layout in the query settings, add the elements you want on each card, and publish. Copy the shortcode and paste it into a page, post or widget area.
 
-= What layout modes are available? =
+= Where is the Elementor widget? =
 
-Three layout modes are available in the Post Query settings:
+In the "Post Grid" group of the Elementor panel.
 
-* **Grid** — Classic column-based grid layout.
-* **Masonry** — Pinterest-style layout with CSS columns (no JavaScript dependency).
-* **List** — Horizontal layout with featured image on the left and content on the right.
+= Which layouts are available? =
 
-You can also override the layout mode via shortcode attribute:
+Grid, masonry, list and slider. Choose one in the Post Query settings, or override it in the shortcode:
 
 `[depg_grid id="123" layout_mode="masonry"]`
 
 = How do hover effects work? =
 
-Hover effects are configured per Thumbnail block. In the Layout Builder, click **Settings** on a Thumbnail block and select a hover effect from the dropdown. Available effects:
+Hover effects are configured per Thumbnail element. In the layout builder, click **Settings** on a Thumbnail element and select a hover effect from the dropdown. Available effects:
 
 * **Zoom In** — Image scales up on hover.
 * **Zoom Out** — Image starts zoomed and scales to normal on hover.
@@ -77,89 +78,53 @@ Hover effects are configured per Thumbnail block. In the Layout Builder, click *
 * **Overlay Scale** — Circular overlay expands from center (Material Design style).
 * **Border Draw** — Blue border appears on hover.
 
-= How does AJAX filtering work? =
+= How does the category filter work? =
 
-Enable filtering in the Post Query section by checking "Show category filter buttons". On the frontend, clicking a filter button reloads the grid content via AJAX without a page refresh. The filter respects your category restrictions — if you limit the grid to specific categories, only those categories appear as filter buttons.
-
-You can also enable it via shortcode attribute:
-
-`[depg_grid id="123" filter="yes" filter_tax="category"]`
+Enable filtering in the Post Query section by checking "Show category filter buttons". On the frontend, clicking a filter button reloads the grid content via AJAX without a page refresh. The filter respects your category restrictions: if you limit the grid to specific categories, only those categories appear as filter buttons.
 
 = How does Load More work? =
 
-Enable Load More in the Post Query section by selecting "Load More" as the pagination mode. A "Load More (X remaining)" button appears below the grid. Clicking it loads the next page of posts via AJAX and appends them to the grid. The button disappears when all posts are loaded.
+Select "Load More" as the pagination mode in the Post Query section. A "Load More (X remaining)" button appears below the grid. Clicking it loads the next page of posts via AJAX and appends them to the grid. The button disappears when all posts are loaded.
 
 = How does Infinite Scroll work? =
 
-Enable Infinite Scroll in the Post Query section by selecting "Infinite Scroll" as the pagination mode. As the user scrolls near the bottom of the grid, new posts are automatically loaded via AJAX and appended to the grid. A spinner shows while loading, and a "No more posts" message appears when all posts are loaded.
+Select "Infinite Scroll" as the pagination mode in the Post Query section. As the visitor scrolls near the bottom of the grid, new posts are loaded via AJAX and appended to the grid. A spinner shows while loading.
 
-You can also enable it via shortcode attribute:
+= Do the shortcode attributes work with the filter and Load More? =
 
-`[depg_grid id="123" infinite_scroll="yes"]`
+Not yet. Attributes written in the shortcode (such as `per_page` or `columns`) apply to the first load; AJAX filter and Load More requests use the settings saved in the builder.
 
 = How does caching work? =
 
-Grid output is cached using WordPress transients for 1 hour by default. Cache is automatically invalidated when:
-
-* A post is saved, deleted, or its status changes.
-* A grid shortcode is updated.
-* You click "Clear All Grid Cache" in the Shortcode Builder.
+Grid output is cached using WordPress transients for 1 hour by default. The cache is cleared when a post is saved, deleted or changes status, when a grid shortcode is updated, and when you click "Clear All Grid Cache" in the Shortcode Builder.
 
 You can change the cache duration with the `depg_cache_duration` filter:
 
 `add_filter( 'depg_cache_duration', function() { return 30 * MINUTE_IN_SECONDS; } );`
 
-= What is the REST API? =
-
-All grid data is available via REST API for headless/decoupled usage:
-
-`GET /wp-json/depg/v1/grid/{id}`
-
-Optional parameters: `page`, `per_page`, `filter` (term ID), `taxonomy`, `layout_mode`.
-
-The response includes structured post data (title, permalink, excerpt, author, featured image, terms) and paging information. No authentication required.
-
-= What is the Abilities API? =
-
-On WordPress 6.9+, the plugin registers 5 AI-agent-ready abilities that can be discovered and executed by AI agents, automation tools (Zapier, n8n), and MCP servers:
-
-* `dynamic-post-grid/render-grid` — Render a grid as HTML.
-* `dynamic-post-grid/get-grid-data` — Get structured post data as JSON.
-* `dynamic-post-grid/create-shortcode` — Create a new grid programmatically.
-* `dynamic-post-grid/export-layout` — Export a grid layout as portable JSON.
-* `dynamic-post-grid/import-layout` — Import a layout JSON.
-
-= Can I override shortcode settings in the shortcode itself? =
-
-Yes. You can pass any of these attributes to override the saved settings:
-
-`[depg_grid id="123" layout_mode="masonry" columns="2" per_page="12" orderby="title" order="ASC" filter="yes" load_more="yes"]`
-
-Available attributes: `id` (required), `layout_mode` (grid/masonry/list), `columns` (1-4), `per_page` (number of posts), `orderby` (date, title, ID, modified, rand, menu_order), `order` (ASC or DESC), `filter` (yes/1/true), `filter_tax` (taxonomy slug), `load_more` (yes/1/true).
-
 = Can I save my own layout presets? =
 
 Yes. Build a layout in the Shortcode Builder, click **Save Current as Preset**, enter a name, and save. Your custom presets appear in the **My Presets** dropdown alongside the built-in presets.
 
-= Can I export and import grid layouts? =
-
-Yes. Use the REST API or Abilities API to export a grid configuration as JSON. The JSON contains the full settings and block configuration. Import it on another site to create an identical grid.
-
 = Does it work with WooCommerce products? =
 
-Yes. Select "Product" as the post type in the query settings. The shortcode builder includes Price and Rating blocks specifically for WooCommerce products.
+Yes. Select "Product" as the post type in the query settings. The shortcode builder includes Price and Rating elements for WooCommerce products.
 
-= Does this plugin work with all themes? =
+= Does it send data to other sites? =
 
-Yes. It works with all WordPress themes.
+The plugin loads the Swiper library from the jsDelivr CDN (cdn.jsdelivr.net). See External services.
+
+== External services ==
+
+The plugin loads the Swiper library (JavaScript and CSS) from the jsDelivr CDN: https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js and https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css. It requests these files on front-end pages, so your visitors' browsers contact jsDelivr and it receives their IP address and the usual request headers. No other data is sent. Service: https://www.jsdelivr.com. Terms: https://www.jsdelivr.com/terms. Privacy: https://www.jsdelivr.com/terms/privacy-policy-jsdelivr-net.
 
 == Shortcode Reference ==
 
-### Basic Usage
+= Basic usage =
 
 `[depg_grid id="123"]`
 
-### All Attributes
+= All attributes =
 
 `[depg_grid id="123" layout_mode="grid" columns="3" per_page="6" orderby="date" order="DESC" filter="yes" filter_tax="category" load_more="yes" infinite_scroll="yes"]`
 
@@ -176,68 +141,20 @@ Yes. It works with all WordPress themes.
 | `load_more` | string | no | Show Load More button: `yes`, `1`, or `true` |
 | `infinite_scroll` | string | no | Enable infinite scroll: `yes`, `1`, or `true` |
 
-### REST API
-
-**Endpoint:** `GET /wp-json/depg/v1/grid/{id}`
-
-**Parameters:** `page`, `per_page`, `filter` (term ID), `taxonomy`, `layout_mode`
-
-**Response:**
-```json
-{
-  "settings": {
-    "post_type": "post",
-    "layout_mode": "grid",
-    "columns": 3,
-    "per_page": 6,
-    "orderby": "date",
-    "order": "DESC"
-  },
-  "blocks": [...],
-  "posts": [
-    {
-      "id": 123,
-      "title": "Hello World",
-      "permalink": "https://example.com/hello-world/",
-      "excerpt": "This is a sample post...",
-      "date": "2026-07-18T10:00:00+00:00",
-      "author": { "id": 1, "name": "Admin" },
-      "featured_image": { "src": "...", "alt": "..." },
-      "terms": [{ "taxonomy": "category", "name": "Uncategorized" }]
-    }
-  ],
-  "paging": {
-    "current_page": 1,
-    "max_num_pages": 5,
-    "total_posts": 48,
-    "remaining": 42
-  }
-}
-```
-
-### Abilities API (WordPress 6.9+)
-
-| Ability | Type | Description |
-|---|---|---|
-| `dynamic-post-grid/render-grid` | Read-only | Render a grid as HTML |
-| `dynamic-post-grid/get-grid-data` | Read-only | Get structured post data as JSON |
-| `dynamic-post-grid/create-shortcode` | Write | Create a new grid programmatically |
-| `dynamic-post-grid/export-layout` | Read-only | Export layout as portable JSON |
-| `dynamic-post-grid/import-layout` | Write | Import a layout JSON |
-
-Execute via: `POST /wp-json/wp-abilities/v1/execute/{ability-name}`
-
 == Screenshots ==
 
 1. Elementor Grid Layout
 2. Elementor List Layout
 3. Elementor Slider Layout
 4. Shortcode Builder — Post Query and Layout Mode selector
-5. Shortcode Builder — Layout Canvas with Drag-and-Drop Blocks
+5. Shortcode Builder — Layout Canvas with Drag-and-Drop Elements
 6. Style Presets
-7. Advance — Meta Query and Cache controll
+7. Advanced — Meta Query and Cache Control
 
 == Changelog ==
+
+= 1.9.1 =
+* Compatibility: tested with WordPress 7.1.
 
 = 1.9.0 =
 * [Feature] Advanced Query Tab — full WP_Query control from the Shortcode Builder (no code needed).
