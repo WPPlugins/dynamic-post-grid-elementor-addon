@@ -229,7 +229,7 @@ class DEPG_Cache_API {
 		$post_id = absint( $request->get_param( 'id' ) );
 		$page    = max( 1, absint( $request->get_param( 'page' ) ) );
 
-		if ( ! $post_id || 'depg_sc' !== get_post_type( $post_id ) ) {
+		if ( ! $post_id || 'depg_sc' !== get_post_type( $post_id ) || 'publish' !== get_post_status( $post_id ) ) {
 			return new WP_Error( 'depg_invalid_id', __( 'Invalid shortcode ID.', 'dynamic-post-grid-elementor-addon' ), [ 'status' => 404 ] );
 		}
 
@@ -239,7 +239,8 @@ class DEPG_Cache_API {
 		}
 
 		$per_page = $request->get_param( 'per_page' );
-		$per_page = $per_page ? intval( $per_page ) : ( $settings['per_page'] ?? 6 );
+		// A visitor may ask for 1-50 posts per request. Without the parameter the grid's own setting applies.
+		$per_page = $per_page ? max( 1, min( 50, intval( $per_page ) ) ) : ( $settings['per_page'] ?? 6 );
 
 		$layout_mode = $request->get_param( 'layout_mode' );
 		$layout_mode = $layout_mode ?: ( $settings['layout_mode'] ?? 'grid' );
@@ -293,6 +294,8 @@ class DEPG_Cache_API {
 			$query_args['tax_query'] = $tax_query;
 		}
 
+		$query_args                = DEPG_Shortcode::guard_query_args( $query_args );
+		$query_args['post_status'] = 'publish'; // The public route never returns anything else.
 		$query = new WP_Query( $query_args );
 
 		$posts_data = [];

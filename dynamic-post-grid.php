@@ -2,7 +2,8 @@
 /**
  * Plugin Name: Dynamic Post Grid – Gutenberg Blocks, Shortcodes & Elementor Addon
  * Description: Display posts and WooCommerce products in grid, masonry, list & slider layouts with Gutenberg blocks, standalone shortcodes, and Elementor widgets. Includes AJAX filtering, numbered pagination, and 10 hover effects.
- * Version: 1.9.1
+ * Version: 1.9.2
+ * Requires PHP: 7.4
  * Author: DynamicWebLab
  * Author URI: https://dynamicweblab.com/
  * Text Domain: dynamic-post-grid-elementor-addon
@@ -12,7 +13,7 @@
 
 if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 
-define( 'DPGEA_VERSION', '1.9.1' );
+define( 'DPGEA_VERSION', '1.9.2' );
 define( 'DPGEA_SLUG', 'dynamic-post-grid' );
 define( 'DPGEA_URL', rtrim( plugin_dir_url( __FILE__ ), '/' ) );
 define( 'DPGEA_URI', rtrim( plugin_dir_path( __FILE__ ), '/' ) );

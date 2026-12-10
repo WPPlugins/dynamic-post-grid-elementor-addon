@@ -6,6 +6,40 @@ class DEPG_Shortcode {
 
 	private static $instance = null;
 
+	/**
+	 * Keep a query to what visitors may see: public post types and published posts
+	 * (other statuses only for users who can edit others' posts). The number of posts is the
+	 * grid owner's setting and is not changed here; the public REST route caps what a visitor
+	 * can ask for.
+	 *
+	 * @param array $query_args WP_Query arguments.
+	 * @return array
+	 */
+	public static function guard_query_args( $query_args ) {
+		$types = isset( $query_args['post_type'] ) ? (array) $query_args['post_type'] : [ 'post' ];
+		if ( in_array( 'any', $types, true ) ) {
+			// "any" in WordPress also means "every searchable public type".
+			$types = array_values( get_post_types( [ 'public' => true, 'exclude_from_search' => false ], 'names' ) );
+		}
+		$types = array_values( array_filter( $types, function ( $type ) {
+			$obj = is_string( $type ) ? get_post_type_object( $type ) : null;
+			return $obj && $obj->public && 'depg_sc' !== $type;
+		} ) );
+		// One type stays a plain string, as callers compare it with names like 'product'.
+		$query_args['post_type'] = ! $types ? 'post' : ( 1 === count( $types ) ? $types[0] : $types );
+
+		$status = isset( $query_args['post_status'] ) ? (array) $query_args['post_status'] : [ 'publish' ];
+		if ( current_user_can( 'edit_others_posts' ) ) {
+			$status = array_values( array_intersect( $status, [ 'publish', 'private', 'draft', 'pending', 'future' ] ) );
+		} else {
+			$status = [];
+		}
+		$query_args['post_status'] = $status ? $status : 'publish';
+
+		return $query_args;
+	}
+
+
 	public static function instance() {
 		if ( is_null( self::$instance ) ) {
 			self::$instance = new self();
@@ -68,6 +102,8 @@ class DEPG_Shortcode {
 		}
 
 		$post_type   = $atts['layout'] ? sanitize_key( $atts['layout'] ) : ( $settings['post_type'] ?? 'post' );
+		$guarded     = self::guard_query_args( [ 'post_type' => $post_type ] );
+		$post_type   = $guarded['post_type'];
 		$layout_mode = $atts['layout_mode'] ? sanitize_key( $atts['layout_mode'] ) : ( $settings['layout_mode'] ?? 'grid' );
 		$columns     = $atts['columns'] ? absint( $atts['columns'] ) : ( $settings['columns'] ?? 3 );
 		$per_page    = $atts['per_page'] ? intval( $atts['per_page'] ) : ( $settings['per_page'] ?? 6 );
@@ -187,9 +223,11 @@ class DEPG_Shortcode {
 			}
 		}
 
+		$query_args = self::guard_query_args( $query_args );
+
 		if ( class_exists( 'DEPG_Cache_API' ) ) {
 			$cache = DEPG_Cache_API::instance();
-			$cached = $cache->get_cached_grid( $post_id, $query_args );
+			$cached = 'publish' === $query_args['post_status'] ? $cache->get_cached_grid( $post_id, $query_args ) : false;
 			if ( false !== $cached ) {
 				return $cached;
 			}
@@ -260,7 +298,7 @@ class DEPG_Shortcode {
 
 		wp_reset_postdata();
 
-		if ( class_exists( 'DEPG_Cache_API' ) && ! is_admin() ) {
+		if ( class_exists( 'DEPG_Cache_API' ) && ! is_admin() && 'publish' === $query_args['post_status'] ) {
 			$cache = DEPG_Cache_API::instance();
 			$cache->set_cached_grid( $post_id, $query_args, $output );
 		}
@@ -708,6 +746,8 @@ class DEPG_Shortcode {
 		}
 
 		$post_type    = $settings['post_type'] ?? 'post';
+		$guarded      = self::guard_query_args( [ 'post_type' => $post_type ] );
+		$post_type    = $guarded['post_type'];
 		$layout_mode  = $settings['layout_mode'] ?? 'grid';
 		$columns      = $settings['columns'] ?? 3;
 		$per_page  = $settings['per_page'] ?? 6;
@@ -783,6 +823,8 @@ class DEPG_Shortcode {
 				$query_args['posts_per_page'] = max( intval( $slider_settings['slides_per_view'] ?? 1 ) * 3, $per_page );
 			}
 		}
+
+		$query_args = self::guard_query_args( $query_args );
 
 		$query = new WP_Query( $query_args );
 

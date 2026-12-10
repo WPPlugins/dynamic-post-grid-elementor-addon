@@ -18,11 +18,12 @@ if ( ! defined( 'ABSPATH' ) ) exit;
  */
 function depg_register_block_assets() {
     $block_dir = DPGEA_URI . '/blocks/grid';
+    $block_url = DPGEA_URL . '/blocks/grid';
     $asset = include $block_dir . '/build/index.asset.php';
 
     wp_register_script(
         'depg-blocks',
-        $block_dir . '/build/index.js',
+        $block_url . '/build/index.js',
         $asset['dependencies'],
         $asset['version'],
         true
@@ -30,7 +31,7 @@ function depg_register_block_assets() {
 
     wp_register_style(
         'depg-blocks-editor',
-        DPGEA_URI . '/blocks/grid/build/editor.css',
+        $block_url . '/build/index.css',
         array(),
         $asset['version']
     );
@@ -198,7 +199,7 @@ function depg_render_grid_block( $attributes ) {
         return '<p class="depg-block-empty">' . esc_html__( 'Please select a layout in the block settings.', 'dynamic-post-grid-elementor-addon' ) . '</p>';
     }
 
-    return do_shortcode( 'depg_grid' . depg_build_shortcode_atts( $atts ) );
+    return do_shortcode( '[depg_grid' . depg_build_shortcode_atts( $atts ) . ']' );
 }
 
 /* ──────────────────────────────────────────────
@@ -212,7 +213,7 @@ function depg_render_list_block( $attributes ) {
         return '<p class="depg-block-empty">' . esc_html__( 'Please select a layout in the block settings.', 'dynamic-post-grid-elementor-addon' ) . '</p>';
     }
 
-    return do_shortcode( 'depg_grid' . depg_build_shortcode_atts( $atts ) );
+    return do_shortcode( '[depg_grid' . depg_build_shortcode_atts( $atts ) . ']' );
 }
 
 /* ──────────────────────────────────────────────
@@ -226,7 +227,7 @@ function depg_render_masonry_block( $attributes ) {
         return '<p class="depg-block-empty">' . esc_html__( 'Please select a layout in the block settings.', 'dynamic-post-grid-elementor-addon' ) . '</p>';
     }
 
-    return do_shortcode( 'depg_grid' . depg_build_shortcode_atts( $atts ) );
+    return do_shortcode( '[depg_grid' . depg_build_shortcode_atts( $atts ) . ']' );
 }
 
 /* ──────────────────────────────────────────────

@@ -3,7 +3,7 @@ Contributors: maidulcu
 Tags: post-grid, posts-grid, masonry, post-slider, elementor
 Requires at least: 5.0
 Tested up to: 7.1
-Stable tag: 1.9.1
+Stable tag: 1.9.2
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -152,6 +152,13 @@ The plugin loads the Swiper library (JavaScript and CSS) from the jsDelivr CDN: 
 7. Advanced — Meta Query and Cache Control
 
 == Changelog ==
+
+= 1.9.2 =
+* Fix: the Grid, List and Masonry blocks now show the grid on the front end instead of the text "depg_grid id=...".
+* Fix: the block editor script and style now load from the correct URL.
+* Security: grids never list more than 50 posts per page.
+* Plugin file now declares Requires PHP 7.4.
+* Security: grids only show published posts of public post types to visitors; the REST route is limited to published grids and 50 posts per page.
 
 = 1.9.1 =
 * Compatibility: tested with WordPress 7.1.
