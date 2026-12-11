@@ -6,7 +6,6 @@ import {
   SelectControl,
   RangeControl,
   ToggleControl,
-  NumberControl,
   TextControl,
   Placeholder,
 } from '@wordpress/components';
@@ -111,7 +110,8 @@ function GridSettings( { attributes, setAttributes, showLayoutOverride } ) {
         help={ __( '0 = use saved setting', 'dynamic-post-grid-elementor-addon' ) }
       />
 
-      <NumberControl
+      <TextControl
+        type="number"
         label={ __( 'Posts Per Page', 'dynamic-post-grid-elementor-addon' ) }
         value={ perPage }
         onChange={ ( val ) => setAttributes( { perPage: parseInt( val, 10 ) || 0 } ) }

@@ -18,11 +18,12 @@ if ( ! defined( 'ABSPATH' ) ) exit;
  */
 function depg_register_block_assets() {
     $block_dir = DPGEA_URI . '/blocks/grid';
+    $block_url = DPGEA_URL . '/blocks/grid';
     $asset = include $block_dir . '/build/index.asset.php';
 
     wp_register_script(
         'depg-blocks',
-        $block_dir . '/build/index.js',
+        $block_url . '/build/index.js',
         $asset['dependencies'],
         $asset['version'],
         true
@@ -30,7 +31,7 @@ function depg_register_block_assets() {
 
     wp_register_style(
         'depg-blocks-editor',
-        DPGEA_URI . '/blocks/grid/build/editor.css',
+        $block_url . '/build/index.css',
         array(),
         $asset['version']
     );
@@ -192,13 +193,14 @@ function depg_merge_shortcode_atts( $attributes, $overrides = array() ) {
    ────────────────────────────────────────────── */
 
 function depg_render_grid_block( $attributes ) {
-    $atts = depg_merge_shortcode_atts( $attributes, array( 'layout_mode' => 'grid' ) );
+    // The layout chosen in the block wins; 'grid' is only the default.
+    $atts = array_merge( array( 'layout_mode' => 'grid' ), depg_merge_shortcode_atts( $attributes ) );
 
     if ( empty( $atts['id'] ) ) {
         return '<p class="depg-block-empty">' . esc_html__( 'Please select a layout in the block settings.', 'dynamic-post-grid-elementor-addon' ) . '</p>';
     }
 
-    return do_shortcode( 'depg_grid' . depg_build_shortcode_atts( $atts ) );
+    return do_shortcode( '[depg_grid' . depg_build_shortcode_atts( $atts ) . ']' );
 }
 
 /* ──────────────────────────────────────────────
@@ -212,7 +214,7 @@ function depg_render_list_block( $attributes ) {
         return '<p class="depg-block-empty">' . esc_html__( 'Please select a layout in the block settings.', 'dynamic-post-grid-elementor-addon' ) . '</p>';
     }
 
-    return do_shortcode( 'depg_grid' . depg_build_shortcode_atts( $atts ) );
+    return do_shortcode( '[depg_grid' . depg_build_shortcode_atts( $atts ) . ']' );
 }
 
 /* ──────────────────────────────────────────────
@@ -226,7 +228,7 @@ function depg_render_masonry_block( $attributes ) {
         return '<p class="depg-block-empty">' . esc_html__( 'Please select a layout in the block settings.', 'dynamic-post-grid-elementor-addon' ) . '</p>';
     }
 
-    return do_shortcode( 'depg_grid' . depg_build_shortcode_atts( $atts ) );
+    return do_shortcode( '[depg_grid' . depg_build_shortcode_atts( $atts ) . ']' );
 }
 
 /* ──────────────────────────────────────────────
@@ -283,9 +285,18 @@ function depg_render_filter_block( $attributes ) {
     $style_class = 'buttons' === $style ? '' : ' depg-filter-dropdown-style';
 
     $output = '<div class="depg-filter-bar depg-standalone-filter' . $style_class . '" data-depg-sc-id="' . esc_attr( $target_id ) . '" data-depg-tax="' . esc_attr( $taxonomy ) . '" data-depg-style="' . esc_attr( $style ) . '">';
-    $output .= '<button type="button" class="depg-filter-btn is-active" data-term-id="0">' . esc_html__( 'All', 'dynamic-post-grid-elementor-addon' ) . '</button>';
-    foreach ( $filter_terms as $term ) {
-        $output .= '<button type="button" class="depg-filter-btn" data-term-id="' . esc_attr( $term->term_id ) . '">' . esc_html( $term->name ) . '</button>';
+    if ( 'dropdown' === $style ) {
+        $output .= '<select class="depg-filter-select" aria-label="' . esc_attr__( 'Filter posts', 'dynamic-post-grid-elementor-addon' ) . '">';
+        $output .= '<option value="0">' . esc_html__( 'All', 'dynamic-post-grid-elementor-addon' ) . '</option>';
+        foreach ( $filter_terms as $term ) {
+            $output .= '<option value="' . esc_attr( $term->term_id ) . '">' . esc_html( $term->name ) . '</option>';
+        }
+        $output .= '</select>';
+    } else {
+        $output .= '<button type="button" class="depg-filter-btn is-active" data-term-id="0">' . esc_html__( 'All', 'dynamic-post-grid-elementor-addon' ) . '</button>';
+        foreach ( $filter_terms as $term ) {
+            $output .= '<button type="button" class="depg-filter-btn" data-term-id="' . esc_attr( $term->term_id ) . '">' . esc_html( $term->name ) . '</button>';
+        }
     }
     $output .= '</div>';
 

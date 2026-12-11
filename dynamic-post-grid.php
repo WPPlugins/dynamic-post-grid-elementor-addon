@@ -2,7 +2,8 @@
 /**
  * Plugin Name: Dynamic Post Grid – Gutenberg Blocks, Shortcodes & Elementor Addon
  * Description: Display posts and WooCommerce products in grid, masonry, list & slider layouts with Gutenberg blocks, standalone shortcodes, and Elementor widgets. Includes AJAX filtering, numbered pagination, and 10 hover effects.
- * Version: 1.9.0
+ * Version: 1.9.3
+ * Requires PHP: 7.4
  * Author: DynamicWebLab
  * Author URI: https://dynamicweblab.com/
  * Text Domain: dynamic-post-grid-elementor-addon
@@ -12,7 +13,7 @@
 
 if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 
-define( 'DPGEA_VERSION', '1.9.0' );
+define( 'DPGEA_VERSION', '1.9.3' );
 define( 'DPGEA_SLUG', 'dynamic-post-grid' );
 define( 'DPGEA_URL', rtrim( plugin_dir_url( __FILE__ ), '/' ) );
 define( 'DPGEA_URI', rtrim( plugin_dir_path( __FILE__ ), '/' ) );
@@ -100,6 +101,7 @@ final class Dynamic_Elementor_Post_Grid {
 
 		// Always load the standalone Shortcode Builder and its admin UI — works without Elementor.
 		require_once( __DIR__ . '/inc/helper.php' );
+		require_once( __DIR__ . '/includes/layouts-rest.php' );
 		require_once( __DIR__ . '/includes/shortcode.php' );
 		require_once( __DIR__ . '/includes/cache-api.php' );
 		require_once( __DIR__ . '/includes/abilities.php' );
@@ -107,7 +109,9 @@ final class Dynamic_Elementor_Post_Grid {
 
 		if ( is_admin() ) {
 			require_once( __DIR__ . '/inc/admin.php' );
+			require_once( __DIR__ . '/inc/admin-help.php' );
 			\DEPG_Admin::instance();
+			\DEPG_Admin_Help::instance();
 		}
 
 		// Elementor-specific files — only load when Elementor is active.
