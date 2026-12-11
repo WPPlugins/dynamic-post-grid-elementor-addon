@@ -47,30 +47,94 @@ class DEPG_Shortcode {
 		return self::$instance;
 	}
 
+	/**
+	 * Register the Grid Shortcodes post type. It is registered on every request (not only in the admin) so the
+	 * block editor can list the grids through the REST API; the REST answer is limited to editors.
+	 */
+	public static function register_post_type() {
+		$labels = [
+			'name'               => __( 'Grid Shortcodes', 'dynamic-post-grid-elementor-addon' ),
+			'singular_name'      => __( 'Grid Shortcode', 'dynamic-post-grid-elementor-addon' ),
+			'add_new'            => __( 'Add New', 'dynamic-post-grid-elementor-addon' ),
+			'add_new_item'       => __( 'Add New Shortcode', 'dynamic-post-grid-elementor-addon' ),
+			'edit_item'          => __( 'Edit Shortcode', 'dynamic-post-grid-elementor-addon' ),
+			'new_item'           => __( 'New Shortcode', 'dynamic-post-grid-elementor-addon' ),
+			'view_item'          => __( 'View Shortcode', 'dynamic-post-grid-elementor-addon' ),
+			'search_items'       => __( 'Search Shortcodes', 'dynamic-post-grid-elementor-addon' ),
+			'not_found'          => __( 'No shortcodes found', 'dynamic-post-grid-elementor-addon' ),
+			'not_found_in_trash' => __( 'No shortcodes found in Trash', 'dynamic-post-grid-elementor-addon' ),
+		];
+
+		register_post_type( 'depg_sc', [
+			'labels'                => $labels,
+			'public'                => false,
+			'show_ui'               => true,
+			'show_in_menu'          => true,
+			'menu_icon'             => 'dashicons-editor-code',
+			'menu_position'         => 25,
+			'supports'              => [ 'title' ],
+			'can_export'            => true,
+			'show_in_rest'          => true,
+			'rest_controller_class' => 'DEPG_REST_Layouts_Controller',
+		] );
+	}
+
 	public function __construct() {
+		add_action( 'init', [ __CLASS__, 'register_post_type' ] );
 		add_shortcode( 'depg_grid', [ $this, 'render_shortcode' ] );
-		add_action( 'wp_enqueue_scripts', [ $this, 'enqueue_assets' ] );
+		add_action( 'wp_enqueue_scripts', [ $this, 'register_assets' ] );
 		add_action( 'wp_ajax_depg_filter_grid', [ $this, 'ajax_filter_grid' ] );
 		add_action( 'wp_ajax_nopriv_depg_filter_grid', [ $this, 'ajax_filter_grid' ] );
 	}
 
-	public function enqueue_assets() {
-		if ( ! wp_style_is( 'depg-main', 'registered' ) ) {
-			wp_enqueue_style( 'depg-grid', DEPG_URL . '/assets/css/dwl-grid.css', [], DPGEA_VERSION );
-			wp_enqueue_style( 'depg-main', DEPG_URL . '/assets/css/main.css', [ 'depg-grid' ], DPGEA_VERSION );
+	/**
+	 * Register the front-end assets. They are enqueued only on pages that render a grid
+	 * (see enqueue_assets(), called from render_shortcode()).
+	 */
+	public function register_assets() {
+		if ( wp_script_is( 'depg-filter', 'registered' ) ) {
+			return;
 		}
-		wp_enqueue_style( 'depg-sc-output', DEPG_URL . '/assets/css/shortcode-output.css', [ 'depg-main' ], DPGEA_VERSION );
+		if ( ! wp_style_is( 'depg-main', 'registered' ) ) {
+			wp_register_style( 'depg-grid', DEPG_URL . '/assets/css/dwl-grid.css', [], DPGEA_VERSION );
+			wp_register_style( 'depg-main', DEPG_URL . '/assets/css/main.css', [ 'depg-grid' ], DPGEA_VERSION );
+		}
+		wp_register_style( 'depg-sc-output', DEPG_URL . '/assets/css/shortcode-output.css', [ 'depg-main' ], DPGEA_VERSION );
 
-		wp_register_style( 'swiper', 'https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css', [], '11' );
-		wp_register_script( 'swiper', 'https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js', [], '11', true );
-		wp_enqueue_style( 'swiper' );
-		wp_enqueue_script( 'swiper' );
+		// Swiper is bundled with the plugin (MIT licence), not loaded from a CDN.
+		wp_register_style( 'depg-swiper', DEPG_URL . '/assets/vendors/swiper/swiper-bundle.min.css', [], '11.2.6' );
+		wp_register_script( 'depg-swiper', DEPG_URL . '/assets/vendors/swiper/swiper-bundle.min.js', [], '11.2.6', true );
 
-		wp_enqueue_script( 'depg-filter', DEPG_URL . '/assets/js/depg-filter.js', [ 'jquery', 'swiper' ], DPGEA_VERSION, true );
-		wp_localize_script( 'depg-filter', 'DEPG_FILTER', [
-			'ajaxUrl' => admin_url( 'admin-ajax.php' ),
-			'nonce'   => wp_create_nonce( 'depg_filter_nonce' ),
-		] );
+		wp_register_script( 'depg-filter', DEPG_URL . '/assets/js/depg-filter.js', [ 'jquery' ], DPGEA_VERSION, true );
+	}
+
+	/**
+	 * Load the assets a grid needs. Called when a grid is rendered, so pages without a grid load nothing.
+	 *
+	 * @param bool $slider True when the grid is a slider (needs Swiper).
+	 */
+	public function enqueue_assets( $slider = false ) {
+		static $localized = false;
+		// Block themes render the page content before wp_enqueue_scripts runs, so register here as well.
+		$this->register_assets();
+		wp_enqueue_style( 'depg-sc-output' );
+		if ( $slider ) {
+			wp_enqueue_style( 'depg-swiper' );
+			wp_enqueue_script( 'depg-swiper' );
+			// Swiper must load before the script that starts the sliders.
+			$filter = wp_scripts()->query( 'depg-filter', 'registered' );
+			if ( $filter && ! in_array( 'depg-swiper', $filter->deps, true ) ) {
+				$filter->deps[] = 'depg-swiper';
+			}
+		}
+		wp_enqueue_script( 'depg-filter' );
+		if ( ! $localized ) {
+			$localized = true;
+			wp_localize_script( 'depg-filter', 'DEPG_FILTER', [
+				'ajaxUrl' => admin_url( 'admin-ajax.php' ),
+				'nonce'   => wp_create_nonce( 'depg_filter_nonce' ),
+			] );
+		}
 	}
 
 	public function render_shortcode( $atts ) {
@@ -92,8 +156,12 @@ class DEPG_Shortcode {
 	], $atts, 'depg_grid' );
 
 		$post_id = absint( $atts['id'] );
-		if ( ! $post_id || 'depg_sc' !== get_post_type( $post_id ) ) {
-			return '<p>' . esc_html__( 'Invalid shortcode ID.', 'dynamic-post-grid-elementor-addon' ) . '</p>';
+		// Only a published layout renders, as on the public REST route.
+		if ( ! $post_id || 'depg_sc' !== get_post_type( $post_id ) || 'publish' !== get_post_status( $post_id ) ) {
+			$hint = current_user_can( 'edit_posts' )
+				? ' <small>' . esc_html__( '(Only you can see this note: check the ID under Grid Shortcodes and make sure the grid is published.)', 'dynamic-post-grid-elementor-addon' ) . '</small>'
+				: '';
+			return '<p>' . esc_html__( 'Invalid shortcode ID.', 'dynamic-post-grid-elementor-addon' ) . $hint . '</p>';
 		}
 
 		$settings = get_post_meta( $post_id, '_depg_sc_settings', true );
@@ -105,6 +173,7 @@ class DEPG_Shortcode {
 		$guarded     = self::guard_query_args( [ 'post_type' => $post_type ] );
 		$post_type   = $guarded['post_type'];
 		$layout_mode = $atts['layout_mode'] ? sanitize_key( $atts['layout_mode'] ) : ( $settings['layout_mode'] ?? 'grid' );
+		$this->enqueue_assets( 'slider' === $layout_mode );
 		$columns     = $atts['columns'] ? absint( $atts['columns'] ) : ( $settings['columns'] ?? 3 );
 		$per_page    = $atts['per_page'] ? intval( $atts['per_page'] ) : ( $settings['per_page'] ?? 6 );
 		$orderby     = $atts['orderby'] ? sanitize_key( $atts['orderby'] ) : ( $settings['orderby'] ?? 'date' );
@@ -194,6 +263,7 @@ class DEPG_Shortcode {
 			'depg_pagination_mode' => $pagination_mode,
 			'depg_layout_mode' => $layout_mode,
 			'depg_columns'   => $columns,
+			'depg_filter'    => $show_filters ? $filter_tax . '|' . $filter_style : '',
 		];
 
 		$tax_query = [];
@@ -265,7 +335,13 @@ class DEPG_Shortcode {
 			$output .= '</div>';
 		}
 
-		$output .= '<div class="depg-grid-content" id="depg-content-' . esc_attr( $unique_id ) . '" data-depg-sc-id="' . esc_attr( $post_id ) . '">';
+		$overrides = self::collect_overrides( $atts );
+		$ov_attrs  = '';
+		if ( $overrides ) {
+			$ov_json  = wp_json_encode( $overrides );
+			$ov_attrs = ' data-depg-ov="' . esc_attr( $ov_json ) . '" data-depg-sig="' . esc_attr( self::sign_overrides( $post_id, $ov_json ) ) . '"';
+		}
+		$output .= '<div class="depg-grid-content" id="depg-content-' . esc_attr( $unique_id ) . '" data-depg-sc-id="' . esc_attr( $post_id ) . '"' . $ov_attrs . '>';
 
 		if ( $slider_settings ) {
 			$output .= $this->render_slider( $query, $card_blocks, $slider_settings, $unique_id );
@@ -725,6 +801,59 @@ class DEPG_Shortcode {
 		return $output;
 	}
 
+	/**
+	 * Shortcode attributes that change what a grid shows. Later requests (filter, page, Load More)
+	 * must see the same values, so they travel with the grid, signed.
+	 *
+	 * @param array $atts Shortcode attributes.
+	 * @return array Only the attributes that were set.
+	 */
+	private static function collect_overrides( $atts ) {
+		$keys = [ 'layout', 'layout_mode', 'columns', 'per_page', 'orderby', 'order', 'load_more', 'infinite_scroll', 'pagination' ];
+		$out  = [];
+		foreach ( $keys as $key ) {
+			if ( isset( $atts[ $key ] ) && '' !== $atts[ $key ] && 0 !== $atts[ $key ] && '0' !== $atts[ $key ] ) {
+				$out[ $key ] = is_scalar( $atts[ $key ] ) ? (string) $atts[ $key ] : '';
+			}
+		}
+		return array_filter( $out, 'strlen' );
+	}
+
+	private static function sign_overrides( $post_id, $json ) {
+		return hash_hmac( 'sha256', $post_id . '|' . $json, wp_salt( 'auth' ) );
+	}
+
+	/**
+	 * Apply the signed overrides of a grid to its saved settings (same rules as render_shortcode()).
+	 * A missing or wrong signature changes nothing.
+	 *
+	 * @param array  $settings Saved settings.
+	 * @param int    $post_id  Layout post ID.
+	 * @param string $json     Overrides as sent by the page.
+	 * @param string $sig      Signature as sent by the page.
+	 * @return array
+	 */
+	private static function apply_overrides( $settings, $post_id, $json, $sig ) {
+		if ( '' === $json || '' === $sig || ! hash_equals( self::sign_overrides( $post_id, $json ), $sig ) ) {
+			return $settings;
+		}
+		$ov = json_decode( $json, true );
+		if ( ! is_array( $ov ) ) {
+			return $settings;
+		}
+		if ( ! empty( $ov['layout'] ) )      { $settings['post_type']   = sanitize_key( $ov['layout'] ); }
+		if ( ! empty( $ov['layout_mode'] ) ) { $settings['layout_mode'] = sanitize_key( $ov['layout_mode'] ); }
+		if ( ! empty( $ov['columns'] ) )     { $settings['columns']     = absint( $ov['columns'] ); }
+		if ( ! empty( $ov['per_page'] ) )    { $settings['per_page']    = intval( $ov['per_page'] ); }
+		if ( ! empty( $ov['orderby'] ) )     { $settings['orderby']     = sanitize_key( $ov['orderby'] ); }
+		if ( ! empty( $ov['order'] ) )       { $settings['order']       = strtoupper( $ov['order'] ) === 'ASC' ? 'ASC' : 'DESC'; }
+		$yes = [ 'yes', '1', 'true' ];
+		if ( isset( $ov['load_more'] ) )       { $settings['pagination_mode'] = in_array( $ov['load_more'], $yes, true ) ? 'button' : 'none'; }
+		if ( isset( $ov['infinite_scroll'] ) ) { $settings['pagination_mode'] = in_array( $ov['infinite_scroll'], $yes, true ) ? 'infinite' : 'none'; }
+		if ( ! empty( $ov['pagination'] ) )    { $settings['pagination_mode'] = sanitize_key( $ov['pagination'] ); }
+		return $settings;
+	}
+
 	public function ajax_filter_grid() {
 		if ( ! wp_verify_nonce( $_POST['nonce'] ?? '', 'depg_filter_nonce' ) ) {
 			wp_send_json_error( 'Invalid nonce' );
@@ -744,6 +873,13 @@ class DEPG_Shortcode {
 		if ( ! $settings || empty( $settings['blocks'] ) ) {
 			wp_send_json_error( 'No layout' );
 		}
+
+		$settings = self::apply_overrides(
+			$settings,
+			$post_id,
+			isset( $_POST['ov'] ) ? wp_unslash( $_POST['ov'] ) : '', // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- verified against its signature below.
+			isset( $_POST['sig'] ) ? sanitize_text_field( wp_unslash( $_POST['sig'] ) ) : ''
+		);
 
 		$post_type    = $settings['post_type'] ?? 'post';
 		$guarded      = self::guard_query_args( [ 'post_type' => $post_type ] );
@@ -870,25 +1006,20 @@ class DEPG_Shortcode {
 
 		if ( ! $slider_settings && ! $load_more ) {
 			$pagination_mode = $settings['pagination_mode'] ?? 'none';
-			if ( $max_page > 1 && $current_page < $max_page ) {
-				if ( $pagination_mode === 'numbers' ) {
-					echo $this->render_numbered_pagination( $current_page, $max_page, $post_id );
-				} else {
-					$remaining = max( 0, (int) $query->found_posts - ( $per_page * $current_page ) );
-					echo '<div class="depg-grid-footer"><button type="button" class="depg-load-more" data-page="' . esc_attr( $current_page ) . '" data-max-page="' . esc_attr( $max_page ) . '">'
-						. esc_html( sprintf( __( 'Load More (%d remaining)', 'dynamic-post-grid-elementor-addon' ), $remaining ) )
-						. '</button></div>';
-				}
+			if ( 'numbers' === $pagination_mode ) {
+				// Numbered links stay on the last page too, so a visitor can go back.
+				echo $this->render_numbered_pagination( $current_page, $max_page, $post_id );
+			} elseif ( $max_page > 1 && $current_page < $max_page ) {
+				$remaining = max( 0, (int) $query->found_posts - ( $per_page * $current_page ) );
+				echo '<div class="depg-grid-footer"><button type="button" class="depg-load-more" data-page="' . esc_attr( $current_page ) . '" data-max-page="' . esc_attr( $max_page ) . '">'
+					. esc_html( sprintf( __( 'Load More (%d remaining)', 'dynamic-post-grid-elementor-addon' ), $remaining ) )
+					. '</button></div>';
 			}
 		}
 
 		wp_reset_postdata();
 
 		$response = array( 'html' => ob_get_clean() );
-
-		if ( ! $slider_settings && ! $load_more && $pagination_mode === 'numbers' ) {
-			$response['pagination'] = $this->render_numbered_pagination( $current_page, $max_page, $post_id );
-		}
 
 		wp_send_json_success( $response );
 	}

@@ -6,6 +6,26 @@
     /* ═══════════════════════════════════════════════════════════════
        Re-init Swiper sliders after AJAX content replacement
        ═══════════════════════════════════════════════════════════════ */
+    /* Find the grid a filter bar controls: a standalone filter names its grid; a built-in bar sits right above it. */
+    DEPG_FILTER.findGrid = function (bar) {
+        var target = bar.attr('data-depg-sc-id');
+        if (bar.hasClass('depg-standalone-filter') && target) {
+            return $('.depg-grid-content[data-depg-sc-id="' + target + '"]').first();
+        }
+        return bar.next('.depg-grid-content');
+    };
+
+    /* Shortcode overrides and their signature travel with the grid, so every request sees the same settings. */
+    DEPG_FILTER.ovData = function (content) {
+        var data = {};
+        var ov = content.attr('data-depg-ov');
+        if (ov) {
+            data.ov = ov;
+            data.sig = content.attr('data-depg-sig') || '';
+        }
+        return data;
+    };
+
     DEPG_FILTER.initSliders = function (container) {
         if (typeof Swiper === 'undefined') return;
         var sliders = (container || document).querySelectorAll('.depg-sc-slider:not(.swiper-initialized)');
@@ -49,7 +69,8 @@
         if (btn.hasClass('is-active')) return;
 
         var bar = btn.closest('.depg-filter-bar');
-        var content = bar.next('.depg-grid-content');
+        var content = DEPG_FILTER.findGrid(bar);
+        if (!content.length) return;
         var scId = content.data('depg-sc-id');
         var termId = btn.data('term-id');
         var taxonomy = bar.data('depg-tax');
@@ -62,7 +83,7 @@
 
         content.addClass('depg-loading');
 
-        $.post(DEPG_FILTER.ajaxUrl, {
+        $.post(DEPG_FILTER.ajaxUrl, $.extend({
             action: 'depg_filter_grid',
             nonce: DEPG_FILTER.nonce,
             sc_id: scId,
@@ -70,7 +91,7 @@
             taxonomy: taxonomy,
             page: 1,
             load_more: 0
-        }, function (resp) {
+        }, DEPG_FILTER.ovData(content)), function (resp) {
             if (resp.success) {
                 content.html(resp.data.html);
                 DEPG_FILTER.initSliders(content[0]);
@@ -88,7 +109,8 @@
     $(document).on('change', '.depg-filter-select', function () {
         var select = $(this);
         var bar = select.closest('.depg-filter-bar');
-        var content = bar.next('.depg-grid-content');
+        var content = DEPG_FILTER.findGrid(bar);
+        if (!content.length) return;
         var scId = content.data('depg-sc-id');
         var termId = parseInt(select.val(), 10) || 0;
         var taxonomy = bar.data('depg-tax');
@@ -98,7 +120,7 @@
 
         content.addClass('depg-loading');
 
-        $.post(DEPG_FILTER.ajaxUrl, {
+        $.post(DEPG_FILTER.ajaxUrl, $.extend({
             action: 'depg_filter_grid',
             nonce: DEPG_FILTER.nonce,
             sc_id: scId,
@@ -106,7 +128,7 @@
             taxonomy: taxonomy,
             page: 1,
             load_more: 0
-        }, function (resp) {
+        }, DEPG_FILTER.ovData(content)), function (resp) {
             if (resp.success) {
                 content.html(resp.data.html);
                 DEPG_FILTER.initSliders(content[0]);
@@ -127,18 +149,19 @@
         if (link.hasClass('current') || link.hasClass('depg-dots')) return;
 
         var pagination = link.closest('.depg-pagination');
-        var content = pagination.prev('.depg-grid-content');
+        var content = pagination.closest('.depg-grid-content');
         var scId = content.data('depg-sc-id');
         var gridId = content.attr('id');
         var termId = activeFilters[gridId] || 0;
-        var bar = content.prev('.depg-filter-bar');
+        var bar = content.prevAll('.depg-filter-bar').first();
+        if (!bar.length) bar = $('.depg-standalone-filter[data-depg-sc-id="' + scId + '"]').first();
         var taxonomy = bar.length ? bar.data('depg-tax') : '';
         var page = parseInt(link.data('page'), 10);
         if (!page) return;
 
         content.addClass('depg-loading');
 
-        $.post(DEPG_FILTER.ajaxUrl, {
+        $.post(DEPG_FILTER.ajaxUrl, $.extend({
             action: 'depg_filter_grid',
             nonce: DEPG_FILTER.nonce,
             sc_id: scId,
@@ -146,10 +169,9 @@
             taxonomy: taxonomy,
             page: page,
             load_more: 0
-        }, function (resp) {
+        }, DEPG_FILTER.ovData(content)), function (resp) {
             if (resp.success) {
                 content.html(resp.data.html);
-                pagination.replaceWith(resp.data.pagination);
                 DEPG_FILTER.initSliders(content[0]);
                 DEPG_FILTER.initInfiniteScroll();
                 DEPG_FILTER.scrollToTop(content);
@@ -241,7 +263,7 @@
 
         $content.addClass('depg-loading');
 
-        $.post(DEPG_FILTER.ajaxUrl, {
+        $.post(DEPG_FILTER.ajaxUrl, $.extend({
             action: 'depg_filter_grid',
             nonce: DEPG_FILTER.nonce,
             sc_id: scId,
@@ -249,7 +271,7 @@
             taxonomy: taxonomy,
             page: nextPage,
             load_more: 1
-        }, function (resp) {
+        }, DEPG_FILTER.ovData($content)), function (resp) {
             if (resp.success) {
                 var container = $content.find('.dpg-row').length
                     ? $content.find('.dpg-row')

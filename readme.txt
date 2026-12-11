@@ -1,9 +1,9 @@
 === Dynamic Post Grid – Shortcode Builder and Widget for Elementor ===
 Contributors: maidulcu
 Tags: post-grid, posts-grid, masonry, post-slider, elementor
-Requires at least: 5.0
+Requires at least: 6.3
 Tested up to: 7.1
-Stable tag: 1.9.2
+Stable tag: 1.9.3
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -14,9 +14,16 @@ Show posts, pages or WooCommerce products as a grid, masonry, list or slider. Bu
 
 Dynamic Post Grid shows your posts, pages, custom post types or WooCommerce products as a grid, masonry, list or slider. You design the grid once in the admin and display it with a shortcode, or you place it with the Elementor widget.
 
-There are two ways to use it:
+**Quick start (about two minutes):**
+
+1. Go to **Grid Shortcodes > Add New**, give the grid a title and choose what to show (posts, pages, products or a custom post type).
+2. Pick a layout and the number of columns, then choose what each card shows: image, title, excerpt, read more and more.
+3. Publish, then copy the shortcode `[depg_grid id="123"]` into any page, post or widget area. No grids yet? Click **Add a sample grid** on the Grid Shortcodes screen and start from a working one.
+
+There are three ways to show a grid:
 
 * **Grid Shortcodes (no page builder needed):** go to **Grid Shortcodes > Add New**, choose the post type and categories, set columns and layout, arrange what each card shows, then copy the shortcode `[depg_grid id="123"]` into a page, post or widget area.
+* **Blocks (block editor):** add the Dynamic Post Grid, Dynamic List Layout, Dynamic Masonry Layout or Dynamic Grid Filter block and pick one of your grids in the block settings.
 * **Elementor widget:** add the Post Grid widget (in the "Post Grid" group of the Elementor panel) and style it with Elementor's controls. Requires Elementor 3.0 or higher.
 
 = What you can do =
@@ -26,15 +33,12 @@ There are two ways to use it:
 * Build each card from layout elements: thumbnail, title, meta, excerpt, read more, terms, divider, spacer, custom HTML, button, price, rating, custom field.
 * 10 hover effects for thumbnails.
 * 8 style presets, and save your own presets.
-* Category filter buttons that update the grid without a page reload.
-* Load More button, or infinite scroll.
+* Category filter buttons (or a dropdown) that update the grid without a page reload.
+* Numbered pagination, a Load More button, or infinite scroll.
+* Help tabs and short hints inside the grid builder, and a one-click sample grid.
 * WooCommerce products with price, rating and sale badge elements.
 * Advanced query settings: taxonomy queries, date range, author, search, include and exclude IDs, post status, meta query.
 * Grid output is cached for one hour and cleared when you save a post.
-
-= Known limits =
-
-The AJAX filter and Load More use the settings saved in the Grid Shortcodes builder. Attributes you add in the shortcode itself (for example `per_page` or `layout_mode`) apply to the first page load but not to later AJAX loads.
 
 == Installation ==
 
@@ -42,6 +46,7 @@ The AJAX filter and Load More use the settings saved in the Grid Shortcodes buil
 2. Install and activate the plugin.
 3. **Elementor users:** The widget appears under "Post Grid" in the Elementor panel.
 4. **Shortcode users:** Go to **Grid Shortcodes > Add New** in your admin to create a layout, then copy the shortcode.
+5. **Block editor users:** add the Dynamic Post Grid block and choose your grid in the block settings.
 
 == Frequently Asked Questions ==
 
@@ -62,6 +67,16 @@ In the "Post Grid" group of the Elementor panel.
 Grid, masonry, list and slider. Choose one in the Post Query settings, or override it in the shortcode:
 
 `[depg_grid id="123" layout_mode="masonry"]`
+
+The slider needs the slider settings (slides, arrows, dots), so build the grid with the Slider layout. Switching an existing grid to `slider` from the shortcode alone shows a normal grid.
+
+= How do I add a grid in the block editor? =
+
+Add the Dynamic Post Grid block (or the List, Masonry or Filter block). In the block settings, choose your grid under **Shortcode Layout**. You can change the layout, columns and order for that one block under **Attribute Overrides**. The grid must be published and you need permission to edit posts to see the list of grids.
+
+= My grid shows nothing, or a message about the ID. What do I check? =
+
+Open **Grid Shortcodes** and check that the ID in your shortcode matches a grid, and that the grid is published, not a draft or in the trash. Editors see a short note on the page when the ID is wrong; visitors see nothing. Then check that your categories and filters match some published posts. The **Help** button on the Grid Shortcodes screens has the same steps.
 
 = How do hover effects work? =
 
@@ -92,7 +107,7 @@ Select "Infinite Scroll" as the pagination mode in the Post Query section. As th
 
 = Do the shortcode attributes work with the filter and Load More? =
 
-Not yet. Attributes written in the shortcode (such as `per_page` or `columns`) apply to the first load; AJAX filter and Load More requests use the settings saved in the builder.
+Yes. Options you write in the shortcode, such as `per_page`, `columns` or `layout_mode`, are kept when visitors use the filter, page numbers or Load More.
 
 = How does caching work? =
 
@@ -112,11 +127,15 @@ Yes. Select "Product" as the post type in the query settings. The shortcode buil
 
 = Does it send data to other sites? =
 
-The plugin loads the Swiper library from the jsDelivr CDN (cdn.jsdelivr.net). See External services.
+No. The plugin does not contact other sites. The slider library (Swiper) is included with the plugin.
 
-== External services ==
+= Will it slow my site down? =
 
-The plugin loads the Swiper library (JavaScript and CSS) from the jsDelivr CDN: https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js and https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css. It requests these files on front-end pages, so your visitors' browsers contact jsDelivr and it receives their IP address and the usual request headers. No other data is sent. Service: https://www.jsdelivr.com. Terms: https://www.jsdelivr.com/terms. Privacy: https://www.jsdelivr.com/terms/privacy-policy-jsdelivr-net.
+The grid's styles and scripts load only on pages that show a grid. Grid output is cached for an hour by default.
+
+= Does it work with block themes? =
+
+Yes. Add the grid with the shortcode block, the Grid, List or Masonry blocks, or the Elementor widget.
 
 == Shortcode Reference ==
 
@@ -131,7 +150,7 @@ The plugin loads the Swiper library (JavaScript and CSS) from the jsDelivr CDN: 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
 | `id` | integer | (required) | Shortcode post ID |
-| `layout_mode` | string | grid | Layout mode: `grid`, `masonry`, `list`, or `slider` |
+| `layout_mode` | string | grid | Layout mode: `grid`, `masonry`, `list`, or `slider` (`slider` needs a grid built with the Slider layout) |
 | `columns` | integer | 3 | Number of columns (1-4) |
 | `per_page` | integer | 6 | Posts per page (-1 for all) |
 | `orderby` | string | date | Sort by: `date`, `title`, `ID`, `modified`, `rand`, `menu_order` |
@@ -143,15 +162,32 @@ The plugin loads the Swiper library (JavaScript and CSS) from the jsDelivr CDN: 
 
 == Screenshots ==
 
-1. Elementor Grid Layout
-2. Elementor List Layout
-3. Elementor Slider Layout
-4. Shortcode Builder — Post Query and Layout Mode selector
-5. Shortcode Builder — Layout Canvas with Drag-and-Drop Elements
-6. Style Presets
-7. Advanced — Meta Query and Cache Control
+1. A grid with category filter buttons and numbered pagination on the front end
+2. Pick a grid in the block editor, with the layout selector in the block settings
+3. Grid builder: choose what to show, with short hints next to each setting
+4. Grid builder: arrange what each card shows by dragging elements
+5. Help tabs on the Grid Shortcodes screen
+6. Elementor widget: grid layout
+7. Elementor widget: list layout
+8. Elementor widget: slider layout
+9. Style presets in the grid builder
+10. Advanced settings: meta query and cache control
 
 == Changelog ==
+
+= 1.9.3 =
+* Change: Swiper (the slider library) is now bundled with the plugin instead of loaded from a CDN, so the plugin makes no requests to other sites.
+* Change: the grid's styles and scripts now load only on pages that show a grid.
+* Fix: numbered pagination works, and its links stay on the last page.
+* Fix: the Filter block finds its grid anywhere on the page and its dropdown style works.
+* Fix: the layout chosen in the Grid block is used.
+* Fix: shortcode options such as `per_page`, `columns` or `layout_mode` are kept when visitors filter, change page or click Load More.
+* Fix: the same grid with and without `filter="yes"` no longer shares cached output.
+* Fix: a draft or trashed grid no longer shows through its shortcode.
+* New: help tabs on the Grid Shortcodes screens, hints next to the filter and pagination settings, and an "Add a sample grid" button when you have no grids yet.
+* New: a bad grid ID now shows editors a short note on how to fix it.
+* Change: the plugin now requires WordPress 6.3 or higher.
+* Housekeeping: removes its cached output when deleted; development files are no longer shipped.
 
 = 1.9.2 =
 * Fix: the Grid, List and Masonry blocks now show the grid on the front end instead of the text "depg_grid id=...".
@@ -281,6 +317,9 @@ The plugin loads the Swiper library (JavaScript and CSS) from the jsDelivr CDN: 
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.9.3 =
+Slider library is now bundled (no CDN), pagination, the filter block and shortcode options now work with Load More and filters, and the builder has help text and a sample grid. Requires WordPress 6.3.
 
 = 1.9.0 =
 Advanced Query Tab — taxonomy queries, date queries, author/search/status filters, and critical bug fixes for filters not applying.

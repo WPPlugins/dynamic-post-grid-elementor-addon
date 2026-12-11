@@ -45,6 +45,9 @@ class DEPG_Cache_API {
 			$parts['terms']    = isset( $tax['terms'] ) ? implode( ',', (array) $tax['terms'] ) : '';
 		}
 
+		// Everything that reaches WP_Query or changes the markup (post type, meta query, filter bar...) is part of the key.
+		$parts['args'] = md5( wp_json_encode( $args ) );
+
 		$hash = md5( wp_json_encode( $parts ) );
 		return 'depg_grid_' . $hash;
 	}
